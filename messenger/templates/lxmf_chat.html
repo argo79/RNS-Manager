@@ -313,6 +313,23 @@
 
                         <div class="lxmf-raw-content" id="historyContent" style="display: none;">
                             <h3 style="margin-bottom: 10px;">📊 STORICO TELEMETRIA</h3>
+                            <div class="history-filter-bar">
+                                <div class="history-filter-presets">
+                                    <button type="button" class="history-filter-btn active" data-history-preset="all" onclick="setHistoryPreset('all', event)" data-i18n="history_filter_all">Tutto</button>
+                                    <button type="button" class="history-filter-btn" data-history-preset="today" onclick="setHistoryPreset('today', event)" data-i18n="history_filter_today">Oggi</button>
+                                    <button type="button" class="history-filter-btn" data-history-preset="7d" onclick="setHistoryPreset('7d', event)" data-i18n="history_filter_7d">7 giorni</button>
+                                    <button type="button" class="history-filter-btn" data-history-preset="30d" onclick="setHistoryPreset('30d', event)" data-i18n="history_filter_30d">30 giorni</button>
+                                </div>
+                                <div class="history-filter-dates">
+                                    <label><span data-i18n="history_from">Da</span><input type="date" id="historyFrom" onchange="applyHistoryFilter()"></label>
+                                    <label><span data-i18n="history_to">A</span><input type="date" id="historyTo" onchange="applyHistoryFilter()"></label>
+                                </div>
+                                <div class="history-pager">
+                                    <button type="button" id="historyPrevBtn" onclick="historyOlderPage()" title="Periodo precedente" data-i18n-title="history_prev">‹</button>
+                                    <span id="historyPageInfo"></span>
+                                    <button type="button" id="historyNextBtn" onclick="historyNewerPage()" title="Periodo successivo" data-i18n-title="history_next">›</button>
+                                </div>
+                            </div>
                             <div class="history-timeline" id="historyTimeline"></div>
                         </div>
 
@@ -613,6 +630,14 @@
         let map = null;
         let mapInitialized = false;
         let currentTab = 'packets';
+        let historyPeerHash = null;
+        let historyBefore = null;
+        let historyLastBefore = null;
+        let historyCursorStack = [];
+        let historyHasMore = false;
+        let historyTotal = 0;
+        let historyRequestId = 0;
+        const HISTORY_PAGE_SIZE = 100;
         let currentSort = 'time';
         let sortDirection = 'desc';
         let currentGroupFilter = null;
@@ -5333,12 +5358,120 @@
             console.log('📊 Dashboard aggiornata con html:', html);
         }
 
+        function historyDateValue(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function historyDateTimestamp(value, endOfDay = false) {
+            if (!value) return null;
+            const suffix = endOfDay ? 'T23:59:59' : 'T00:00:00';
+            const parsed = new Date(`${value}${suffix}`);
+            if (isNaN(parsed.getTime())) return null;
+            return Math.floor(parsed.getTime() / 1000);
+        }
+
+        function setHistoryPreset(preset, event) {
+            if (event) event.stopPropagation();
+            const from = document.getElementById('historyFrom');
+            const to = document.getElementById('historyTo');
+            const today = new Date();
+            const start = new Date(today);
+            if (preset === 'today') {
+                if (from) from.value = historyDateValue(today);
+                if (to) to.value = historyDateValue(today);
+            } else if (preset === '7d') {
+                start.setDate(start.getDate() - 6);
+                if (from) from.value = historyDateValue(start);
+                if (to) to.value = historyDateValue(today);
+            } else if (preset === '30d') {
+                start.setDate(start.getDate() - 29);
+                if (from) from.value = historyDateValue(start);
+                if (to) to.value = historyDateValue(today);
+            } else {
+                if (from) from.value = '';
+                if (to) to.value = '';
+            }
+            document.querySelectorAll('.history-filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.historyPreset === preset);
+            });
+            historyBefore = null;
+            historyLastBefore = null;
+            historyCursorStack = [];
+            loadTelemetryHistory();
+        }
+
+        function applyHistoryFilter() {
+            const fromValue = document.getElementById('historyFrom')?.value || '';
+            const toValue = document.getElementById('historyTo')?.value || '';
+            if (fromValue && toValue && fromValue > toValue) {
+                showTransferStats('⚠️ Intervallo date non valido');
+                return;
+            }
+            document.querySelectorAll('.history-filter-btn').forEach(btn => btn.classList.remove('active'));
+            historyBefore = null;
+            historyLastBefore = null;
+            historyCursorStack = [];
+            loadTelemetryHistory();
+        }
+
+        function historyOlderPage() {
+            if (!historyHasMore || historyLastBefore === null || historyLastBefore === undefined) return;
+            historyCursorStack.push(historyBefore);
+            historyBefore = historyLastBefore;
+            loadTelemetryHistory();
+        }
+
+        function historyNewerPage() {
+            if (!historyCursorStack.length) return;
+            historyBefore = historyCursorStack.pop();
+            loadTelemetryHistory();
+        }
+
+        function updateHistoryPager(history) {
+            const prev = document.getElementById('historyPrevBtn');
+            const next = document.getElementById('historyNextBtn');
+            const info = document.getElementById('historyPageInfo');
+            if (prev) prev.disabled = !historyHasMore;
+            if (next) next.disabled = historyCursorStack.length === 0;
+            if (info) {
+                info.textContent = historyTotal > 0
+                    ? `${history.length} / ${historyTotal}`
+                    : '';
+            }
+        }
+
         async function loadTelemetryHistory() {
             if (!currentPeer) return;
+            const peerHash = currentPeer.hash;
+            if (historyPeerHash !== peerHash) {
+                historyPeerHash = peerHash;
+                historyBefore = null;
+                historyLastBefore = null;
+                historyCursorStack = [];
+            }
+            const requestId = ++historyRequestId;
+            const params = new URLSearchParams({ limit: String(HISTORY_PAGE_SIZE) });
+            if (historyBefore !== null && historyBefore !== undefined) {
+                params.set('before', String(historyBefore));
+            }
+            const from = historyDateTimestamp(document.getElementById('historyFrom')?.value, false);
+            const to = historyDateTimestamp(document.getElementById('historyTo')?.value, true);
+            if (from !== null) params.set('start', String(from));
+            if (to !== null) params.set('end', String(to));
 
             try {
-                const response = await fetch(`/api/telemetry/history/${currentPeer.dest_hash}`);
-                const history = await response.json();
+                const dest = currentPeer.dest_hash || currentPeer.hash;
+                const response = await fetch(`/api/telemetry/history/${encodeURIComponent(dest)}?${params.toString()}`);
+                if (!response.ok) throw new Error('Storico non disponibile');
+                const payload = await response.json();
+                if (requestId !== historyRequestId) return;
+                const history = Array.isArray(payload) ? payload : (payload.history || []);
+                historyLastBefore = payload.next_before ?? (history.length ? history[history.length - 1].timestamp : null);
+                historyHasMore = payload.has_more === true;
+                historyTotal = Number(payload.total || history.length);
 
                 const container = document.getElementById('historyTimeline');
                 let html = '<div style="display: flex; flex-direction: column; gap: 10px;">';
@@ -5401,7 +5534,8 @@
                 });
 
                 html += '</div>';
-                container.innerHTML = html || '<div class="telemetry-empty">Nessuno storico disponibile</div>';
+                container.innerHTML = history.length ? html : '<div class="telemetry-empty">Nessuno storico disponibile per il periodo selezionato</div>';
+                updateHistoryPager(history);
 
                 if (history.length > 0) {
                     showHistoryOnMap(history);
@@ -5412,8 +5546,10 @@
                 }
 
             } catch (error) {
+                if (requestId !== historyRequestId) return;
                 console.error('Errore caricamento storico:', error);
                 document.getElementById('historyTimeline').innerHTML = '<div class="telemetry-empty">Errore caricamento storico</div>';
+                updateHistoryPager([]);
             }
         }
 

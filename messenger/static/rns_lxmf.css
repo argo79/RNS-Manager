@@ -1419,6 +1419,101 @@ body {
     margin-top: 50px;
 }
 
+/* Filtro periodo storico telemetria */
+.history-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 9px;
+    padding: 7px;
+    border: 1px solid #2a3142;
+    border-radius: 5px;
+    background: #0f1219;
+    flex-shrink: 0;
+}
+
+.history-filter-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+
+.history-filter-btn {
+    padding: 4px 6px;
+    border: 1px solid #3b4a63;
+    border-radius: 4px;
+    background: #1a1f2e;
+    color: #8a9bb5;
+    font-family: inherit;
+    font-size: 0.62rem;
+    cursor: pointer;
+}
+
+.history-filter-btn:hover,
+.history-filter-btn.active {
+    border-color: #4c9aff;
+    background: #1f3b61;
+    color: #eaf3ff;
+}
+
+.history-filter-dates {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.history-filter-dates label {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    color: #8a9bb5;
+    font-size: 0.62rem;
+}
+
+.history-filter-dates input {
+    max-width: 112px;
+    padding: 3px 4px;
+    border: 1px solid #3b4a63;
+    border-radius: 4px;
+    background: #1a1f2e;
+    color: #e6edf7;
+    font-family: inherit;
+    font-size: 0.62rem;
+    color-scheme: dark;
+}
+
+.history-pager {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    color: #8a9bb5;
+    font-size: 0.62rem;
+}
+
+.history-pager button {
+    min-width: 24px;
+    padding: 2px 6px;
+    border: 1px solid #3b4a63;
+    border-radius: 4px;
+    background: #1a1f2e;
+    color: #e6edf7;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.history-pager button:hover:not(:disabled) {
+    border-color: #4c9aff;
+    background: #1f3b61;
+}
+
+.history-pager button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
 /* Telegram entry */
 .history-entry {
     background: #1a1f2e;

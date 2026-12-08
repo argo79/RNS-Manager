@@ -205,6 +205,12 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertIn('clearMessages', source)
         self.assertIn('message_rangetest_title', source)
         self.assertIn('message_rangetest_stop_title', source)
+        self.assertIn('historyFrom', source)
+        self.assertIn('historyTo', source)
+        self.assertIn('setHistoryPreset', source)
+        self.assertIn('historyOlderPage', source)
+        self.assertIn('historyNewerPage', source)
+        self.assertIn('HISTORY_PAGE_SIZE', source)
         self.assertIn('raw-entry-details', source)
 
     def test_messenger_audio_metadata(self):

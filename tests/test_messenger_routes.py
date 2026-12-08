@@ -392,6 +392,51 @@ class MessengerRouteTests(unittest.TestCase):
         self.assertEqual(invalid.status_code, 400)
         self.assertFalse(invalid.get_json()['success'])
 
+    def test_telemetry_history_filters_and_pagination(self):
+        headers = {'Host': 'localhost'}
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = chat.Messenger.__new__(chat.Messenger)
+            obj.telemetry_dir = tmp
+            peer_hash = 'a' * 32
+            for ts in (100, 200, 300, 400, 500):
+                path = os.path.join(tmp, f'{peer_hash}_{ts}.json')
+                with open(path, 'w', encoding='utf-8') as f:
+                    import json as json_module
+                    json_module.dump({'location': {'latitude': 45.0, 'longitude': 9.0}}, f)
+
+            original = chat.messenger
+            chat.messenger = obj
+            try:
+                response = self.client.get(
+                    f'/api/telemetry/history/{peer_hash}?limit=2', headers=headers
+                )
+                self.assertEqual(response.status_code, 200)
+                data = response.get_json()
+                self.assertEqual(data['total'], 5)
+                self.assertEqual([item['timestamp'] for item in data['history']], [500, 400])
+                self.assertTrue(data['has_more'])
+                self.assertEqual(data['next_before'], 400)
+
+                response = self.client.get(
+                    f'/api/telemetry/history/{peer_hash}?limit=2&before=400', headers=headers
+                )
+                data = response.get_json()
+                self.assertEqual([item['timestamp'] for item in data['history']], [300, 200])
+                self.assertTrue(data['has_more'])
+                self.assertEqual(data['next_before'], 200)
+
+                response = self.client.get(
+                    f'/api/telemetry/history/{peer_hash}?start=200&end=400&limit=10', headers=headers
+                )
+                data = response.get_json()
+                self.assertEqual([item['timestamp'] for item in data['history']], [400, 300, 200])
+                self.assertFalse(data['has_more'])
+            finally:
+                chat.messenger = original
+
+        response = self.client.get('/api/telemetry/history/zz', headers=headers)
+        self.assertEqual(response.status_code, 400)
+
     def test_clear_conversation_route(self):
         headers = {'Host': 'localhost', 'Origin': 'http://localhost:5012'}
         with tempfile.TemporaryDirectory() as tmp:

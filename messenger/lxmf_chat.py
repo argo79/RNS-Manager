@@ -69,7 +69,7 @@ except Exception as e:
 try:
     from version import APP_VERSION
 except ImportError:
-    APP_VERSION = "1.2.1"
+    APP_VERSION = "1.2.2"
 
 # 🔴 COSTANTI LXMF
 FIELD_TELEMETRY = 0x02
@@ -1508,38 +1508,75 @@ def handle_telemetry_config():
 
 @app.route('/api/telemetry/history/<peer_hash>')
 def get_telemetry_history(peer_hash):
-    """Restituisce lo storico telemetria per un peer"""
-    if not messenger:
-        return jsonify([])
+    """Restituisce lo storico telemetria per un peer con filtri e paginazione."""
     if not _is_hex_hash(peer_hash, (32, 64)):
-        return jsonify([])
-    
+        return jsonify({'success': False, 'error': 'Hash non valido', 'history': [], 'total': 0}), 400
+    if not messenger:
+        return jsonify({'success': True, 'history': [], 'total': 0, 'has_more': False}), 200
+
+    def query_int(name, default=None):
+        raw = request.args.get(name)
+        if raw is None or str(raw).strip() == '':
+            return default
+        try:
+            return int(float(str(raw)))
+        except (TypeError, ValueError):
+            return default
+
+    start = query_int('start')
+    end = query_int('end')
+    before = query_int('before')
+    after = query_int('after')
+    limit = max(1, min(query_int('limit', 100), 500))
+
     history = []
     telemetry_dir = messenger.telemetry_dir
-    
+    peer_prefix = peer_hash.lower()
+
     if os.path.exists(telemetry_dir):
         for filename in os.listdir(telemetry_dir):
-            if filename.startswith(peer_hash) and filename.endswith('.json'):
-                filepath = os.path.join(telemetry_dir, filename)
-                try:
-                    with open(filepath, 'r') as f:
-                        data = json.load(f)
-                        ts = int(filename.split('_')[1].split('.')[0])
-                        data['timestamp'] = ts
-                        # Compatibilità con vecchi record (valori dict)
-                        for key, sub in (('temperature', 'c'),
-                                         ('humidity', 'percent_relative'),
-                                         ('pressure', 'mbar')):
-                            if isinstance(data.get(key), dict):
-                                data[key] = data[key].get(sub)
-                        history.append(data)
-                except Exception as e:
-                    print(f"❌ Errore lettura {filename}: {e}")
+            if not (filename.lower().startswith(peer_prefix) and filename.endswith('.json')):
+                continue
+            filepath = os.path.join(telemetry_dir, filename)
+            try:
+                with open(filepath, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+                ts = int(filename[:-5].rsplit('_', 1)[-1])
+                if start is not None and ts < start:
                     continue
-    
+                if end is not None and ts > end:
+                    continue
+                if before is not None and ts >= before:
+                    continue
+                if after is not None and ts <= after:
+                    continue
+                data['timestamp'] = ts
+                # Compatibilità con vecchi record (valori dict)
+                for key, sub in (('temperature', 'c'),
+                                 ('humidity', 'percent_relative'),
+                                 ('pressure', 'mbar')):
+                    if isinstance(data.get(key), dict):
+                        data[key] = data[key].get(sub)
+                history.append(data)
+            except Exception as e:
+                print(f"❌ Errore lettura {filename}: {e}")
+                continue
+
     history.sort(key=lambda x: x['timestamp'], reverse=True)
-    print(f"📊 Caricati {len(history)} record di telemetria per {peer_hash[:8]}...")
-    return jsonify(history[:50])
+    total = len(history)
+    page = history[:limit]
+    has_more = total > len(page)
+    print(f"📊 Caricati {len(page)}/{total} record di telemetria per {peer_hash[:8]}...")
+    return jsonify({
+        'success': True,
+        'history': page,
+        'total': total,
+        'limit': limit,
+        'has_more': has_more,
+        'next_before': page[-1]['timestamp'] if page else None,
+        'next_after': page[0]['timestamp'] if page else None,
+    })
+
 
 @app.route('/api/telemetry/test', methods=['POST'])
 def test_telemetry():
