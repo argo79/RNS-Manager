@@ -202,8 +202,7 @@
                         <button onclick="toggleRawView()" id="rawViewBtn" style="background: #2a3142; padding: 5px 10px;" title="RAW" data-i18n-title="message_raw_title">🔬</button>
                         <button onclick="exportConversation()" style="background: #2a3142; padding: 5px 10px;" title="Esporta" data-i18n-title="message_export_title">📥</button>
                         <button onclick="requestLiveTelemetry()" style="background: #2a3142; padding: 5px 10px;" title="Richiedi telemetria live" data-i18n-title="message_telemetry_title">📍</button>
-                        <button onclick="promptRangetest()" style="background: #ffaa00; padding: 5px 10px; color: black;" title="Avvia rangetest" data-i18n-title="message_rangetest_title">📏</button>
-                        <button onclick="stopRangetest()" style="background: #dc3545; padding: 5px 10px;" title="Ferma rangetest" data-i18n-title="message_rangetest_stop_title">⏹️</button>
+
                         <button id="telephonyCallBtn" onclick="startTelephonyCall()" style="background: #4c9aff; padding: 5px 10px;" title="Chiama il peer selezionato" data-i18n-title="message_call_title">📞</button>
                         <button id="telephonyAnswerBtn" onclick="answerTelephonyCall()" style="display:none; background: #4caf50; padding: 5px 10px;" title="Rispondi" data-i18n-title="message_answer_title">✅</button>
                         <button id="telephonyHangupBtn" onclick="hangupTelephonyCall()" style="display:none; background: #dc3545; padding: 5px 10px;" title="Chiudi chiamata" data-i18n-title="message_hangup_title">❌</button>
@@ -246,7 +245,11 @@
             <div class="lxmf-raw-monitor" id="rawMonitor">
                 <div class="lxmf-raw-header">
                     <h3 data-i18n="raw_monitor_title">📡 TELEMETRIA & MONITOR</h3>
-                    <button onclick="clearMonitorLog()" style="background: #2a3142; padding: 5px 10px; border: none; color: white; border-radius: 4px;" data-i18n="raw_clear">Pulisci</button>
+                    <div class="lxmf-raw-actions" style="display: flex; gap: 5px; align-items: center;">
+                        <button onclick="promptRangetest()" style="background: #ffaa00; padding: 5px 10px; border: none; color: black; border-radius: 4px; cursor: pointer;" title="Avvia rangetest" data-i18n-title="message_rangetest_title">📏</button>
+                        <button onclick="stopRangetest()" style="background: #dc3545; padding: 5px 10px; border: none; color: white; border-radius: 4px; cursor: pointer;" title="Ferma rangetest" data-i18n-title="message_rangetest_stop_title">⏹️</button>
+                        <button onclick="clearMonitorLog()" style="background: #2a3142; padding: 5px 10px; border: none; color: white; border-radius: 4px;" data-i18n="raw_clear">Pulisci</button>
+                    </div>
                 </div>
 
                 <div class="telemetry-container">
@@ -5680,10 +5683,26 @@
             setTimeout(() => { stats.textContent = ''; }, 3000);
         }
 
-        function clearMessages() {
-            if (confirm('Pulire conversazione?')) {
+        async function clearMessages() {
+            if (!currentPeer) return;
+            if (!isDeliveryAspect()) {
+                showTransferStats('⚠️ Pulisci conversazione disponibile solo in Delivery');
+                return;
+            }
+            const dest = currentPeer.dest_hash || currentPeer.hash;
+            if (!dest) return;
+            if (!confirm('Pulire conversazione?')) return;
+            try {
+                const response = await fetch(`/api/conversation/${encodeURIComponent(dest)}/clear`, { method: 'POST' });
+                const data = await response.json();
+                if (!data.success) throw new Error(data.error || 'Pulizia fallita');
                 messages = [];
                 displayMessages();
+                const rawContainer = document.getElementById('rawContent');
+                if (rawContainer) rawContainer.innerHTML = '<div class="telemetry-empty">Nessun pacchetto</div>';
+                showTransferStats(`🗑️ Conversazione pulita (${data.deleted ?? 0})`);
+            } catch (error) {
+                showTransferStats(`❌ ${error.message}`);
             }
         }
 

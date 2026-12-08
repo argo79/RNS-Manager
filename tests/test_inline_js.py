@@ -202,6 +202,9 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertNotIn('peer-readonly-note', source)
         self.assertNotIn('Aspect informativo:', source)
         self.assertIn('toggleRawEntry', source)
+        self.assertIn('clearMessages', source)
+        self.assertIn('message_rangetest_title', source)
+        self.assertIn('message_rangetest_stop_title', source)
         self.assertIn('raw-entry-details', source)
 
     def test_messenger_audio_metadata(self):

@@ -1061,6 +1061,35 @@ def get_map_peers():
         traceback.print_exc()
         return jsonify([])
 
+@app.route('/api/conversation/<dest_hash>/clear', methods=['POST'])
+def clear_conversation(dest_hash):
+    """Elimina i messaggi di una conversazione dal database."""
+    if not _is_hex_hash(dest_hash, (32, 64)):
+        return jsonify({'success': False, 'error': 'Hash non valido'}), 400
+    if not messenger:
+        return jsonify({'success': False, 'error': 'Messenger non inizializzato'}), 404
+    try:
+        with messenger.db_lock:
+            conn = sqlite3.connect(messenger.peers_db, timeout=10)
+            c = conn.cursor()
+            c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='messages'")
+            if not c.fetchone():
+                conn.close()
+                return jsonify({'success': True, 'deleted': 0})
+            c.execute(
+                'DELETE FROM messages WHERE source_hash = ? OR destination_hash = ?',
+                (dest_hash, dest_hash),
+            )
+            deleted = c.rowcount
+            conn.commit()
+            conn.close()
+        return jsonify({'success': True, 'deleted': deleted})
+    except Exception as e:
+        print(f"❌ Errore pulizia conversazione: {e}")
+        traceback.print_exc()
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
 @app.route('/api/conversation/<dest_hash>')
 def get_conversation(dest_hash):
     """Restituisce i messaggi con un peer (dal database)"""
