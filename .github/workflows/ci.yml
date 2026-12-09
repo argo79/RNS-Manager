@@ -86,3 +86,64 @@ jobs:
       - name: Unit tests
         shell: pwsh
         run: python -m unittest discover -s tests -v
+
+  build-windows:
+    runs-on: windows-latest
+    needs: test-windows
+    timeout-minutes: 40
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install Flask Flask-SocketIO Werkzeug rns lxmf lxst numpy psutil gpsdclient pyinstaller
+
+      - name: Install optional Codec2 bindings
+        shell: pwsh
+        continue-on-error: true
+        run: python -m pip install pycodec2
+
+      - name: Build Manager executable
+        shell: pwsh
+        run: |
+          Push-Location manager
+          python -m PyInstaller --noconfirm --clean --distpath "$env:GITHUB_WORKSPACE\dist" --workpath "$env:GITHUB_WORKSPACE\build\manager-win" rns_manager.spec
+          $code = $LASTEXITCODE
+          Pop-Location
+          exit $code
+
+      - name: Build Messenger executable
+        shell: pwsh
+        run: |
+          Push-Location messenger
+          python -m PyInstaller --noconfirm --clean --distpath "$env:GITHUB_WORKSPACE\dist" --workpath "$env:GITHUB_WORKSPACE\build\messenger-win" rns_messenger.spec
+          $code = $LASTEXITCODE
+          Pop-Location
+          exit $code
+
+      - name: List and checksum executables
+        shell: pwsh
+        run: |
+          Get-ChildItem dist\*.exe | Select-Object Name, Length
+          Get-ChildItem dist\*.exe | ForEach-Object {
+            $hash = Get-FileHash $_.FullName -Algorithm SHA256
+            Write-Output "$($hash.Hash.ToLower())  $($_.Name)"
+          }
+
+      - name: Upload Windows executables
+        uses: actions/upload-artifact@v4
+        with:
+          name: rns-manager-messenger-windows-x64
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 14

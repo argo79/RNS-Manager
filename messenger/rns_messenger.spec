@@ -27,11 +27,21 @@ telephony_license = os.path.join(TELEPHONY_DIR, 'THIRD_PARTY_LICENSES')
 if os.path.isdir(telephony_license):
     datas.append((telephony_license, 'THIRD_PARTY_LICENSES'))
 
-for package in ('RNS', 'LXMF', 'LXST', 'pycodec2'):
+for package in ('RNS', 'LXMF', 'LXST'):
     tmp_ret = collect_all(package)
     datas += tmp_ret[0]
     binaries += tmp_ret[1]
     hiddenimports += tmp_ret[2]
+
+# pycodec2 e' opzionale: su alcune piattaforme (es. Windows) la wheel
+# potrebbe non essere disponibile e il build deve comunque riuscire.
+try:
+    tmp_ret = collect_all('pycodec2')
+    datas += tmp_ret[0]
+    binaries += tmp_ret[1]
+    hiddenimports += tmp_ret[2]
+except Exception:
+    pass
 
 # pycodec2 carica una libreria condivisa esterna al package:
 #   RPATH = $ORIGIN/../pycodec2.libs
@@ -40,8 +50,9 @@ try:
     import pycodec2
     pkg_dir = os.path.dirname(pycodec2.__file__)
     libs_dir = os.path.join(os.path.dirname(pkg_dir), 'pycodec2.libs')
-    for lib in glob.glob(os.path.join(libs_dir, '*.so*')):
-        binaries.append((lib, 'pycodec2.libs'))
+    for pattern in ('*.so*', '*.dll', '*.dylib'):
+        for lib in glob.glob(os.path.join(libs_dir, pattern)):
+            binaries.append((lib, 'pycodec2.libs'))
 except Exception:
     pass
 
