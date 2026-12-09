@@ -16,11 +16,22 @@ class TranslationTests(unittest.TestCase):
         cls.source = TEMPLATE.read_text(encoding='utf-8')
 
     def test_language_key_parity(self):
-        it_keys = set(self.data['it'])
-        en_keys = set(self.data['en'])
-        self.assertEqual(it_keys, en_keys)
-        self.assertTrue(all(isinstance(v, str) and v.strip() for v in self.data['it'].values()))
-        self.assertTrue(all(isinstance(v, str) and v.strip() for v in self.data['en'].values()))
+        base_keys = set(self.data['it'])
+        expected = {'it', 'en', 'fr', 'es', 'de', 'pt', 'ru', 'zh', 'ja', 'ar', 'hi', 'bn', 'ur', 'tr', 'pl'}
+        self.assertEqual(set(self.data), expected)
+        placeholders = re.compile(r'\{[A-Za-z0-9_]+\}')
+        for lang, values in self.data.items():
+            self.assertEqual(set(values), base_keys, lang)
+            self.assertTrue(
+                all(isinstance(v, str) and v.strip() for v in values.values()),
+                f'empty translation in {lang}',
+            )
+            for key in base_keys:
+                self.assertEqual(
+                    set(placeholders.findall(values[key])),
+                    set(placeholders.findall(self.data['en'][key])),
+                    f'placeholder mismatch: {lang}/{key}',
+                )
 
     def test_template_translation_keys_exist(self):
         attributes = re.findall(
@@ -32,8 +43,9 @@ class TranslationTests(unittest.TestCase):
 
     def test_selector_contains_initial_languages(self):
         self.assertIn('id="messengerLanguageSelector"', self.source)
-        self.assertIn('value="it"', self.source)
-        self.assertIn('value="en"', self.source)
+        for lang in ('it', 'en', 'fr', 'es', 'de', 'pt', 'ru', 'zh', 'ja', 'ar', 'hi', 'bn', 'ur', 'tr', 'pl'):
+            self.assertIn(f'value="{lang}"', self.source)
+        self.assertIn('RTL_LANGS', self.source)
         self.assertIn('/static/messenger_translations.json', self.source)
         self.assertIn('rns_messenger_language', self.source)
 

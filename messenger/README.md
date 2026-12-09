@@ -22,7 +22,7 @@ This is a separate project from the [Manager](../manager/README.md): the only sh
 - 🎮 LXMF remote commands: telemetry, ping, echo, signal report, rangetest
 - 📡 Propagation nodes: configuration and message synchronisation
 - 📣 Announce sending and peer import from the monitor cache
-- 🌐 Interface translations (Italian and English; easily extensible)
+- 🌐 Full interface translations: Italian, English, French, Spanish, German, Portuguese, Russian, Chinese, Japanese, Arabic, Hindi, Bengali, Urdu, Turkish and Polish
 - ⚡ Real-time updates via **Socket.IO** (send progress, incoming messages)
 - 🔔 In-app/browser message and call notifications, unread badges, ringtone and notification settings
 - 🗃️ Browsable and downloadable raw message archive

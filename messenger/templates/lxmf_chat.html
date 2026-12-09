@@ -85,6 +85,19 @@
                     <select id="messengerLanguageSelector" class="language-select" title="Lingua" data-i18n-title="language_title" onchange="changeLanguage(this.value)">
                         <option value="it">🇮🇹 Italiano</option>
                         <option value="en">🇬🇧 English</option>
+                        <option value="fr">🇫🇷 Français</option>
+                        <option value="es">🇪🇸 Español</option>
+                        <option value="de">🇩🇪 Deutsch</option>
+                        <option value="pt">🇵🇹 Português</option>
+                        <option value="ru">🇷🇺 Русский</option>
+                        <option value="zh">🇨🇳 中文</option>
+                        <option value="ja">🇯🇵 日本語</option>
+                        <option value="ar">🇸🇦 العربية</option>
+                        <option value="hi">🇮🇳 हिन्दी</option>
+                        <option value="bn">🇧🇩 বাংলা</option>
+                        <option value="ur">🇵🇰 اردو</option>
+                        <option value="tr">🇹🇷 Türkçe</option>
+                        <option value="pl">🇵🇱 Polski</option>
                     </select>
                     <button id="rnsStatusBtn" class="lxmf-header-btn" onclick="openRnsStatus()" title="Stato RNS" data-i18n-title="rns_status_open_title" data-i18n="rns_status_button">📶 STATO RNS</button>
                     <button id="notificationSettingsBtn" class="lxmf-header-btn" onclick="openNotificationSettings()" title="Notifiche" data-i18n-title="notification_settings_title">🔔<span id="notificationBellBadge" class="notification-bell-badge" style="display:none;">0</span></button>
@@ -186,8 +199,8 @@
 
                 <!-- Statistiche peer -->
                 <div class="lxmf-shortcut-hint" style="padding: 10px; border-top: 1px solid #2a3142; font-size: 0.8rem; color: #8a9bb5;">
-                    <span id="peerCountDisplay">0</span> peer
-                    <div id="announceStatsDisplay" style="font-size:0.7rem; color:#4c9aff; margin-top:4px;">📢 0 annunci</div>
+                    <span id="peerCountDisplay">0</span> <span data-i18n="peer_count_label">peer</span>
+                    <div id="announceStatsDisplay" style="font-size:0.7rem; color:#4c9aff; margin-top:4px;" data-i18n="peer_announce_initial">📢 0 annunci</div>
                 </div>
             </div>
 
@@ -229,8 +242,8 @@
 
                 <!-- INDICATORE REGISTRAZIONE VOCALE -->
                 <div id="voiceRecordingIndicator" class="lxmf-voice-btn recording" style="display: none; padding: 10px; background: #dc3545; align-items: center; justify-content: space-between;">
-                    <span>🔴 REGISTRAZIONE... <span id="voiceTimer">0s</span></span>
-                    <button onclick="forceStopVoiceRecording()" style="background: #ff0000; border: 1px solid white; color: white; padding: 5px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-left: 10px;">FERMA</button>
+                    <span><span data-i18n="voice_recording">🔴 REGISTRAZIONE...</span> <span id="voiceTimer">0s</span></span>
+                    <button onclick="forceStopVoiceRecording()" style="background: #ff0000; border: 1px solid white; color: white; padding: 5px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-left: 10px;" data-i18n="voice_stop">FERMA</button>
                 </div>
 
                 <!-- Statistiche trasferimento -->
@@ -308,11 +321,11 @@
                         </div>
 
                         <div class="lxmf-raw-content" id="rawContent" style="display: block;">
-                            <div class="telemetry-empty">Nessun pacchetto</div>
+                            <div class="telemetry-empty" data-i18n="raw_empty">Nessun pacchetto</div>
                         </div>
 
                         <div class="lxmf-raw-content" id="historyContent" style="display: none;">
-                            <h3 style="margin-bottom: 10px;">📊 STORICO TELEMETRIA</h3>
+                            <h3 style="margin-bottom: 10px;" data-i18n="history_telemetry_title">📊 STORICO TELEMETRIA</h3>
                             <div class="history-filter-bar">
                                 <div class="history-filter-presets">
                                     <button type="button" class="history-filter-btn active" data-history-preset="all" onclick="setHistoryPreset('all', event)" data-i18n="history_filter_all">Tutto</button>
@@ -337,40 +350,40 @@
                             <h3 style="margin-bottom: 10px;" data-i18n="config_title">⚙️ CONFIGURAZIONE</h3>
 
                             <div class="config-section">
-                                <label>📡 NODO PROPAGATION</label>
+                                <label data-i18n="config_propagation_title">📡 NODO PROPAGATION</label>
                                 <div class="propagation-config-row">
                                     <input type="text" id="propagationNode" placeholder="Hash propagation (32 hex)" class="config-input">
-                                    <button type="button" class="config-inline-btn propagation-set" onclick="setPropagationNode()">📡 IMPOSTA</button>
-                                    <button type="button" class="config-inline-btn propagation-clear" onclick="clearPropagationNode()" title="Rimuovi nodo propagation">🗑️</button>
+                                    <button type="button" class="config-inline-btn propagation-set" onclick="setPropagationNode()" data-i18n="config_set">📡 IMPOSTA</button>
+                                    <button type="button" class="config-inline-btn propagation-clear" onclick="clearPropagationNode()" title="Rimuovi nodo propagation" data-i18n-title="config_remove_propagation">🗑️</button>
                                 </div>
-                                <div id="propagationStatus" class="propagation-status">Nessun nodo propagation impostato</div>
+                                <div id="propagationStatus" class="propagation-status" data-i18n="config_propagation_none">Nessun nodo propagation impostato</div>
                             </div>
 
                             <div class="config-section">
-                                <label>🔎 ASPECT ANNUNCI</label>
+                                <label data-i18n="config_announce_aspects">🔎 ASPECT ANNUNCI</label>
                                 <input type="text" id="announceAspects" class="config-input"
                                        placeholder="lxmf.delivery, lxmf.propagation, rnstransport.discovery.interface">
-                                <div style="font-size:0.7rem; color:#8a9bb5; margin-top:4px;">
+                                <div style="font-size:0.7rem; color:#8a9bb5; margin-top:4px;" data-i18n="config_aspects_hint">
                                     Separati da virgola. L’aspetto discovery richiede coordinate configurate nell’interfaccia RNS.
                                 </div>
                             </div>
 
                             <div class="config-section">
-                                <label>📤 MODALITÀ INVIO</label>
+                                <label data-i18n="config_delivery_mode">📤 MODALITÀ INVIO</label>
                                 <select id="deliveryMode" class="config-input">
-                                    <option value="opportunistic">🔄 Opportunistico</option>
-                                    <option value="direct">🔵 Diretto</option>
-                                    <option value="propagated">🟣 Propagato</option>
+                                    <option value="opportunistic" data-i18n="config_delivery_opportunistic">🔄 Opportunistico</option>
+                                    <option value="direct" data-i18n="config_delivery_direct">🔵 Diretto</option>
+                                    <option value="propagated" data-i18n="config_delivery_propagated">🟣 Propagato</option>
                                 </select>
                             </div>
 
                             <div class="config-section">
-                                <label>🔏 STAMP COST</label>
+                                <label data-i18n="config_stamp_cost">🔏 STAMP COST</label>
                                 <input type="number" id="stampCost" min="0" max="255" value="0" class="config-input">
                             </div>
 
                             <div class="config-section">
-                                <label>🎵 PREFERRED AUDIO</label>
+                                <label data-i18n="config_preferred_audio">🎵 PREFERRED AUDIO</label>
                                 <select id="preferredAudio" class="config-input">
                                     <option value="c2_3200">Codec2 3200</option>
                                     <option value="c2_2400">Codec2 2400</option>
@@ -385,25 +398,25 @@
                             </div>
 
                             <div class="config-section checkbox">
-                                <label><input type="checkbox" id="tryPropagationOnFail" checked> 🔄 Fallback a propagation</label>
+                                <label><input type="checkbox" id="tryPropagationOnFail" checked> <span data-i18n="config_fallback_propagation">🔄 Fallback a propagation</span></label>
                             </div>
 
                             <div class="config-section checkbox">
-                                <label><input type="checkbox" id="allowTelemetryRequests"> 📡 Consenti richieste telemetria</label>
+                                <label><input type="checkbox" id="allowTelemetryRequests"> <span data-i18n="config_allow_telemetry">📡 Consenti richieste telemetria</span></label>
                             </div>
 
                             <div class="config-section checkbox">
-                                <label><input type="checkbox" id="allowRemoteCommands"> 🎮 Consenti comandi remoti</label>
+                                <label><input type="checkbox" id="allowRemoteCommands"> <span data-i18n="config_allow_commands">🎮 Consenti comandi remoti</span></label>
                             </div>
 
-                            <div id="telemetryDiagnostics" style="margin:10px 0; padding:8px; background:#1a1f2e; border-left:3px solid #ffaa00; border-radius:4px; font-size:0.75rem; color:#8a9bb5;">
+                            <div id="telemetryDiagnostics" style="margin:10px 0; padding:8px; background:#1a1f2e; border-left:3px solid #ffaa00; border-radius:4px; font-size:0.75rem; color:#8a9bb5;" data-i18n="config_telemetry_loading">
                                 📊 Diagnostica telemetria: caricamento...
                             </div>
 
 
                             <!-- CONFIGURAZIONE POSIZIONE -->
                             <div class="config-section">
-                                <label>📍 FONTE POSIZIONE</label>
+                                <label data-i18n="config_location_source">📍 FONTE POSIZIONE</label>
                                 <select id="locationSource" class="config-input">
                                     <option value="fixed" data-i18n="config_fixed_location">🗺️ Posizione fissa</option>
                                     <option value="gpsd" data-i18n="config_gpsd">🛰️ GPSD</option>
@@ -501,7 +514,8 @@
         let translations = {};
         let italianTranslations = {};
         let currentLang = 'it';
-        const SUPPORTED_LANGS = ['it', 'en'];
+        const SUPPORTED_LANGS = ['it', 'en', 'fr', 'es', 'de', 'pt', 'ru', 'zh', 'ja', 'ar', 'hi', 'bn', 'ur', 'tr', 'pl'];
+        const RTL_LANGS = ['ar', 'ur'];
         const TRANSLATIONS_URL = '/static/messenger_translations.json?v={{ version }}';
 
         function detectBrowserLanguage() {
@@ -530,6 +544,7 @@
                 currentLang = requested;
                 localStorage.setItem('rns_messenger_language', requested);
                 document.documentElement.lang = requested;
+                document.documentElement.dir = RTL_LANGS.includes(requested) ? 'rtl' : 'ltr';
                 const selector = document.getElementById('messengerLanguageSelector');
                 if (selector) selector.value = requested;
                 document.title = t('app_title');
@@ -1567,7 +1582,7 @@
                 select.innerHTML = '';
 
                 if (identities.length === 0) {
-                    select.innerHTML = '<option value="">Nessuna identità</option>';
+                    select.innerHTML = `<option value="">${t('header_identity_none')}</option>`;
                     return;
                 }
 
@@ -1716,9 +1731,9 @@
             overlay.className = 'exit-overlay';
             overlay.innerHTML = `
                 <div class="exit-card">
-                    <h2>⏻ Server arrestato</h2>
-                    <p>Il messenger è stato chiuso. Puoi chiudere questa scheda.</p>
-                    <button onclick="window.close()">CHIUDI</button>
+                    <h2>${t('server_stopped')}</h2>
+                    <p>${t('server_stopped_hint')}</p>
+                    <button onclick="window.close()">${t('close_window')}</button>
                 </div>
             `;
             document.body.appendChild(overlay);
@@ -1969,8 +1984,8 @@
             });
             const contactChip = `<button type="button" class="interface-filter-chip contact ${showContactMarkers ? 'active' : ''}"
                 style="--iface-color:#4c9aff;" onclick="toggleContactMarkers(event)"
-                title="Mostra o nascondi i contatti LXMF">
-                <span class="iface-dot"></span>📇 Contatti <b>${contactCount}</b>
+                title="${t('peer_contacts_filter_title')}">
+                <span class="iface-dot"></span>${t('peer_contacts_filter')} <b>${contactCount}</b>
             </button>`;
             const chips = types.map(type => {
                 const meta = interfaceTypeMeta(type);
@@ -2016,11 +2031,11 @@
             const el = document.getElementById('propagationStatus');
             if (!el) return;
             if (currentPropagationNode) {
-                el.textContent = `✅ Nodo attuale: ${currentPropagationNode.substring(0, 16)}…`;
+                el.textContent = t('config_current_propagation', { hash: `${currentPropagationNode.substring(0, 16)}…` });
                 el.title = currentPropagationNode;
                 el.classList.add('active');
             } else {
-                el.textContent = 'Nessun nodo propagation impostato';
+                el.textContent = t('config_propagation_none');
                 el.title = '';
                 el.classList.remove('active');
             }
@@ -2503,7 +2518,7 @@
                 if (peer.snr !== null && peer.snr !== undefined) signalParts.push(`🔊 ${peer.snr}dB`);
                 if (peer.hops !== undefined) signalParts.push(`🔄 Hops:${peer.hops}`);
 
-                const signalString = signalParts.length > 0 ? signalParts.join(' ') : '📡 Nessun dato radio';
+                const signalString = signalParts.length > 0 ? signalParts.join(' ') : t('no_radio_data');
                 const lastSeenStr = peer.last_seen ? new Date(peer.last_seen * 1000).toLocaleString() : 'Mai';
 
                 const groups = Array.isArray(peer.groups) ? peer.groups : (peer.group ? [peer.group] : []);
@@ -2568,7 +2583,7 @@
                                 <div class="peer-hash-full" title="Identity Hash — clicca per copiare" onclick="event.stopPropagation(); copyHash('${escapeJsString(identityHashFull)}')">🆔 ${escapeHtml(identityHashFull)}</div>
                                 ${deliveryHashFull ?
                                     `<div class="peer-hash-full" title="${isDeliveryAspect() ? 'Delivery Hash' : 'Destination Hash'} — clicca per copiare" onclick="event.stopPropagation(); copyHash('${escapeJsString(deliveryHashFull)}')">📨 ${escapeHtml(deliveryHashFull)}</div>` :
-                                    `<div class="peer-hash-full" style="color: #666;">📨 Nessun delivery</div>`
+                                    `<div class="peer-hash-full" style="color: #666;">${t('peer_no_delivery')}</div>`
                                 }
                                 ${announceInfo ? `
                                     <div class="peer-announce-details">
@@ -2581,7 +2596,7 @@
                                 ${propagationAction}
                                 ${showGroups ? `
                                     <div class="peer-group-indicator" style="font-size:0.7rem; margin-top:4px;">
-                                        ${groupIndicators || '<span class="no-group" title="Nessun gruppo">— nessun gruppo</span>'}
+                                        ${groupIndicators || `<span class="no-group" title="${t('peer_group_none')}">${t('peer_no_group_short')}</span>`}
                                     </div>
                                     <div class="peer-group-tags" style="display: flex; gap: 2px; margin-top: 5px; flex-wrap: wrap;">
                                         ${groupButtons}
@@ -2912,13 +2927,13 @@
             let html = `<div class="call-history-header">${title}</div>`;
 
             if (telephonyHistoryLoading && telephonyHistory.length === 0) {
-                html += '<div class="call-history-empty">Caricamento cronologia...</div>';
+                html += `<div class="call-history-empty">${t('telephony_loading_history')}</div>`;
                 container.innerHTML = html;
                 return;
             }
 
             if (!telephonyHistory.length) {
-                html += '<div class="call-history-empty">Nessuna chiamata</div>';
+                html += `<div class="call-history-empty">${t('telephony_no_calls')}</div>`;
                 container.innerHTML = html;
                 return;
             }
@@ -3014,7 +3029,7 @@
                 let commandsHtml = '';
                 if (msg.commands) {
                     commandsHtml = '<div class="command-box">';
-                    commandsHtml += '<div class="command-title">🎮 COMANDO RICEVUTO</div>';
+                    commandsHtml += `<div class="command-title">${t('command_received')}</div>`;
 
                     msg.commands.forEach(cmdDict => {
                         for (let [cmdType, cmdData] of Object.entries(cmdDict)) {
@@ -3026,7 +3041,7 @@
                                 commandsHtml += `<div class="command-content">📡 Richiesta telemetria (timestamp: ${timestamp}, collector: ${isCollector})</div>`;
                             }
                             else if (cmdType === 2) {
-                                commandsHtml += `<div class="command-content">🏓 Ping</div>`;
+                                commandsHtml += `<div class="command-content">${t('command_ping')}</div>`;
                             }
                             else if (cmdType === 3) {
                                 const text = typeof cmdData === 'string' ? cmdData :
@@ -3034,7 +3049,7 @@
                                 commandsHtml += `<div class="command-content">🔊 Echo: "${text}"</div>`;
                             }
                             else if (cmdType === 4) {
-                                commandsHtml += `<div class="command-content">📡 SIGNAL REPORT</div>`;
+                                commandsHtml += `<div class="command-content">${t('command_signal_report')}</div>`;
                                 if (cmdData === true) {
                                     commandsHtml += `<div class="command-content signal-good">📶 Richiesto report segnale</div>`;
                                 } else if (typeof cmdData === 'object') {
@@ -3190,7 +3205,7 @@
                     progressHtml = `
                         <div style="margin-top: 8px; padding: 6px; background: #1a1f2e; border-radius: 6px; border-left: 3px solid #4c9aff;">
                             <div style="display: flex; justify-content: space-between; margin-bottom: 3px; font-size: 0.65rem; color: #8a9bb5;">
-                                <span>📤 Invio in corso</span>
+                                <span>${t('sending')}</span>
                                 <span>${percent}%</span>
                             </div>
                             <div style="width: 100%; height: 6px; background: #2a3142; border-radius: 3px; overflow: hidden;">
@@ -3226,7 +3241,7 @@
                         <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size:0.65rem; color: #4c9aff; margin-bottom: 5px; padding: 4px; background: #1a1f2e; border-radius: 6px;">
                             ${radioDetails.length > 0 ?
                                 radioDetails.map(d => `<span style="background: #0f1219; padding: 2px 6px; border-radius: 10px;">${d}</span>`).join('')
-                                : '<span style="color: #666;">📡 Nessun dato radio</span>'
+                                : `<span style="color: #666;">${t('no_radio_data')}</span>`
                             }
                         </div>
 
@@ -3280,8 +3295,8 @@
                                 <div style="font-weight: bold; color: #ffaa00;">Audio Codec2 ${modeName}</div>
                                 <div style="font-size: 0.7rem; color: #aaa; word-break: break-all;">${att.filename}</div>
                                 <div style="margin-top: 5px;">
-                                    <a href="${fileUrl}" download style="display: inline-block; padding: 4px 10px; background: #ffaa00; color: black; text-decoration: none; border-radius: 4px; font-size: 0.8rem;">📥 Scarica raw</a>
-                                    <button onclick="convertCodec2ToWav('${fileUrl}', ${mode})" style="display: inline-block; padding: 4px 10px; background: #4c9aff; color: white; border: none; border-radius: 4px; font-size: 0.8rem; margin-left: 5px; cursor: pointer;">🔊 Converti in WAV</button>
+                                    <a href="${fileUrl}" download style="display: inline-block; padding: 4px 10px; background: #ffaa00; color: black; text-decoration: none; border-radius: 4px; font-size: 0.8rem;">${t('download_raw')}</a>
+                                    <button onclick="convertCodec2ToWav('${fileUrl}', ${mode})" style="display: inline-block; padding: 4px 10px; background: #4c9aff; color: white; border: none; border-radius: 4px; font-size: 0.8rem; margin-left: 5px; cursor: pointer;">${t('convert_wav')}</button>
                                 </div>
                             </div>
                         </div>
@@ -5145,7 +5160,7 @@
             console.log('📊 updateTelemetryDashboard chiamato con:', telemetryData, appearance);
 
             if (!telemetryData || Object.keys(telemetryData).length === 0) {
-                dashboard.innerHTML = '<div class="telemetry-empty">👈 In attesa dati...</div>';
+                dashboard.innerHTML = `<div class="telemetry-empty">${t('telemetry_empty')}</div>`;
                 return;
             }
 
@@ -5354,7 +5369,7 @@
                 `;
             }
 
-            dashboard.innerHTML = html || '<div class="telemetry-empty">Nessun dato</div>';
+            dashboard.innerHTML = html || `<div class="telemetry-empty">${t('telemetry_no_data')}</div>`;
             console.log('📊 Dashboard aggiornata con html:', html);
         }
 
@@ -5485,7 +5500,7 @@
                     if (entry.snr !== undefined && entry.snr !== null) radioParts.push(`🔊 SNR:${entry.snr}dB`);
                     if (entry.hops !== undefined && entry.hops !== null) radioParts.push(`🔄 Hops:${entry.hops}`);
 
-                    const radioString = radioParts.length > 0 ? radioParts.join(' • ') : '📡 Nessun dato radio';
+                    const radioString = radioParts.length > 0 ? radioParts.join(' • ') : t('no_radio_data');
 
                     let dotColor = '#4c9aff';
                     if (entry.rssi) {
@@ -5534,7 +5549,7 @@
                 });
 
                 html += '</div>';
-                container.innerHTML = history.length ? html : '<div class="telemetry-empty">Nessuno storico disponibile per il periodo selezionato</div>';
+                container.innerHTML = history.length ? html : `<div class="telemetry-empty">${t('history_no_period')}</div>`;
                 updateHistoryPager(history);
 
                 if (history.length > 0) {
@@ -5548,7 +5563,7 @@
             } catch (error) {
                 if (requestId !== historyRequestId) return;
                 console.error('Errore caricamento storico:', error);
-                document.getElementById('historyTimeline').innerHTML = '<div class="telemetry-empty">Errore caricamento storico</div>';
+                document.getElementById('historyTimeline').innerHTML = `<div class="telemetry-empty">${t('history_load_error')}</div>`;
                 updateHistoryPager([]);
             }
         }
@@ -5562,7 +5577,7 @@
         function addRawEntry(msg) {
             const container = document.getElementById('rawContent');
 
-            if (container.innerHTML.includes('Nessun pacchetto')) {
+            if (container.querySelector('.telemetry-empty')) {
                 container.innerHTML = '';
             }
 
@@ -5618,7 +5633,7 @@
         }
 
         function clearMonitorLog() {
-            document.getElementById('rawContent').innerHTML = '<div class="telemetry-empty">Nessun pacchetto</div>';
+            document.getElementById('rawContent').innerHTML = `<div class="telemetry-empty">${t('raw_empty')}</div>`;
         }
 
         function toggleLocationFields() {
@@ -5835,7 +5850,7 @@
                 messages = [];
                 displayMessages();
                 const rawContainer = document.getElementById('rawContent');
-                if (rawContainer) rawContainer.innerHTML = '<div class="telemetry-empty">Nessun pacchetto</div>';
+                if (rawContainer) rawContainer.innerHTML = `<div class="telemetry-empty">${t('raw_empty')}</div>`;
                 showTransferStats(`🗑️ Conversazione pulita (${data.deleted ?? 0})`);
             } catch (error) {
                 showTransferStats(`❌ ${error.message}`);
