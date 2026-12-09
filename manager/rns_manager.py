@@ -486,9 +486,12 @@ monitor_manager = rns_monitor.RNSMonitorManager(
 
 # Avvia processi (può essere disabilitato per WSGI/multi-worker o test)
 SKIP_MONITOR = os.environ.get('RNS_MANAGER_SKIP_MONITOR', '0') == '1'
-if not SKIP_MONITOR:
+# Il controllo dei tool RNS non ha bisogno del monitor e deve terminare subito.
+if not SKIP_MONITOR and '--check-rns-tools' not in sys.argv:
     monitor_manager.start_monitor_process()
     monitor_manager.start_listener()
+elif not SKIP_MONITOR:
+    print("[i] Monitor non avviato per --check-rns-tools")
 else:
     print("[i] Monitor process/listener disabilitati (RNS_MANAGER_SKIP_MONITOR=1)")
 
@@ -1881,10 +1884,6 @@ if __name__ == '__main__':
     if '--check-rns-tools' in sys.argv:
         print("🔎 Verifica runtime dei tool RNS inclusi...")
         failed_tools = check_rns_tools_runtime()
-        try:
-            monitor_manager.stop()
-        except Exception:
-            pass
         if failed_tools:
             print(f"❌ Tool non funzionanti: {', '.join(failed_tools)}")
             sys.exit(1)
