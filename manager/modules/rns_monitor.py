@@ -17,6 +17,14 @@ import sqlite3
 import sys
 from datetime import datetime, timedelta
 
+# Windows console compatibility: emoji/log messages must not crash under cp1252.
+if sys.platform == 'win32':
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding='utf-8', errors='replace')
+        except Exception:
+            pass
+
 try:
     from version import APP_VERSION
 except ImportError:

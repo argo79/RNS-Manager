@@ -2,6 +2,7 @@
 # messenger.py - Backend per LXMF Web App
 
 import os
+import sys
 import RNS
 import LXMF
 import time
@@ -29,6 +30,14 @@ from core.aspects import (
     parse_interface_discovery_app_data,
 )
 import audio_codec
+
+# Windows console compatibility: emoji/log messages must not crash under cp1252.
+if sys.platform == 'win32':
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding='utf-8', errors='replace')
+        except Exception:
+            pass
 from telemetry_provider import TelemetryProvider, setup_telemetry_handlers
 
 # Costanti LXMF (dalla specifica ufficiale)

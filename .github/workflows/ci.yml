@@ -49,6 +49,9 @@ jobs:
   test-windows:
     runs-on: windows-latest
     timeout-minutes: 25
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
 

@@ -25,6 +25,14 @@ from werkzeug.utils import secure_filename
 from werkzeug.exceptions import RequestEntityTooLarge
 from flask import Flask, request, jsonify, render_template, Response, stream_with_context, g
 
+# Windows console compatibility: emoji/log messages must not crash under cp1252.
+if sys.platform == 'win32':
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding='utf-8', errors='replace')
+        except Exception:
+            pass
+
 # Importa il modulo monitor
 import modules.rns_monitor as rns_monitor
 

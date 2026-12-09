@@ -49,6 +49,14 @@ import LXMF
 import RNS
 import numpy as np
 
+# Windows console compatibility: emoji/log messages must not crash under cp1252.
+if sys.platform == 'win32':
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding='utf-8', errors='replace')
+        except Exception:
+            pass
+
 LXST_TELEPHONY_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "lxst-telephony",
