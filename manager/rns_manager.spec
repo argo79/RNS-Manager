@@ -9,16 +9,20 @@ binaries = []
 hiddenimports = ['RNS.Interfaces.LocalInterface', 'RNS.Interfaces.TCPInterface']
 
 # Include il dispatcher dei CLI RNS (rnid, rnstatus, rnpath, rnprobe)
-# prodotto da rns_tools.spec. Se non esiste, il Manager userà i comandi
-# installati nel sistema come fallback.
+# prodotto da rns_tools.spec. Su Linux viene incorporato nella onefile;
+# su Windows viene distribuito accanto a rns_manager.exe, perché una
+# onefile annidata non riesce a caricare python311.dll.
 tools_name = 'rns_tools.exe' if sys.platform == 'win32' else 'rns_tools'
 tools_binary = os.environ.get('RNS_TOOLS_BINARY') or os.path.abspath(
     os.path.join(os.path.dirname(SPEC), '..', 'dist', tools_name)
 )
-if os.path.isfile(tools_binary):
-    binaries.append((tools_binary, 'tools'))
+if sys.platform != 'win32':
+    if os.path.isfile(tools_binary):
+        binaries.append((tools_binary, 'tools'))
+    else:
+        print(f'[WARN] Dispatcher RNS non trovato: {tools_binary}')
 else:
-    print(f'[WARN] Dispatcher RNS non trovato: {tools_binary}')
+    print(f'[INFO] Windows: rns_tools.exe sarà distribuito accanto al Manager ({tools_binary})')
 
 
 # La libreria RNS viene inclusa nel binario, ma i comandi CLI

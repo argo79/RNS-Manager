@@ -132,17 +132,23 @@ jobs:
           Pop-Location
           exit $code
 
-      - name: Verify bundled RNS dispatcher
+      - name: Verify Windows bundle
         shell: pwsh
         run: |
-          $listing = & python -m PyInstaller.utils.cliutils.archive_viewer -l dist\rns_manager.exe
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $match = $listing | Select-String -Pattern 'rns_tools'
-          if (-not $match) {
-            Write-Error 'rns_tools non trovato dentro rns_manager.exe'
+          $required = @('dist\rns_manager.exe', 'dist\rns_messenger.exe', 'dist\rns_tools.exe')
+          foreach ($file in $required) {
+            if (-not (Test-Path $file)) {
+              Write-Error "File mancante nel bundle: $file"
+              exit 1
+            }
+            Write-Output "OK: $file"
+          }
+          & .\dist\rns_tools.exe rnid --help > $null
+          if ($LASTEXITCODE -ne 0) {
+            Write-Error 'rns_tools.exe non eseguibile'
             exit 1
           }
-          $match | ForEach-Object { Write-Output $_.Line }
+          Write-Output 'OK: rns_tools.exe'
 
       - name: Smoke test bundled RNS tools
         shell: pwsh

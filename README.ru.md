@@ -96,7 +96,7 @@ CI: `.github/workflows/ci.yml` (компиляция Python, проверка in
 
 - Python 3.8+ (manager) / 3.9+ (messenger)
 - Установленный Reticulum (`pip install rns`)
-- При запуске из исходников команды `rnid`, `rnstatus`, `rnpath`, `rnprobe` должны быть в `PATH`; в готовых сборках они уже включены
+- При запуске из исходников команды `rnid`, `rnstatus`, `rnpath`, `rnprobe` должны быть в `PATH`; в готовых сборках они уже включены. В Windows держите `rns_tools.exe` рядом с `rns_manager.exe`.
 
 ## 📝 Лицензия
 
