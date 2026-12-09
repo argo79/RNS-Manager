@@ -129,24 +129,56 @@ def get_rnstatus_command():
     return get_rns_command('rnstatus')
 
 
+def get_rns_commands():
+    """Restituisce la mappa dei comandi RNS essenziali."""
+    return {
+        'rnid': get_rnid_command(),
+        'rnpath': get_rnpath_command(),
+        'rnprobe': get_rnprobe_command(),
+        'rnstatus': get_rnstatus_command(),
+    }
+
+
+def check_rns_tools_runtime():
+    """Esegue un controllo runtime dei tool RNS (usato da --check-rns-tools)."""
+    failed = []
+    for name, command in get_rns_commands().items():
+        printable = ' '.join(command + ['--help'])
+        try:
+            result = subprocess.run(
+                command + ['--help'],
+                capture_output=True,
+                text=True,
+                encoding='utf-8',
+                errors='replace',
+                timeout=30,
+            )
+        except Exception as exc:
+            print(f"❌ {name}: {exc}")
+            failed.append(name)
+            continue
+
+        if result.returncode == 0:
+            print(f"✅ {name}: {printable}")
+        else:
+            print(f"❌ {name}: exit {result.returncode} ({printable})")
+            if result.stderr:
+                print(result.stderr.strip()[:300])
+            failed.append(name)
+
+    return failed
+
 
 def check_rns_commands():
     """Verifica che i comandi RNS essenziali siano disponibili."""
     missing = []
-    commands = {
-        'rnid': get_rnid_command(),
-        'rnpath': get_rnpath_command(),
-        'rnprobe': get_rnprobe_command(),
-        'rnstatus': get_rnstatus_command()
-    }
-
-    for cmd, command in commands.items():
+    for cmd, command in get_rns_commands().items():
         executable = command[0]
         # Se non stiamo usando il dispatcher bundled e il comando non è
         # risolvibile nel PATH, lo consideriamo mancante.
         if len(command) == 1 and executable == cmd and shutil.which(cmd) is None:
             missing.append(cmd)
-    
+
     return missing
 
 def print_rns_warning(missing_commands):
@@ -1845,6 +1877,20 @@ def open_browser():
 if __name__ == '__main__':
     from multiprocessing import freeze_support
     freeze_support()
+
+    if '--check-rns-tools' in sys.argv:
+        print("🔎 Verifica runtime dei tool RNS inclusi...")
+        failed_tools = check_rns_tools_runtime()
+        try:
+            monitor_manager.stop()
+        except Exception:
+            pass
+        if failed_tools:
+            print(f"❌ Tool non funzionanti: {', '.join(failed_tools)}")
+            sys.exit(1)
+        print("✅ Tutti i tool RNS funzionano.")
+        sys.exit(0)
+
     # Registra il gestore di segnali per chiusura sicura
     signal.signal(signal.SIGINT, signal_handler)
     signal.signal(signal.SIGTERM, signal_handler)

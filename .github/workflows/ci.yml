@@ -144,6 +144,12 @@ jobs:
           }
           $match | ForEach-Object { Write-Output $_.Line }
 
+      - name: Smoke test bundled RNS tools
+        shell: pwsh
+        run: |
+          & .\dist\rns_manager.exe --check-rns-tools
+          exit $LASTEXITCODE
+
       - name: Build Messenger executable
         shell: pwsh
         run: |
