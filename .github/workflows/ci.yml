@@ -27,6 +27,7 @@ jobs:
         run: |
           python -m py_compile \
             manager/rns_manager.py \
+            manager/rns_tools.py \
             manager/modules/rns_monitor.py \
             messenger/lxmf_chat.py \
             messenger/messenger.py \
@@ -113,6 +114,15 @@ jobs:
         continue-on-error: true
         run: python -m pip install pycodec2
 
+      - name: Build RNS CLI dispatcher
+        shell: pwsh
+        run: |
+          Push-Location manager
+          python -m PyInstaller --noconfirm --clean --distpath "$env:GITHUB_WORKSPACE\dist" --workpath "$env:GITHUB_WORKSPACE\build\rns-tools-win" rns_tools.spec
+          $code = $LASTEXITCODE
+          Pop-Location
+          exit $code
+
       - name: Build Manager executable
         shell: pwsh
         run: |
@@ -121,6 +131,18 @@ jobs:
           $code = $LASTEXITCODE
           Pop-Location
           exit $code
+
+      - name: Verify bundled RNS dispatcher
+        shell: pwsh
+        run: |
+          $listing = & python -m PyInstaller.utils.cliutils.archive_viewer -l dist\rns_manager.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $match = $listing | Select-String -Pattern 'rns_tools'
+          if (-not $match) {
+            Write-Error 'rns_tools non trovato dentro rns_manager.exe'
+            exit 1
+          }
+          $match | ForEach-Object { Write-Output $_.Line }
 
       - name: Build Messenger executable
         shell: pwsh

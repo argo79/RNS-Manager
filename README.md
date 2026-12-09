@@ -96,7 +96,7 @@ Application data stays in the user's home directory:
 
 - Python 3.8+ (manager) / 3.9+ (messenger)
 - Reticulum installed (`pip install rns`)
-- `rnid`, `rnstatus`, `rnpath`, `rnprobe` available in `PATH` for the manager
+- For source runs, `rnid`, `rnstatus`, `rnpath`, `rnprobe` must be available in `PATH`; packaged builds include them
 
 ## 📝 License
 

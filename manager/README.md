@@ -54,7 +54,7 @@ More images: `img/rnid-es.jpg` (Spanish UI), `img/rnid-ar.jpg` and `img/arab-RNI
 ### Requirements
 - Python 3.8+
 - Reticulum installed and configured
-- `rnid`, `rnstatus`, `rnpath`, `rnprobe` available in `PATH`
+- For source runs, `rnid`, `rnstatus`, `rnpath`, `rnprobe` must be available in `PATH`; packaged builds include them
 
 ### Run
 

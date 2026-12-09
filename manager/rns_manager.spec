@@ -1,9 +1,25 @@
 # -*- mode: python ; coding: utf-8 -*-
+import os
+import sys
+
 from PyInstaller.utils.hooks import collect_all
 
 datas = [('templates', 'templates'), ('static', 'static'), ('modules', 'modules'), ('version.py', '.')]
 binaries = []
 hiddenimports = ['RNS.Interfaces.LocalInterface', 'RNS.Interfaces.TCPInterface']
+
+# Include il dispatcher dei CLI RNS (rnid, rnstatus, rnpath, rnprobe)
+# prodotto da rns_tools.spec. Se non esiste, il Manager userà i comandi
+# installati nel sistema come fallback.
+tools_name = 'rns_tools.exe' if sys.platform == 'win32' else 'rns_tools'
+tools_binary = os.environ.get('RNS_TOOLS_BINARY') or os.path.abspath(
+    os.path.join(os.path.dirname(SPEC), '..', 'dist', tools_name)
+)
+if os.path.isfile(tools_binary):
+    binaries.append((tools_binary, 'tools'))
+else:
+    print(f'[WARN] Dispatcher RNS non trovato: {tools_binary}')
+
 
 # La libreria RNS viene inclusa nel binario, ma i comandi CLI
 # (rnid, rnstatus, rnpath, rnprobe) restano quelli installati sul

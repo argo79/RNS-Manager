@@ -6,9 +6,8 @@
 #   PYTHON_BIN=/path/.venv/bin/python ./build_rns_manager.sh
 #   DIST_DIR=/tmp/out WORK_DIR=/tmp/work ./build_rns_manager.sh
 #
-# Il .run include la libreria RNS necessaria all'app, ma usa i comandi
-# rnid/rnstatus/rnpath/rnprobe e la configurazione ~/.reticulum che
-# l'utente ha già installato nel proprio sistema.
+# Il .run include la libreria RNS e i comandi rnid/rnstatus/rnpath/rnprobe
+# necessari all'app, oltre alla configurazione ~/.reticulum dell'utente.
 
 set -euo pipefail
 
@@ -46,6 +45,15 @@ fi
 
 mkdir -p "$DIST_DIR" "$WORK_DIR"
 
+echo "🧰 Build dispatcher tool RNS (rnid, rnstatus, rnpath, rnprobe)..."
+"$PYTHON_BIN" -m PyInstaller \
+    --noconfirm --clean \
+    --distpath "$DIST_DIR" \
+    --workpath "$WORK_DIR/rns_tools" \
+    "$SCRIPT_DIR/rns_tools.spec"
+
+echo "📦 Build Manager con dispatcher RNS incluso..."
+RNS_TOOLS_BINARY="$DIST_DIR/rns_tools" \
 "$PYTHON_BIN" -m PyInstaller \
     --noconfirm --clean \
     --distpath "$DIST_DIR" \
@@ -73,8 +81,8 @@ echo "   Dimensione: $(du -h "$FINAL" | cut -f1) (${SIZE_MB} MB)"
 sha256sum "$FINAL"
 
 echo ""
-echo "ℹ️  Il .run usa i comandi RNS di sistema (rnid, rnstatus, rnpath, rnprobe)"
-echo "   e la configurazione ~/.reticulum dell'utente."
+echo "ℹ️  Il .run include rnid, rnstatus, rnpath e rnprobe"
+echo "   e usa la configurazione ~/.reticulum dell'utente."
 
 if (( SIZE_MB > MAX_SIZE_MB )); then
     echo "⚠️  ${SIZE_MB} MB > ${MAX_SIZE_MB} MB."

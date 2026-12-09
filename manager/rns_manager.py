@@ -63,36 +63,88 @@ def get_base_dir():
         # Siamo in uno script Python normale
         return os.path.dirname(os.path.abspath(__file__))
 
-def get_rnid_path():
-    """Restituisce il percorso del comando rnid."""
-    return shutil.which('rnid') or 'rnid'
+def _get_bundled_rns_tools():
+    """Restituisce il percorso del dispatcher RNS incluso nella bundle, se presente."""
+    env_path = os.environ.get('RNS_TOOLS_PATH')
+    exe_name = 'rns_tools.exe' if sys.platform == 'win32' else 'rns_tools'
 
-def get_rnpath_path():
-    """Restituisce il percorso del comando rnpath."""
-    return shutil.which('rnpath') or 'rnpath'
+    candidates = []
+    if env_path:
+        candidates.append(env_path)
 
-def get_rnprobe_path():
-    """Restituisce il percorso del comando rnprobe."""
-    return shutil.which('rnprobe') or 'rnprobe'
+    # PyInstaller onefile/onedir espone le risorse in sys._MEIPASS.
+    meipass = getattr(sys, '_MEIPASS', None)
+    if meipass:
+        candidates.append(os.path.join(meipass, 'tools', exe_name))
 
-def get_rnstatus_path():
-    """Restituisce il percorso del comando rnstatus."""
-    return shutil.which('rnstatus') or 'rnstatus'
+    base_dir = get_base_dir()
+    candidates.extend([
+        os.path.join(base_dir, 'tools', exe_name),
+        os.path.join(base_dir, exe_name),
+    ])
+
+    for candidate in candidates:
+        if candidate and os.path.isfile(candidate):
+            if os.name != 'nt':
+                # Le risorse estratte da PyInstaller potrebbero perdere
+                # il bit di esecuzione su alcuni filesystem.
+                try:
+                    os.chmod(candidate, os.stat(candidate).st_mode | 0o111)
+                except OSError:
+                    pass
+            return candidate
+
+    return None
+
+
+def get_rns_command(tool):
+    """Restituisce il comando da usare per un tool RNS.
+
+    Se la bundle contiene rns_tools, il comando include il nome del tool
+    come primo argomento; altrimenti usa il comando di sistema.
+    """
+    bundled = _get_bundled_rns_tools()
+    if bundled:
+        return [bundled, tool]
+    return [shutil.which(tool) or tool]
+
+
+def get_rnid_command():
+    """Restituisce il comando rnid (bundled o di sistema)."""
+    return get_rns_command('rnid')
+
+
+def get_rnpath_command():
+    """Restituisce il comando rnpath (bundled o di sistema)."""
+    return get_rns_command('rnpath')
+
+
+def get_rnprobe_command():
+    """Restituisce il comando rnprobe (bundled o di sistema)."""
+    return get_rns_command('rnprobe')
+
+
+def get_rnstatus_command():
+    """Restituisce il comando rnstatus (bundled o di sistema)."""
+    return get_rns_command('rnstatus')
+
 
 
 def check_rns_commands():
     """Verifica che i comandi RNS essenziali siano disponibili."""
     missing = []
     commands = {
-        'rnid': get_rnid_path(),
-        'rnpath': get_rnpath_path(),
-        'rnprobe': get_rnprobe_path(),
-        'rnstatus': get_rnstatus_path()
+        'rnid': get_rnid_command(),
+        'rnpath': get_rnpath_command(),
+        'rnprobe': get_rnprobe_command(),
+        'rnstatus': get_rnstatus_command()
     }
-    
-    for cmd, path in commands.items():
-        # Se il percorso è solo il nome del comando (senza percorso assoluto) e non esiste come eseguibile
-        if path == cmd and shutil.which(cmd) is None:
+
+    for cmd, command in commands.items():
+        executable = command[0]
+        # Se non stiamo usando il dispatcher bundled e il comando non è
+        # risolvibile nel PATH, lo consideriamo mancante.
+        if len(command) == 1 and executable == cmd and shutil.which(cmd) is None:
             missing.append(cmd)
     
     return missing
@@ -512,11 +564,11 @@ def execute_rnid():
                         'error': f'Opzione rnid non consentita: {token.split("=", 1)[0]}'
                     }), 403
             
-            rnid_cmd = get_rnid_path()
+            rnid_cmd = get_rnid_command()
             result = subprocess.run(
-                [rnid_cmd] + parts,
+                rnid_cmd + parts,
                 capture_output=True,
-                text=True,
+                text=True, encoding='utf-8', errors='replace',
                 timeout=30
             )
             
@@ -607,11 +659,11 @@ def list_identities():
                         }
                         
                         try:
-                            rnid_cmd = get_rnid_path()
+                            rnid_cmd = get_rnid_command()
                             result = subprocess.run(
-                                [rnid_cmd, '-i', item_path, '--print-identity'],
+                                rnid_cmd + ['-i', item_path, '--print-identity'],
                                 capture_output=True,
-                                text=True,
+                                text=True, encoding='utf-8', errors='replace',
                                 timeout=3
                             )
                             
@@ -630,9 +682,9 @@ def list_identities():
                             for aspect in aspects_to_check:
                                 try:
                                     hash_result = subprocess.run(
-                                        [rnid_cmd, '-i', item_path, '-H', aspect],
+                                        rnid_cmd + ['-i', item_path, '-H', aspect],
                                         capture_output=True,
-                                        text=True,
+                                        text=True, encoding='utf-8', errors='replace',
                                         timeout=2
                                     )
                                     
@@ -727,12 +779,12 @@ def import_identity_file():
             os.remove(dest_path)
             return jsonify({'success': False, 'error': f'File di {file_size} bytes, deve essere 64 bytes'})
         
-        rnid_cmd = get_rnid_path()
+        rnid_cmd = get_rnid_command()
         try:
             result = subprocess.run(
-                [rnid_cmd, '-i', dest_path, '--print-identity'],
+                rnid_cmd + ['-i', dest_path, '--print-identity'],
                 capture_output=True,
-                text=True,
+                text=True, encoding='utf-8', errors='replace',
                 timeout=5
             )
         except Exception as e:
@@ -816,14 +868,14 @@ def import_identity_data():
         
         print(f"[DEBUG] Identity salvata in {dest_path} ({len(identity_bytes)} bytes)")
         
-        verify_cmd = [get_rnid_path(), '-i', dest_path, '--print-identity']
+        verify_cmd = get_rnid_command() + ['-i', dest_path, '--print-identity']
         if actual_is_private:
             verify_cmd.append('-P')
         
         verify_result = subprocess.run(
             verify_cmd,
             capture_output=True,
-            text=True,
+            text=True, encoding='utf-8', errors='replace',
             timeout=5
         )
         
@@ -880,8 +932,8 @@ def export_identity():
         if file_size != 64:
             return jsonify({'success': False, 'error': f'File di {file_size} bytes, deve essere 64 bytes'})
         
-        rnid_cmd = get_rnid_path()
-        cmd = [rnid_cmd, '-i', identity_path]
+        rnid_cmd = get_rnid_command()
+        cmd = rnid_cmd + ['-i', identity_path]
         
         if export_private:
             cmd.append('-X')
@@ -899,7 +951,7 @@ def export_identity():
         result = subprocess.run(
             cmd,
             capture_output=True,
-            text=True,
+            text=True, encoding='utf-8', errors='replace',
             timeout=10
         )
         
@@ -970,11 +1022,11 @@ def generate_identity():
         if os.path.exists(dest_path):
             return jsonify({'success': False, 'error': f"Esiste già un'identità chiamata {name}"})
         
-        rnid_cmd = get_rnid_path()
+        rnid_cmd = get_rnid_command()
         result = subprocess.run(
-            [rnid_cmd, '-g', dest_path, '--print-identity', '-P'],
+            rnid_cmd + ['-g', dest_path, '--print-identity', '-P'],
             capture_output=True,
-            text=True,
+            text=True, encoding='utf-8', errors='replace',
             timeout=10
         )
         
@@ -1015,11 +1067,11 @@ def get_identity_info():
         if file_size != 64:
             return jsonify({'success': False, 'error': f'File di {file_size} bytes, deve essere 64 bytes'})
         
-        rnid_cmd = get_rnid_path()
+        rnid_cmd = get_rnid_command()
         result = subprocess.run(
-            [rnid_cmd, '-i', identity_path, '--print-identity', '-P'],
+            rnid_cmd + ['-i', identity_path, '--print-identity', '-P'],
             capture_output=True,
-            text=True,
+            text=True, encoding='utf-8', errors='replace',
             timeout=5
         )
         
@@ -1040,9 +1092,9 @@ def get_identity_info():
         
         if aspect and aspect in rns_monitor.RNS_ASPECTS:
             hash_result = subprocess.run(
-                [rnid_cmd, '-i', identity_path, '-H', aspect],
+                rnid_cmd + ['-i', identity_path, '-H', aspect],
                 capture_output=True,
-                text=True,
+                text=True, encoding='utf-8', errors='replace',
                 timeout=5
             )
             
@@ -1107,14 +1159,14 @@ def encrypt_text():
             f.write(text)
         
         # Cifra usando rnid
-        rnid_cmd = get_rnid_path()
+        rnid_cmd = get_rnid_command()
         if identity_path.startswith('public:'):
             rns_hash = identity_path.replace('public:', '')
-            cmd = [rnid_cmd, '-R', '-i', rns_hash, '-e', temp_input]
+            cmd = rnid_cmd + ['-R', '-i', rns_hash, '-e', temp_input]
         else:
-            cmd = [rnid_cmd, '-i', identity_path, '-e', temp_input]
+            cmd = rnid_cmd + ['-i', identity_path, '-e', temp_input]
         
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+        result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=10)
         
         if result.returncode != 0:
             _unlink(temp_input, temp_output)
@@ -1174,9 +1226,9 @@ def decrypt_text():
             _unlink(temp_input, temp_output)
             return jsonify({'success': False, 'error': f'Base64 non valido: {str(e)}'})
         
-        rnid_cmd = get_rnid_path()
-        cmd = [rnid_cmd, '-i', identity_path, '-d', temp_input, '-f']
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+        rnid_cmd = get_rnid_command()
+        cmd = rnid_cmd + ['-i', identity_path, '-d', temp_input, '-f']
+        result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=10)
         
         if result.returncode != 0:
             _unlink(temp_input, temp_output)
@@ -1228,9 +1280,9 @@ def sign_text():
         with open(temp_file, 'w') as f:
             f.write(text)
         
-        rnid_cmd = get_rnid_path()
-        cmd = [rnid_cmd, '-i', identity_path, '-s', temp_file, '-f']
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+        rnid_cmd = get_rnid_command()
+        cmd = rnid_cmd + ['-i', identity_path, '-s', temp_file, '-f']
+        result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=10)
         
         if result.returncode != 0:
             _unlink(temp_file, temp_sig)
@@ -1245,9 +1297,9 @@ def sign_text():
         sig_base64 = base64.b64encode(sig_bytes).decode('ascii')
         
         hash_result = subprocess.run(
-            [rnid_cmd, '-i', identity_path, '--print-identity'],
+            rnid_cmd + ['-i', identity_path, '--print-identity'],
             capture_output=True,
-            text=True,
+            text=True, encoding='utf-8', errors='replace',
             timeout=5
         )
         rns_hash = None
@@ -1309,14 +1361,14 @@ def verify_signature():
             _unlink(temp_file, temp_sig)
             return jsonify({'success': False, 'error': f'Firma base64 non valida: {str(e)}'})
         
-        rnid_cmd = get_rnid_path()
+        rnid_cmd = get_rnid_command()
         if identity_path.startswith('public:'):
             rns_hash = identity_path.replace('public:', '')
-            cmd = [rnid_cmd, '-R', '-i', rns_hash, '-V', temp_sig]
+            cmd = rnid_cmd + ['-R', '-i', rns_hash, '-V', temp_sig]
         else:
-            cmd = [rnid_cmd, '-i', identity_path, '-V', temp_sig]
+            cmd = rnid_cmd + ['-i', identity_path, '-V', temp_sig]
         
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+        result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=10)
         
         _unlink(temp_file, temp_sig)
         
@@ -1437,11 +1489,11 @@ def relocate_file():
 @app.route('/api/rns/status')
 def rns_status():
     try:
-        rnstatus_cmd = get_rnstatus_path()
+        rnstatus_cmd = get_rnstatus_command()
         result = subprocess.run(
-            [rnstatus_cmd],
+            rnstatus_cmd,
             capture_output=True,
-            text=True,
+            text=True, encoding='utf-8', errors='replace',
             timeout=10
         )
         return jsonify({
@@ -1462,18 +1514,18 @@ def rns_paths():
         
         print(f"[DEBUG] rnpath richiesto per destinazione: '{destination}'")
         
-        rnpath_cmd = get_rnpath_path()
+        rnpath_cmd = get_rnpath_command()
         if destination and destination.strip():
-            cmd = [rnpath_cmd, destination.strip()]
+            cmd = rnpath_cmd + [destination.strip()]
             print(f"[DEBUG] Esecuzione comando: {' '.join(cmd)}")
         else:
-            cmd = [rnpath_cmd]
+            cmd = rnpath_cmd
             print(f"[DEBUG] Esecuzione comando: rnpath (senza argomenti)")
         
         result = subprocess.run(
             cmd,
             capture_output=True,
-            text=True,
+            text=True, encoding='utf-8', errors='replace',
             timeout=10
         )
         
@@ -1519,15 +1571,15 @@ def rns_probe():
         if aspect not in rns_monitor.RNS_ASPECTS:
             return jsonify({'success': False, 'error': 'Aspect non valido'}), 400
         
-        rnprobe_cmd = get_rnprobe_path()
-        cmd = [rnprobe_cmd, aspect, destination]
+        rnprobe_cmd = get_rnprobe_command()
+        cmd = rnprobe_cmd + [aspect, destination]
         
         print(f"[DEBUG] Esecuzione probe: {' '.join(cmd)}")
         
         result = subprocess.run(
             cmd,
             capture_output=True,
-            text=True,
+            text=True, encoding='utf-8', errors='replace',
             timeout=30
         )
         
@@ -1571,11 +1623,11 @@ def rns_probe_aspect():
         if aspect not in rns_monitor.RNS_ASPECTS:
             return jsonify({'success': False, 'error': f'Aspect non valido: {aspect}'})
         
-        rnid_cmd = get_rnid_path()
+        rnid_cmd = get_rnid_command()
         hash_result = subprocess.run(
-            [rnid_cmd, '-i', identity_path, '-H', aspect],
+            rnid_cmd + ['-i', identity_path, '-H', aspect],
             capture_output=True,
-            text=True,
+            text=True, encoding='utf-8', errors='replace',
             timeout=5
         )
         
@@ -1591,11 +1643,11 @@ def rns_probe_aspect():
         if not dest_hash:
             return jsonify({'success': False, 'error': 'Hash non trovato'})
         
-        rnprobe_cmd = get_rnprobe_path()
+        rnprobe_cmd = get_rnprobe_command()
         probe_result = subprocess.run(
-            [rnprobe_cmd, dest_hash],
+            rnprobe_cmd + [dest_hash],
             capture_output=True,
-            text=True,
+            text=True, encoding='utf-8', errors='replace',
             timeout=30
         )
         
@@ -1621,15 +1673,15 @@ def rns_paths_blackhole():
         if not _hex_arg(identity_hash, 32, 64):
             return jsonify({'success': False, 'error': 'Hash identità non valido'}), 400
         
-        rnpath_cmd = get_rnpath_path()
-        cmd = [rnpath_cmd, '-p', identity_hash]
+        rnpath_cmd = get_rnpath_command()
+        cmd = rnpath_cmd + ['-p', identity_hash]
         
         print(f"[DEBUG] Esecuzione rnpath -p per identità: {identity_hash}")
         
         result = subprocess.run(
             cmd,
             capture_output=True,
-            text=True,
+            text=True, encoding='utf-8', errors='replace',
             timeout=30
         )
         
@@ -1665,7 +1717,7 @@ def find_identity_by_hash():
         if MESHCHAT_STORAGE and os.path.exists(MESHCHAT_STORAGE):
             storage_dirs.append((MESHCHAT_STORAGE, 'meshchat'))
         
-        rnid_cmd = get_rnid_path()
+        rnid_cmd = get_rnid_command()
         for storage_path, app_name in storage_dirs:
             if storage_path and os.path.exists(storage_path):
                 for item in os.listdir(storage_path):
@@ -1673,9 +1725,9 @@ def find_identity_by_hash():
                     
                     if os.path.isfile(item_path) and os.path.getsize(item_path) == 64:
                         result = subprocess.run(
-                            [rnid_cmd, '-i', item_path, '--print-identity'],
+                            rnid_cmd + ['-i', item_path, '--print-identity'],
                             capture_output=True,
-                            text=True,
+                            text=True, encoding='utf-8', errors='replace',
                             timeout=3
                         )
                         
