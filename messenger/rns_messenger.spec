@@ -1,6 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 import glob
 import os
+import sys
 
 from PyInstaller.utils.hooks import collect_all
 
@@ -91,8 +92,8 @@ exe = EXE(
     name='rns_messenger',
     debug=False,
     bootloader_ignore_signals=False,
-    strip=True,
-    upx=True,
+    strip=(sys.platform != 'win32'),
+    upx=(sys.platform != 'win32'),
     upx_exclude=[],
     runtime_tmpdir=None,
     console=True,
