@@ -132,6 +132,15 @@ jobs:
           Pop-Location
           exit $code
 
+      - name: Build Messenger executable
+        shell: pwsh
+        run: |
+          Push-Location messenger
+          python -m PyInstaller --noconfirm --clean --distpath "$env:GITHUB_WORKSPACE\dist" --workpath "$env:GITHUB_WORKSPACE\build\messenger-win" rns_messenger.spec
+          $code = $LASTEXITCODE
+          Pop-Location
+          exit $code
+
       - name: Verify Windows bundle
         shell: pwsh
         run: |
@@ -155,15 +164,6 @@ jobs:
         run: |
           & .\dist\rns_manager.exe --check-rns-tools
           exit $LASTEXITCODE
-
-      - name: Build Messenger executable
-        shell: pwsh
-        run: |
-          Push-Location messenger
-          python -m PyInstaller --noconfirm --clean --distpath "$env:GITHUB_WORKSPACE\dist" --workpath "$env:GITHUB_WORKSPACE\build\messenger-win" rns_messenger.spec
-          $code = $LASTEXITCODE
-          Pop-Location
-          exit $code
 
       - name: List and checksum executables
         shell: pwsh
