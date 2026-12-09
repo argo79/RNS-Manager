@@ -45,3 +45,41 @@ jobs:
 
       - name: Unit tests
         run: python -m unittest discover -s tests -v
+
+  test-windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install Flask Flask-SocketIO Werkzeug rns lxmf lxst numpy psutil gpsdclient
+
+      - name: Install optional Codec2 bindings
+        shell: pwsh
+        continue-on-error: true
+        run: python -m pip install pycodec2
+
+      - name: Compile Python modules
+        shell: pwsh
+        run: python -m compileall -q manager messenger lxst-telephony tests tools
+
+      - name: Validate inline JavaScript
+        shell: pwsh
+        run: python tools/check_inline_js.py
+
+      - name: Unit tests
+        shell: pwsh
+        run: python -m unittest discover -s tests -v
