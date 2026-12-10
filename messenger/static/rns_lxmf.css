@@ -388,6 +388,7 @@ body {
 .lxmf-peer-list {
     flex: 1;
     overflow-y: auto;
+    overflow-anchor: none;
     padding: 8px;
     min-height: 0;
 }

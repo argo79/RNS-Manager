@@ -158,7 +158,7 @@
                 <div class="lxmf-peer-search" style="padding: 10px;">
                     <div class="search-container">
                         <input type="text" id="peerSearch" placeholder="Filtra..." data-i18n-placeholder="peer_search_placeholder">
-                        <span class="search-clear" onclick="document.getElementById('peerSearch').value=''; displayPeers();">✕</span>
+                        <span class="search-clear" onclick="document.getElementById('peerSearch').value=''; resetPeerWindow(); displayPeers();">✕</span>
                     </div>
                 </div>
 
@@ -668,6 +668,10 @@
         let peerRefreshTimer = null;
         let peerDisplayTimer = null;
         let peerRefreshWatchdog = null;
+        const PEER_PAGE_SIZE = 100;
+        let peerVisibleCount = PEER_PAGE_SIZE;
+        let lastPeerDisplayList = [];
+        let peerScrollResetPending = false;
         let lastPeersSignature = '';
         const unreadCounts = {};
         let currentMapStyle = 'street';
@@ -1326,7 +1330,19 @@
                 if (e.key === 'Enter') sendMessage();
             });
 
-            document.getElementById('peerSearch').addEventListener('input', displayPeers);
+            document.getElementById('peerSearch').addEventListener('input', () => {
+                resetPeerWindow();
+                displayPeers();
+            });
+            const peerListEl = document.getElementById('peerList');
+            if (peerListEl) {
+                peerListEl.addEventListener('scroll', () => {
+                    if (peerVisibleCount >= lastPeerDisplayList.length) return;
+                    if (peerListEl.scrollTop + peerListEl.clientHeight >= peerListEl.scrollHeight - 150) {
+                        loadMorePeers();
+                    }
+                });
+            }
             document.getElementById('peerAspectSelect').addEventListener('change', function() {
                 currentPeerAspect = this.value || 'lxmf.delivery';
                 currentPositionFilter = 'all';
@@ -1348,6 +1364,7 @@
                 updateAspectSidebar();
                 if (isTelephonyAspect()) loadTelephonyHistory(null);
                 displayMessages();
+                resetPeerWindow();
                 displayPeers();
                 schedulePeerRefresh(0);
             });
@@ -2015,6 +2032,7 @@
             document.querySelectorAll('.position-filter-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.positionFilter === currentPositionFilter);
             });
+            resetPeerWindow();
             displayPeers();
             renderAspectMapMarkers();
         }
@@ -2077,6 +2095,7 @@
                 selectedInterfaceTypes.add(type);
             }
             renderInterfaceTypeFilters();
+            resetPeerWindow();
             displayPeers();
             renderAspectMapMarkers();
         }
@@ -2085,6 +2104,7 @@
             selectedInterfaceTypes.clear();
             showContactMarkers = true;
             renderInterfaceTypeFilters();
+            resetPeerWindow();
             displayPeers();
             renderAspectMapMarkers();
         }
@@ -2371,6 +2391,7 @@
                 event.target.classList.add('active');
             }
 
+            resetPeerWindow();
             displayPeers();
         }
 
@@ -2385,6 +2406,7 @@
                 event.target.classList.add('active');
             }
 
+            resetPeerWindow();
             displayPeers();
         }
 
@@ -2395,6 +2417,7 @@
                 btn.classList.remove('active');
             });
 
+            resetPeerWindow();
             displayPeers();
         }
 
@@ -2414,6 +2437,7 @@
                         currentPeer.group = null;
                     }
                     currentGroupFilter = null;
+                    resetPeerWindow();
                     displayPeers();
                     showTransferStats('🧹 Gruppi resettati');
                 } else {
@@ -2480,10 +2504,27 @@
             });
         }
 
-        function displayPeers() {
+        function resetPeerWindow() {
+            peerVisibleCount = PEER_PAGE_SIZE;
+            peerScrollResetPending = true;
+        }
+
+        function loadMorePeers() {
+            if (peerVisibleCount >= lastPeerDisplayList.length) return false;
+            peerVisibleCount += PEER_PAGE_SIZE;
+            displayPeers({ preserveScroll: true });
+            return true;
+        }
+
+        function displayPeers(options = {}) {
             const searchTerm = document.getElementById('peerSearch').value.toLowerCase();
             const container = document.getElementById('peerList');
             const showGroups = supportsContactGroups();
+            const preserveScroll = options && typeof options.preserveScroll === 'boolean'
+                ? options.preserveScroll
+                : !peerScrollResetPending;
+            const previousScrollTop = container ? container.scrollTop : 0;
+            peerScrollResetPending = false;
 
             let displayList = visiblePeersForAspect();
 
@@ -2512,17 +2553,40 @@
             });
 
             updatePeerCounter(displayList.length);
+            lastPeerDisplayList = displayList;
 
             if (displayList.length === 0) {
                 const emptyKey = currentPositionFilter === 'with'
                     ? 'peer_empty_with_location'
                     : (currentPositionFilter === 'without' ? 'peer_empty_without_location' : 'peer_empty');
+                if (container) {
+                    container.dataset.visiblePeers = '0';
+                    container.dataset.totalPeers = '0';
+                }
                 container.innerHTML = `<div style="text-align: center; color: #8a9bb5; padding: 20px;">${escapeHtml(t(emptyKey))}</div>`;
                 return;
             }
 
+            const totalPeers = displayList.length;
+            let effectiveVisibleCount = Math.max(PEER_PAGE_SIZE, peerVisibleCount);
+            if (currentPeer) {
+                const selectedIndex = displayList.findIndex(peer =>
+                    peer.hash === currentPeer.hash ||
+                    (currentPeer.dest_hash && peer.dest_hash === currentPeer.dest_hash)
+                );
+                if (selectedIndex >= effectiveVisibleCount) {
+                    effectiveVisibleCount = selectedIndex + 1;
+                }
+            }
+            peerVisibleCount = effectiveVisibleCount;
+            const visiblePeers = displayList.slice(0, effectiveVisibleCount);
+            if (container) {
+                container.dataset.visiblePeers = String(visiblePeers.length);
+                container.dataset.totalPeers = String(totalPeers);
+            }
+
             let html = '';
-            displayList.forEach(peer => {
+            visiblePeers.forEach(peer => {
                 const isSelected = currentPeer && (currentPeer.hash === peer.hash || currentPeer.dest_hash === peer.dest_hash);
                 const destHash = peer.dest_hash || peer.hash;
                 const identityHashFull = String(peer.hash || '');
@@ -2673,6 +2737,11 @@
             });
 
             container.innerHTML = html;
+            if (preserveScroll) {
+                container.scrollTop = previousScrollTop;
+            } else {
+                container.scrollTop = 0;
+            }
         }
 
         function scrollSelectedPeerIntoView(identityHash, destHash) {
@@ -2706,6 +2775,7 @@
                 if (aspectSelect) aspectSelect.value = currentPeerAspect;
                 updateAspectUi();
                 updateAspectSidebar();
+                resetPeerWindow();
                 schedulePeerRefresh(0);
             }
             selectPeer(peer.hash, peer.dest_hash || destHash, { focusMap: false });
