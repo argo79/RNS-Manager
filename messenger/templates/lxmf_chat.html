@@ -18,7 +18,6 @@
     </div>
 
     <div id="notificationStack" class="notification-stack" aria-live="polite"></div>
-    <div id="announceStack" class="announce-stack" aria-live="polite"></div>
 
     <div id="callOverlay" class="call-overlay" style="display:none;" role="dialog" aria-live="assertive">
         <div class="call-overlay-icon">📞</div>
@@ -1053,70 +1052,6 @@
             setTimeout(() => toast.remove(), timeout);
         }
 
-        function formatAnnounceTime(value) {
-            const numeric = Number(value);
-            if (!Number.isFinite(numeric) || numeric <= 0) {
-                return new Date().toLocaleTimeString();
-            }
-            const milliseconds = numeric > 1e12 ? numeric : numeric * 1000;
-            return new Date(milliseconds).toLocaleTimeString();
-        }
-
-        function showAnnounceToast(peer) {
-            const stack = document.getElementById('announceStack');
-            if (!stack || !peer) return;
-
-            const aspect = String(peer.aspect || 'lxmf.delivery');
-            const identity = String(peer.identity_hash || peer.dest_hash || peer.hash || '');
-            const key = `${identity}|${aspect}`;
-            const name = String(peer.display_name || identity.substring(0, 8) || 'peer');
-            const time = formatAnnounceTime(peer.time ?? peer.last_seen);
-
-            let toast = Array.from(stack.children).find(el => el.dataset.announceKey === key);
-            if (!toast) {
-                while (stack.children.length >= 3) stack.removeChild(stack.firstElementChild);
-
-                toast = document.createElement('div');
-                toast.className = 'announce-toast';
-                toast.dataset.announceKey = key;
-                toast.setAttribute('role', 'status');
-
-                const icon = document.createElement('div');
-                icon.className = 'announce-toast-icon';
-                icon.textContent = '📢';
-
-                const main = document.createElement('div');
-                main.className = 'announce-toast-main';
-                const titleEl = document.createElement('div');
-                titleEl.className = 'announce-toast-title';
-                const bodyEl = document.createElement('div');
-                bodyEl.className = 'announce-toast-body';
-                main.appendChild(titleEl);
-                main.appendChild(bodyEl);
-
-                const close = document.createElement('button');
-                close.type = 'button';
-                close.className = 'announce-toast-close';
-                close.textContent = '✕';
-                close.title = t('close');
-                close.addEventListener('click', event => {
-                    event.stopPropagation();
-                    toast.remove();
-                });
-
-                toast.appendChild(icon);
-                toast.appendChild(main);
-                toast.appendChild(close);
-                stack.appendChild(toast);
-            }
-
-            toast.querySelector('.announce-toast-title').textContent = aspect;
-            toast.querySelector('.announce-toast-body').textContent = `${name} · ${time}`;
-
-            clearTimeout(toast._announceTimer);
-            toast._announceTimer = setTimeout(() => toast.remove(), 4000);
-        }
-
         function totalUnreadCount() {
             return Object.values(unreadCounts).reduce((sum, value) => sum + Number(value || 0), 0);
         }
@@ -1524,7 +1459,6 @@
                     applyAnnounceToPeerList(peer);
                     schedulePeerRefresh(800);
                 }
-                showAnnounceToast(peer);
             });
 
             socket.on('new_message', (msg) => {
