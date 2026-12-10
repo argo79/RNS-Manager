@@ -733,6 +733,16 @@ class Messenger:
                 )
             ''')
             
+            # Migrazione: stato di consegna anche nella tabella messages
+            c.execute("PRAGMA table_info(messages)")
+            message_cols = {row[1] for row in c.fetchall()}
+            if 'status' not in message_cols:
+                c.execute("ALTER TABLE messages ADD COLUMN status TEXT")
+            if 'delivered_at' not in message_cols:
+                c.execute("ALTER TABLE messages ADD COLUMN delivered_at REAL")
+            if 'failed_at' not in message_cols:
+                c.execute("ALTER TABLE messages ADD COLUMN failed_at REAL")
+
             # ============================================
             # TABELLA GRUPPI (opzionale)
             # ============================================
@@ -867,6 +877,7 @@ class Messenger:
             c.execute('CREATE INDEX IF NOT EXISTS idx_messages_dest ON messages(destination_hash)')
             c.execute('CREATE INDEX IF NOT EXISTS idx_messages_source ON messages(source_hash)')
             c.execute('CREATE INDEX IF NOT EXISTS idx_messages_time ON messages(timestamp)')
+            c.execute('CREATE INDEX IF NOT EXISTS idx_messages_status ON messages(status)')
             
             # 🔴 NUOVI INDICI
             c.execute('CREATE INDEX IF NOT EXISTS idx_peer_groups_identity ON peer_groups(identity_hash)')
@@ -1629,6 +1640,10 @@ class Messenger:
                 
                 attachments_json = json.dumps(attachments_list) if attachments_list else None
                 
+                # Stato di consegna persistente
+                delivery_status = 'delivered' if incoming else 'sent'
+                delivered_at = message.timestamp if incoming else None
+
                 # Determina metodo come stringa
                 method_str = 'direct'
                 if hasattr(message, 'method'):
@@ -1641,8 +1656,9 @@ class Messenger:
                 c.execute('''
                     INSERT OR REPLACE INTO messages 
                     (hash, source_hash, destination_hash, content, title, timestamp, 
-                     method, packed_size, rssi, snr, q, hops, incoming, raw_hex, raw_ascii, attachments)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     method, packed_size, rssi, snr, q, hops, incoming, raw_hex, raw_ascii, attachments,
+                     status, delivered_at, failed_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ''', (
                     message.hash.hex(),
                     message.source_hash.hex() if message.source_hash else None,
@@ -1659,7 +1675,10 @@ class Messenger:
                     1 if incoming else 0,
                     raw_hex,
                     raw_ascii,
-                    attachments_json
+                    attachments_json,
+                    delivery_status,
+                    delivered_at,
+                    None
                 ))
                 
                 conn.commit()
@@ -2720,10 +2739,11 @@ class Messenger:
                     'callbacks': callbacks
                 }
 
-                self.router.handle_outbound(msg)
-
-                # SALVA NEL DATABASE
+                # SALVA NEL DATABASE PRIMA dell'invio, così un eventuale
+                # delivery callback immediato non viene sovrascritto.
                 self._save_message(msg, incoming=False)
+
+                self.router.handle_outbound(msg)
 
                 return {
                     'success': True,
@@ -3604,6 +3624,9 @@ class Messenger:
                 c.execute('''
                     UPDATE sent_messages SET status = ?, delivered_at = ? WHERE hash = ?
                 ''', ('delivered', time.time(), msg_hash))
+                c.execute('''
+                    UPDATE messages SET status = ?, delivered_at = ?, failed_at = NULL WHERE hash = ?
+                ''', ('delivered', time.time(), msg_hash))
                 conn.commit()
                 conn.close()
             RNS.log(f"✅ Delivery callback per {msg_hash}", RNS.LOG_INFO)
@@ -3637,6 +3660,9 @@ class Messenger:
                 c.execute('''
                     UPDATE sent_messages SET status = ?, failed_at = ?, attempts = ? WHERE hash = ?
                 ''', ('failed', time.time(), message.delivery_attempts, msg_hash))
+                c.execute('''
+                    UPDATE messages SET status = ?, failed_at = ? WHERE hash = ?
+                ''', ('failed', time.time(), msg_hash))
                 conn.commit()
                 conn.close()
             RNS.log(f"❌ Failed callback per {msg_hash}", RNS.LOG_INFO)

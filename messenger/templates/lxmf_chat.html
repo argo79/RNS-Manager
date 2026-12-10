@@ -3161,11 +3161,11 @@
 
                 let contentHtml = '';
 
-                if (rawMode && msg.raw_ascii) {
+                if (rawMode && (msg.raw_hex || msg.raw_ascii)) {
                     contentHtml = `
-                        <div style="font-family: monospace; font-size: 0.7rem; background: #00000030; padding: 8px; border-radius: 4px; margin-top: 5px;">
-                            <div style="color: #4c9aff; word-break: break-all;">${escapeHtml(msg.raw_hex?.substring(0,64))}...</div>
-                            <div style="color: #ffff88; word-break: break-all;">${escapeHtml(msg.raw_ascii.substring(0,64))}...</div>
+                        <div style="font-family: monospace; font-size: 0.7rem; background: #00000030; padding: 8px; border-radius: 4px; margin-top: 5px; max-height: 260px; overflow: auto;">
+                            <div style="color: #4c9aff; word-break: break-all; white-space: pre-wrap;">${escapeHtml(msg.raw_hex || '')}</div>
+                            <div style="color: #ffff88; word-break: break-all; white-space: pre-wrap;">${escapeHtml(msg.raw_ascii || '')}</div>
                         </div>
                     `;
                 } else {
@@ -3287,12 +3287,18 @@
 
                 let deliveryStatus = '';
                 if (!isIncoming && msg.status) {
-                    let statusIcon = msg.status === 'delivered' ? '✅' : msg.status === 'failed' ? '❌' : '⏳';
-                    let statusColor = msg.status === 'delivered' ? '#4caf50' : msg.status === 'failed' ? '#f44336' : '#ff9800';
+                    let statusIcon = msg.status === 'delivered' ? '✅' : msg.status === 'failed' ? '❌' : (msg.status === 'sent' ? '✓' : '⏳');
+                    let statusColor = msg.status === 'delivered' ? '#4caf50' : msg.status === 'failed' ? '#f44336' : (msg.status === 'sent' ? '#4c9aff' : '#ff9800');
+                    let statusText = msg.status;
+                    if (msg.status === 'delivered' && msg.delivered_at) {
+                        statusText += ` · ${new Date(msg.delivered_at).toLocaleTimeString()}`;
+                    } else if (msg.status === 'failed' && msg.failed_at) {
+                        statusText += ` · ${new Date(msg.failed_at).toLocaleTimeString()}`;
+                    }
 
                     deliveryStatus = `
                         <div style="font-size:0.7rem; text-align:right; margin-top:5px; padding-top:5px; border-top:1px solid #2a3142;">
-                            <span style="color:${statusColor};">${statusIcon} ${msg.status}</span>
+                            <span style="color:${statusColor};">${statusIcon} ${statusText}</span>
                         </div>
                     `;
                 }

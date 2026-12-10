@@ -119,6 +119,79 @@ class MessengerCoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.msg.set_peer_groups(self.ids[0], ['invalid-group'])
 
+    def test_messages_table_has_delivery_columns(self):
+        conn = sqlite3.connect(self.msg.peers_db)
+        c = conn.cursor()
+        c.execute('PRAGMA table_info(messages)')
+        columns = {row[1] for row in c.fetchall()}
+        conn.close()
+        self.assertIn('status', columns)
+        self.assertIn('delivered_at', columns)
+        self.assertIn('failed_at', columns)
+
+    def test_message_delivery_status_persists(self):
+        msg_hash = b'\x01' * 32
+        message = types.SimpleNamespace(
+            hash=msg_hash,
+            source_hash=b'\x02' * 32,
+            destination_hash=b'\x03' * 32,
+            content=b'hello',
+            title=b'',
+            timestamp=time.time(),
+            method=0x01,
+            packed=b'\x00\x01\x02',
+            fields=None,
+        )
+        self.msg.delivery_callbacks = {}
+        self.msg.failed_callbacks = {}
+        self.msg.sent_messages = {}
+        self.msg._save_message(message, incoming=False)
+
+        conn = sqlite3.connect(self.msg.peers_db)
+        c = conn.cursor()
+        c.execute('SELECT status, delivered_at FROM messages WHERE hash = ?', (msg_hash.hex(),))
+        self.assertEqual(c.fetchone(), ('sent', None))
+        conn.close()
+
+        self.msg._delivery_callback(message)
+
+        conn = sqlite3.connect(self.msg.peers_db)
+        c = conn.cursor()
+        c.execute('SELECT status, delivered_at, failed_at FROM messages WHERE hash = ?', (msg_hash.hex(),))
+        status, delivered_at, failed_at = c.fetchone()
+        conn.close()
+        self.assertEqual(status, 'delivered')
+        self.assertIsNotNone(delivered_at)
+        self.assertIsNone(failed_at)
+
+    def test_message_failure_status_persists(self):
+        msg_hash = b'\x04' * 32
+        message = types.SimpleNamespace(
+            hash=msg_hash,
+            source_hash=b'\x05' * 32,
+            destination_hash=b'\x06' * 32,
+            content=b'hello',
+            title=b'',
+            timestamp=time.time(),
+            method=0x01,
+            packed=b'\x00',
+            fields=None,
+            delivery_attempts=2,
+        )
+        self.msg.delivery_callbacks = {}
+        self.msg.failed_callbacks = {}
+        self.msg.sent_messages = {}
+        self.msg._save_message(message, incoming=False)
+        self.msg._failed_callback(message)
+
+        conn = sqlite3.connect(self.msg.peers_db)
+        c = conn.cursor()
+        c.execute('SELECT status, failed_at FROM messages WHERE hash = ?', (msg_hash.hex(),))
+        status, failed_at = c.fetchone()
+        conn.close()
+        self.assertEqual(status, 'failed')
+        self.assertIsNotNone(failed_at)
+
     def test_lxst_contacts_share_favorite_and_groups(self):
         self.assertTrue(self.msg.set_peer_favorite(self.ids[0], True))
         found, groups = self.msg.set_peer_groups(self.ids[0], ['home', 'work'])

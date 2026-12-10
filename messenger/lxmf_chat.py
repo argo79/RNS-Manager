@@ -1121,7 +1121,7 @@ def get_conversation(dest_hash):
             c.execute('''
                 SELECT hash, source_hash, destination_hash, content, title, timestamp,
                        method, packed_size, rssi, snr, q, hops, incoming,
-                       raw_hex, raw_ascii, attachments
+                       raw_hex, raw_ascii, attachments, status, delivered_at, failed_at
                 FROM messages 
                 WHERE source_hash = ? OR destination_hash = ?
                 ORDER BY timestamp ASC
@@ -1133,7 +1133,7 @@ def get_conversation(dest_hash):
         print(f"📁 Caricati {len(rows)} messaggi dal database per {dest_hash[:8]}...")
         
         for row in rows:
-            hash_msg, source, dest, content, title, ts, method, packed_size, rssi, snr, q, hops, incoming, raw_hex, raw_ascii, attachments_json = row
+            hash_msg, source, dest, content, title, ts, method, packed_size, rssi, snr, q, hops, incoming, raw_hex, raw_ascii, attachments_json, delivery_status, delivered_at, failed_at = row
             
             msg_attachments = []
             if attachments_json:
@@ -1178,7 +1178,9 @@ def get_conversation(dest_hash):
                 'raw_hex': raw_hex,
                 'raw_ascii': raw_ascii,
                 'attachments': msg_attachments,
-                'status': 'delivered' if incoming else 'sent'
+                'status': delivery_status or ('delivered' if incoming else 'sent'),
+                'delivered_at': delivered_at,
+                'failed_at': failed_at
             })
         
         messages.sort(key=lambda x: x['time'])
@@ -1693,8 +1695,8 @@ def get_raw_history_all():
                     'to': metadata.get('to', '?'),
                     'method': metadata.get('method', '?'),
                     'packed_size': len(raw_data),
-                    'raw_hex': raw_data.hex()[:128] + '...' if len(raw_data) > 64 else raw_data.hex(),
-                    'raw_ascii': ''.join(chr(b) if 32 <= b < 127 else '.' for b in raw_data[:64])
+                    'raw_hex': raw_data.hex(),
+                    'raw_ascii': ''.join(chr(b) if 32 <= b < 127 else '.' for b in raw_data)
                 })
     except Exception as e:
         print(f"❌ Errore caricamento storico raw: {e}")
