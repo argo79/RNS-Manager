@@ -213,6 +213,7 @@
                     <div class="lxmf-message-actions" style="display: flex; gap: 5px;">
                         <button onclick="clearMessages()" style="background: #2a3142; padding: 5px 10px;" title="Pulisci" data-i18n-title="message_clear_title">🗑️</button>
                         <button onclick="toggleRawView()" id="rawViewBtn" style="background: #2a3142; padding: 5px 10px;" title="RAW" data-i18n-title="message_raw_title">🔬</button>
+                        <button onclick="toggleServiceMessages()" id="serviceFilterBtn" style="background: #4c9aff; padding: 5px 10px;" title="Nascondi messaggi di servizio">🛠️</button>
                         <button onclick="exportConversation()" style="background: #2a3142; padding: 5px 10px;" title="Esporta" data-i18n-title="message_export_title">📥</button>
                         <button onclick="requestLiveTelemetry()" style="background: #2a3142; padding: 5px 10px;" title="Richiedi telemetria live" data-i18n-title="message_telemetry_title">📍</button>
 
@@ -614,6 +615,7 @@
         let expandedPeerHash = null;
         let messages = [];
         let rawMode = false;
+        let hideServiceMessages = localStorage.getItem('rns_messenger_hide_service') !== '0';
         let mediaRecorder = null;
         let audioChunks = [];
         let recordingTimer = null;
@@ -3061,9 +3063,18 @@
                 return;
             }
 
+            const visibleMessages = hideServiceMessages
+                ? messages.filter(msg => !isServiceMessage(msg))
+                : messages;
+
+            if (visibleMessages.length === 0) {
+                container.innerHTML = `<div style="text-align: center; color: #8a9bb5; margin-top: 50px;">${t('message_no_messages')}</div>`;
+                return;
+            }
+
             let html = '';
 
-            messages.forEach(msg => {
+            visibleMessages.forEach(msg => {
                 let isIncoming = false;
 
                 if (msg.incoming !== undefined) {
@@ -5929,11 +5940,41 @@
             }
         }
 
+        function isServiceMessage(msg) {
+            if (!msg) return false;
+            const title = String(msg.title || '');
+            if (title === 'Command' || title === 'Telemetry Request') return true;
+            if (Array.isArray(msg.commands) && msg.commands.length > 0) return true;
+            if (msg.telemetry_data) {
+                if (Array.isArray(msg.telemetry_data)) return msg.telemetry_data.length > 0;
+                if (typeof msg.telemetry_data === 'object') return Object.keys(msg.telemetry_data).length > 0;
+            }
+            return false;
+        }
+
+        function updateServiceFilterButton() {
+            const btn = document.getElementById('serviceFilterBtn');
+            if (!btn) return;
+            btn.style.background = hideServiceMessages ? '#4c9aff' : '#2a3142';
+            btn.title = hideServiceMessages
+                ? 'Mostra messaggi di servizio'
+                : 'Nascondi messaggi di servizio';
+        }
+
+        function toggleServiceMessages() {
+            hideServiceMessages = !hideServiceMessages;
+            localStorage.setItem('rns_messenger_hide_service', hideServiceMessages ? '1' : '0');
+            updateServiceFilterButton();
+            displayMessages();
+        }
+
         function toggleRawView() {
             rawMode = !rawMode;
             document.getElementById('rawViewBtn').style.background = rawMode ? '#4c9aff' : '#2a3142';
             displayMessages();
         }
+
+        updateServiceFilterButton();
 
         function exportConversation() {
             if (!messages.length || !currentPeer) return;
