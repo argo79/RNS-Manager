@@ -2006,6 +2006,12 @@ body {
     word-break: break-word;
 }
 
+.rnode-info-row b.rnode-hash {
+    font-family: monospace;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+}
+
 .rnode-popup-kind {
     margin-top: 6px;
     color: #5b6b80;

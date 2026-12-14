@@ -607,6 +607,7 @@
         let messages = [];
         let rawMode = false;
         let hideServiceMessages = localStorage.getItem('rns_messenger_hide_service') !== '0';
+        let sendingInFlight = false;
         let mediaRecorder = null;
         let audioChunks = [];
         let recordingTimer = null;
@@ -1949,7 +1950,10 @@
                 if (!matchesPositionFilter(peer)) return false;
                 if (peer.source === 'contact') return showContactMarkers;
                 if (!selectedInterfaceTypes.size) return true;
-                return selectedInterfaceTypes.has(peer.interface_type || 'Other');
+                const types = Array.isArray(peer.interface_types) && peer.interface_types.length
+                    ? peer.interface_types
+                    : [peer.interface_type || interfaceTypeForPeer(peer)];
+                return types.some(type => selectedInterfaceTypes.has(type));
             });
         }
 
@@ -1980,8 +1984,12 @@
                     contactCount++;
                     return;
                 }
-                const type = peer.interface_type || interfaceTypeForPeer(peer);
-                counts[type] = (counts[type] || 0) + 1;
+                const types = Array.isArray(peer.interface_types) && peer.interface_types.length
+                    ? peer.interface_types
+                    : [peer.interface_type || interfaceTypeForPeer(peer)];
+                types.forEach(type => {
+                    counts[type] = (counts[type] || 0) + 1;
+                });
             });
             selectedInterfaceTypes.forEach(type => {
                 if (!counts[type]) selectedInterfaceTypes.delete(type);
@@ -3440,6 +3448,7 @@
         }
 
         async function sendMessage() {
+            if (sendingInFlight) return;
             const input = document.getElementById('messageInput');
             const content = input.value.trim();
             const fileInput = document.getElementById('fileInput');
@@ -3469,6 +3478,7 @@
             }
 
             try {
+                sendingInFlight = true;
                 const response = await fetch('/api/send', { method: 'POST', body: formData });
                 const data = await response.json();
 
@@ -3537,6 +3547,12 @@
                                     raw_hex: raw.hex,
                                     raw_ascii: raw.ascii || ''
                                 });
+                                const outMsg = messages.find(m => m.hash === data.hash);
+                                if (outMsg) {
+                                    outMsg.raw_hex = raw.hex;
+                                    outMsg.raw_ascii = raw.ascii || '';
+                                    displayMessages();
+                                }
                             })
                             .catch(error => console.debug('Raw uscita non disponibile:', error));
                     }
@@ -3548,6 +3564,8 @@
             } catch (error) {
                 console.error('Errore invio:', error);
                 alert(`Errore: ${error.message}`);
+            } finally {
+                sendingInFlight = false;
             }
         }
 
@@ -4725,13 +4743,13 @@
                 html += `<div class="rnode-info-row"><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b></div>`;
             });
             if (info.transport_id) {
-                html += `<div class="rnode-info-row"><span>🆔 Transport ID</span><b>${escapeHtml(String(info.transport_id).substring(0, 16))}…</b></div>`;
+                html += `<div class="rnode-info-row"><span>🆔 Transport ID</span><b class="rnode-hash">${escapeHtml(String(info.transport_id))}</b></div>`;
             }
             if (info.discovery_hash) {
-                html += `<div class="rnode-info-row"><span>🔎 Discovery ID</span><b>${escapeHtml(String(info.discovery_hash).substring(0, 16))}…</b></div>`;
+                html += `<div class="rnode-info-row"><span>🔎 Discovery ID</span><b class="rnode-hash">${escapeHtml(String(info.discovery_hash))}</b></div>`;
             }
             if (info.operator_lxmf_address) {
-                html += `<div class="rnode-info-row"><span>📨 Operatore LXMF</span><b>${escapeHtml(String(info.operator_lxmf_address).substring(0, 16))}…</b></div>`;
+                html += `<div class="rnode-info-row"><span>📨 Operatore LXMF</span><b class="rnode-hash">${escapeHtml(String(info.operator_lxmf_address))}</b></div>`;
             }
             if (info.transport !== null && info.transport !== undefined) {
                 html += `<div class="rnode-info-row"><span>🔀 Transport node</span><b>${info.transport ? 'Sì' : 'No'}</b></div>`;
@@ -4766,11 +4784,25 @@
                 prefix: 'RNode',
                 fields: [
                     { key: 'port', label: 'interface_config_port', type: 'text', value: () => '/dev/ttyUSB0' },
-                    { key: 'frequency', label: 'interface_config_frequency', type: 'number', value: info => info.frequency || '' },
-                    { key: 'bandwidth', label: 'interface_config_bandwidth', type: 'number', value: info => info.bandwidth || '' },
-                    { key: 'spreadingfactor', label: 'interface_config_spreadingfactor', type: 'number', value: info => info.spreading_factor || '' },
-                    { key: 'codingrate', label: 'interface_config_codingrate', type: 'number', value: info => info.coding_rate || '' },
-                    { key: 'txpower', label: 'interface_config_txpower', type: 'number', value: () => '17' },
+                    { key: 'frequency', label: 'interface_config_frequency', type: 'number', step: 1000, min: 0, value: info => info.frequency || '' },
+                    {
+                        key: 'bandwidth',
+                        label: 'interface_config_bandwidth',
+                        type: 'select',
+                        options: [
+                            { value: '7800', label: '7.8 kHz' },
+                            { value: '15600', label: '15.6 kHz' },
+                            { value: '31250', label: '31.25 kHz' },
+                            { value: '62500', label: '62.5 kHz' },
+                            { value: '125000', label: '125 kHz' },
+                            { value: '250000', label: '250 kHz' },
+                            { value: '500000', label: '500 kHz' },
+                        ],
+                        value: info => info.bandwidth || ''
+                    },
+                    { key: 'spreadingfactor', label: 'interface_config_spreadingfactor', type: 'number', step: 1, min: 7, max: 12, value: info => info.spreading_factor || '' },
+                    { key: 'codingrate', label: 'interface_config_codingrate', type: 'number', step: 1, min: 5, max: 8, value: info => info.coding_rate || '' },
+                    { key: 'txpower', label: 'interface_config_txpower', type: 'number', step: 1, min: 0, max: 30, value: () => '17' },
                 ]
             },
             BackboneInterface: {
@@ -4849,8 +4881,28 @@
                 if (field.type === 'checkbox') {
                     return `<label class="interface-config-check"><input data-interface-field="${field.key}" type="checkbox" ${value === 'true' ? 'checked' : ''}> ${escapeHtml(t(field.label))}</label>`;
                 }
+                if (field.type === 'select') {
+                    const options = Array.isArray(field.options) ? field.options.slice() : [];
+                    if (value !== '' && !options.some(opt => String(opt.value) === value)) {
+                        options.push({ value: value, label: value });
+                    }
+                    const optionsHtml = options.map(opt => {
+                        const optValue = String(opt.value);
+                        const optLabel = opt.label !== undefined ? String(opt.label) : optValue;
+                        return `<option value="${escapeHtml(optValue)}" ${optValue === value ? 'selected' : ''}>${escapeHtml(optLabel)}</option>`;
+                    }).join('');
+                    return `<label>${escapeHtml(t(field.label))}
+                        <select data-interface-field="${field.key}" class="interface-config-input">${optionsHtml}</select>
+                    </label>`;
+                }
+                const attrs = [];
+                if (field.type === 'number') {
+                    if (field.step !== undefined) attrs.push(`step="${escapeHtml(String(field.step))}"`);
+                    if (field.min !== undefined) attrs.push(`min="${escapeHtml(String(field.min))}"`);
+                    if (field.max !== undefined) attrs.push(`max="${escapeHtml(String(field.max))}"`);
+                }
                 return `<label>${escapeHtml(t(field.label))}
-                    <input data-interface-field="${field.key}" class="interface-config-input" type="${field.type || 'text'}" value="${escapeHtml(value)}" maxlength="200">
+                    <input data-interface-field="${field.key}" class="interface-config-input" type="${field.type || 'text'}" value="${escapeHtml(value)}" maxlength="200"${attrs.length ? ' ' + attrs.join(' ') : ''}>
                 </label>`;
             }).join('');
             return `<div class="interface-config-form" id="interfaceConfigForm-${hash}">

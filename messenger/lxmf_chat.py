@@ -1032,6 +1032,38 @@ def get_peers():
         traceback.print_exc()
         return jsonify([])
 
+def _peer_interface_types(messenger_obj, identity_hash, aspects):
+    """Restituisce tutti i tipi di interfaccia discovery distinti per un'identità."""
+    types = []
+    if not identity_hash or not aspects:
+        return types
+    try:
+        with messenger_obj.db_lock:
+            conn = sqlite3.connect(messenger_obj.peers_db, timeout=10)
+            c = conn.cursor()
+            placeholders = ','.join('?' for _ in aspects)
+            c.execute(
+                f'''SELECT app_data FROM destinations
+                    WHERE identity_hash = ? AND app_data IS NOT NULL
+                      AND aspect IN ({placeholders})''',
+                (identity_hash, *aspects),
+            )
+            rows = c.fetchall()
+            conn.close()
+        for (app_data,) in rows:
+            if not app_data:
+                continue
+            try:
+                info = parse_interface_discovery_app_data(bytes.fromhex(app_data))
+            except Exception:
+                info = None
+            if info and info.get('type') and info['type'] not in types:
+                types.append(info['type'])
+    except Exception:
+        pass
+    return types
+
+
 @app.route('/api/map/peers')
 def get_map_peers():
     """Marker mappa: contatti LXMF con posizione + interfacce discovery."""
@@ -1059,9 +1091,15 @@ def get_map_peers():
                 peer['source'] = source
                 if source == 'interface':
                     info = peer.get('announce_info') or {}
-                    peer['interface_type'] = info.get('type') or 'Other'
+                    primary = info.get('type') or 'Other'
+                    peer['interface_type'] = primary
+                    types = _peer_interface_types(messenger, peer.get('hash'), interface_aspects)
+                    if primary not in types:
+                        types.insert(0, primary)
+                    peer['interface_types'] = types
                 else:
                     peer['interface_type'] = None
+                    peer['interface_types'] = []
                 result.append(peer)
         return jsonify(result)
     except Exception as e:
