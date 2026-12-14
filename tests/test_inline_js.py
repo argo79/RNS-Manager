@@ -102,7 +102,7 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertIn('iface-map-name', source)
         self.assertIn('showContactMarkers', source)
         self.assertIn('peerAspectSelect', source)
-        self.assertIn('announceAspects', source)
+        self.assertNotIn('announceAspects', source)
         self.assertIn('map-mode', source)
         self.assertIn('mapModeBtn', source)
         self.assertIn('mapLayerSelect', source)

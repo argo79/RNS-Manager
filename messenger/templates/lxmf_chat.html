@@ -361,15 +361,6 @@
                             </div>
 
                             <div class="config-section">
-                                <label data-i18n="config_announce_aspects">🔎 ASPECT ANNUNCI</label>
-                                <input type="text" id="announceAspects" class="config-input"
-                                       placeholder="lxmf.delivery, lxmf.propagation, rnstransport.discovery.interface">
-                                <div style="font-size:0.7rem; color:#8a9bb5; margin-top:4px;" data-i18n="config_aspects_hint">
-                                    Separati da virgola. L’aspetto discovery richiede coordinate configurate nell’interfaccia RNS.
-                                </div>
-                            </div>
-
-                            <div class="config-section">
                                 <label data-i18n="config_delivery_mode">📤 MODALITÀ INVIO</label>
                                 <select id="deliveryMode" class="config-input">
                                     <option value="opportunistic" data-i18n="config_delivery_opportunistic">🔄 Opportunistico</option>
@@ -2049,7 +2040,7 @@
             const el = document.getElementById('propagationStatus');
             if (!el) return;
             if (currentPropagationNode) {
-                el.textContent = t('config_current_propagation', { hash: `${currentPropagationNode.substring(0, 16)}…` });
+                el.textContent = t('config_current_propagation', { hash: currentPropagationNode });
                 el.title = currentPropagationNode;
                 el.classList.add('active');
             } else {
@@ -5844,9 +5835,6 @@
                 document.getElementById('deliveryMode').value = config.delivery_mode || 'opportunistic';
                 document.getElementById('stampCost').value = config.stamp_cost || 0;
                 document.getElementById('preferredAudio').value = config.preferred_audio || 'c2_3200';
-                document.getElementById('announceAspects').value = Array.isArray(config.announce_aspects)
-                    ? config.announce_aspects.join(', ')
-                    : (config.announce_aspects || '');
                 document.getElementById('tryPropagationOnFail').checked = config.try_propagation_on_fail !== false;
                 document.getElementById('allowTelemetryRequests').checked = config.allow_telemetry_requests === true;
                 document.getElementById('allowRemoteCommands').checked = config.allow_remote_commands === true;
@@ -5865,7 +5853,6 @@
                 delivery_mode: document.getElementById('deliveryMode').value,
                 stamp_cost: parseInt(document.getElementById('stampCost').value) || 0,
                 preferred_audio: document.getElementById('preferredAudio').value,
-                announce_aspects: document.getElementById('announceAspects').value,
                 try_propagation_on_fail: document.getElementById('tryPropagationOnFail').checked,
                 allow_telemetry_requests: document.getElementById('allowTelemetryRequests').checked,
                 allow_remote_commands: document.getElementById('allowRemoteCommands').checked,

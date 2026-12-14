@@ -2154,9 +2154,10 @@ body {
     margin-top: 5px;
     color: #8a9bb5;
     font-size: 0.68rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-family: monospace;
+    white-space: normal;
+    word-break: break-all;
+    line-height: 1.3;
 }
 
 .propagation-status.active {
