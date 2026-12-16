@@ -144,6 +144,7 @@
                         <button type="button" onclick="clearInterfaceFilter()" title="Mostra tutti i tipi" data-i18n-title="peer_clear_filter_title">✕</button>
                     </div>
                     <div id="interfaceFilterChips" class="interface-filter-chips"></div>
+                    <div id="interfaceFilterMarkerCount" class="interface-filter-marker-count"></div>
                 </div>
 
                 <!-- Identità compatta: nome + hash di destinazione -->
@@ -755,7 +756,7 @@
         window.aspectMarkerLayer = null;
         window.aspectMarkersByHash = {};
         window.historyMarkers = [];
-        const MAX_MAP_PEERS = 200;
+        const MAX_MAP_PEERS = 2000;
         let reticulumInterfaces = [];
         let reticulumConfigPath = null;
 
@@ -5045,6 +5046,17 @@
             return popup;
         }
 
+        function updateMapMarkerCount(total) {
+            const el = document.getElementById('interfaceFilterMarkerCount');
+            if (!el) return;
+            if (!total) {
+                el.textContent = '';
+                return;
+            }
+            const shown = Math.min(total, MAX_MAP_PEERS);
+            el.textContent = shown < total ? `${shown} / ${total} marker` : `${total} marker`;
+        }
+
         function renderAspectMapMarkers() {
             if (!leafletAvailable()) return;
             const chatContainer = document.getElementById('chatContainer');
@@ -5058,6 +5070,7 @@
                 return loc && loc.latitude !== null && loc.latitude !== undefined &&
                     loc.longitude !== null && loc.longitude !== undefined;
             });
+            updateMapMarkerCount(points.length);
             if (!points.length) {
                 clearAspectMapMarkers();
                 aspectMarkerSignature = '';

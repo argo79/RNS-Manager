@@ -1889,6 +1889,16 @@ body {
     gap: 4px;
 }
 
+.interface-filter-marker-count {
+    margin-top: 5px;
+    font-size: 0.62rem;
+    color: #7f90a8;
+}
+
+.interface-filter-marker-count:empty {
+    display: none;
+}
+
 .interface-filter-chip {
     display: inline-flex;
     align-items: center;
