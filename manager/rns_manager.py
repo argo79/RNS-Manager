@@ -25,6 +25,11 @@ from werkzeug.utils import secure_filename
 from werkzeug.exceptions import RequestEntityTooLarge
 from flask import Flask, request, jsonify, render_template, Response, stream_with_context, g
 
+try:
+    import RNS
+except Exception:  # pragma: no cover - RNS e' una dipendenza obbligatoria
+    RNS = None
+
 # Windows console compatibility: emoji/log messages must not crash under cp1252.
 if sys.platform == 'win32':
     if getattr(sys, 'frozen', False):
@@ -703,59 +708,25 @@ def list_identities():
                             'valid': False
                         }
                         
+                        ident = None
                         try:
-                            rnid_cmd = get_rnid_command()
-                            result = subprocess.run(
-                                rnid_cmd + ['-i', item_path, '--print-identity'],
-                                capture_output=True,
-                                text=True, encoding='utf-8', errors='replace',
-                                timeout=3
-                            )
-                            
-                            if result.returncode == 0:
-                                identity['valid'] = True
-                                
-                                for line in result.stdout.split('\n'):
-                                    if 'Loaded Identity <' in line:
-                                        start = line.find('<') + 1
-                                        end = line.find('>', start)
-                                        if start > 0 and end > start:
-                                            identity['rns_hash'] = line[start:end]
-                                            break
-                            
-                            aspects_to_check = rns_monitor.RNS_ASPECTS[:5]
-                            for aspect in aspects_to_check:
-                                try:
-                                    hash_result = subprocess.run(
-                                        rnid_cmd + ['-i', item_path, '-H', aspect],
-                                        capture_output=True,
-                                        text=True, encoding='utf-8', errors='replace',
-                                        timeout=2
-                                    )
-                                    
-                                    if hash_result.returncode == 0:
-                                        pattern = f"The {aspect} destination for this Identity is <"
-                                        for line in hash_result.stdout.split('\n'):
-                                            if pattern in line:
-                                                start = line.find('<') + 1
-                                                end = line.find('>', start)
-                                                if start > 0 and end > start:
-                                                    hash_value = line[start:end]
-                                                    identity['aspect_hashes'][aspect] = hash_value
-                                                    break
-                                        
-                                        if aspect not in identity['aspect_hashes']:
-                                            for line in hash_result.stdout.split('\n'):
-                                                if 'Destination hash:' in line:
-                                                    hash_value = line.split('Destination hash:')[-1].strip()
-                                                    identity['aspect_hashes'][aspect] = hash_value
-                                                    break
-                                except:
-                                    continue
-                            
+                            if RNS is not None:
+                                ident = RNS.Identity.from_file(item_path)
                         except Exception:
-                            continue
-                        
+                            ident = None
+
+                        if ident and getattr(ident, 'hash', None):
+                            identity['valid'] = True
+                            identity['rns_hash'] = ident.hash.hex()
+                            for aspect in rns_monitor.RNS_ASPECTS[:5]:
+                                try:
+                                    destination_hash = RNS.Destination.hash_from_name_and_identity(
+                                        aspect, ident
+                                    )
+                                    identity['aspect_hashes'][aspect] = destination_hash.hex()
+                                except Exception:
+                                    continue
+
                         identities.append(identity)
     
     identities.sort(key=lambda x: (not x['valid'], x['name']))
