@@ -27,7 +27,7 @@ echo "🚀 Build RNS Manager"
 VERSION="$("$PYTHON_BIN" -c 'from version import APP_VERSION; print(APP_VERSION)')"
 echo "📦 Versione: $VERSION"
 
-if ! "$PYTHON_BIN" -c 'import RNS, flask' >/dev/null 2>&1; then
+if ! "$PYTHON_BIN" -c 'import RNS, flask, webview' >/dev/null 2>&1; then
     echo "❌ Dipendenze mancanti per $PYTHON_BIN."
     echo "   Attiva la venv e installa: python -m pip install -r requirements.txt"
     exit 1

@@ -69,7 +69,7 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
-          python -m pip install Flask Flask-SocketIO Werkzeug rns lxmf lxst numpy psutil gpsdclient
+          python -m pip install Flask Flask-SocketIO Werkzeug rns lxmf lxst numpy psutil gpsdclient pywebview
 
       - name: Install optional Codec2 bindings
         shell: pwsh
@@ -107,7 +107,7 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
-          python -m pip install Flask Flask-SocketIO Werkzeug rns lxmf lxst numpy psutil gpsdclient pyinstaller
+          python -m pip install Flask Flask-SocketIO Werkzeug rns lxmf lxst numpy psutil gpsdclient pywebview pyinstaller
 
       - name: Install optional Codec2 bindings
         shell: pwsh

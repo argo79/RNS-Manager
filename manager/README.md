@@ -79,6 +79,8 @@ Then open:
 
 The browser is opened automatically at startup.
 
+When running the packaged executable the UI opens in a native window (pywebview); use `--browser` or `--server` to change mode. On Windows the `.exe` carries the application icon (`assets/rns_icon.ico`).
+
 ## 📁 Project structure
 
 ```ini

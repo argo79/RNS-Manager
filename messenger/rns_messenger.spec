@@ -23,16 +23,41 @@ hiddenimports = [
     'lxst_telephony.native',
 ]
 
+ICON_FILE = os.path.abspath(os.path.join(os.path.dirname(SPEC), '..', 'assets', 'rns_icon.ico'))
+if not os.path.isfile(ICON_FILE):
+    ICON_FILE = None
+
 TELEPHONY_DIR = os.path.abspath(os.path.join(os.path.dirname(SPEC), '..', 'lxst-telephony'))
 telephony_license = os.path.join(TELEPHONY_DIR, 'THIRD_PARTY_LICENSES')
 if os.path.isdir(telephony_license):
     datas.append((telephony_license, 'THIRD_PARTY_LICENSES'))
 
-for package in ('RNS', 'LXMF', 'LXST'):
+for package in ('RNS', 'LXMF', 'LXST', 'webview'):
     tmp_ret = collect_all(package)
     datas += tmp_ret[0]
     binaries += tmp_ret[1]
     hiddenimports += tmp_ret[2]
+
+# Finestra nativa (pywebview): su Linux usa GTK/WebKit2 via PyGObject.
+if sys.platform != 'win32':
+    # PyGObject e' raccolto in modo mirato: evitare collect_all('gi') che
+    # trascinerebbe intere GTK/GStreamer/icone di sistema (bundle 3x piu' grande).
+    hiddenimports += [
+        'webview', 'webview.platforms.gtk',
+        'gi', 'gi._gi', 'gi._gi_cairo', 'gi.repository',
+        'gi.overrides.Gtk', 'gi.overrides.Gdk', 'gi.overrides.GdkPixbuf',
+        'gi.overrides.GLib', 'gi.overrides.Gio', 'gi.overrides.GObject',
+        'gi.overrides.Pango',
+    ]
+    for _base in (
+        '/usr/lib/x86_64-linux-gnu/girepository-1.0',
+        '/usr/lib/aarch64-linux-gnu/girepository-1.0',
+        '/usr/lib/girepository-1.0',
+    ):
+        for _typelib in ('WebKit2-4.1.typelib', 'JavaScriptCore-4.1.typelib'):
+            _path = os.path.join(_base, _typelib)
+            if os.path.isfile(_path):
+                datas.append((_path, 'girepository-1.0'))
 
 # pycodec2 e' opzionale: su alcune piattaforme (es. Windows) la wheel
 # potrebbe non essere disponibile e il build deve comunque riuscire.
@@ -62,10 +87,20 @@ except Exception:
 EXCLUDES = [
     'scipy', 'pandas', 'matplotlib', 'PIL', 'tkinter',
     'astroid', 'pylint', 'IPython', 'jupyter', 'pytest', 'sphinx',
-    'cv2', 'PyQt5', 'PySide6', 'gi',
+    'cv2', 'PyQt5', 'PySide6',
     'test', 'unittest', 'pydoc', 'pydoc_data', 'distutils',
     'setuptools', 'pip', 'wheel',
 ]
+if sys.platform == 'win32':
+    EXCLUDES.append('gi')
+else:
+    # Le typelib gi.repository.* vengono caricate dinamicamente da PyGObject
+    # a runtime: escluderle evita che gli hook trascinino GTK/GStreamer/icone.
+    EXCLUDES += [
+        'gi.repository.Gtk', 'gi.repository.Gdk', 'gi.repository.GdkPixbuf',
+        'gi.repository.WebKit2', 'gi.repository.GLib', 'gi.repository.Gio',
+        'gi.repository.GObject', 'gi.repository.Pango',
+    ]
 
 
 a = Analysis(
@@ -96,7 +131,8 @@ exe = EXE(
     upx=(sys.platform != 'win32'),
     upx_exclude=[],
     runtime_tmpdir=None,
-    console=True,
+    console=(sys.platform != 'win32'),
+    icon=ICON_FILE if sys.platform == 'win32' else None,
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,

@@ -60,6 +60,8 @@ python3 lxmf_chat.py -p 5012     # or ./start.sh
 
 Open <http://127.0.0.1:5012/>.
 
+> **Desktop window**: the packaged executable opens the UI in a native window (pywebview / system WebView) by default. Use `--window`, `--browser` or `--server` to force a mode.
+
 ## 🧪 Tests
 
 ```bash

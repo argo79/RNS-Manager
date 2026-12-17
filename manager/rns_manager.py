@@ -27,6 +27,16 @@ from flask import Flask, request, jsonify, render_template, Response, stream_wit
 
 # Windows console compatibility: emoji/log messages must not crash under cp1252.
 if sys.platform == 'win32':
+    if getattr(sys, 'frozen', False):
+        # Eseguibile windowed: stdout/stderr non esistono, scriviamo su un log.
+        try:
+            _log_dir = os.path.join(os.path.expanduser('~'), '.rns_manager', 'logs')
+            os.makedirs(_log_dir, exist_ok=True)
+            _log_stream = open(os.path.join(_log_dir, 'rns_manager.log'), 'a', encoding='utf-8', buffering=1)
+            sys.stdout = _log_stream
+            sys.stderr = _log_stream
+        except Exception:
+            pass
     for _stream in (sys.stdout, sys.stderr):
         try:
             _stream.reconfigure(encoding='utf-8', errors='replace')
@@ -42,7 +52,7 @@ import modules.rns_monitor as rns_monitor
 try:
     from version import APP_VERSION, APP_NAME, APP_AUTHOR, APP_URL, DONATION_ADDRESSES
 except ImportError:
-    APP_VERSION = "1.2.4"
+    APP_VERSION = "1.3.0"
     APP_NAME = "RNS Manager"
     APP_AUTHOR = "argo79"
     APP_URL = "https://github.com/argo79/RNS-Manager"
@@ -1873,6 +1883,58 @@ def open_browser():
     except Exception as e:
         print(f"[!] Impossibile aprire il browser: {e}")
 
+
+def _has_display():
+    """True se e' disponibile un ambiente grafico."""
+    if sys.platform.startswith('linux'):
+        return bool(os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY'))
+    return True
+
+
+def _server_is_ready(url, timeout=20.0):
+    """Attende che il server locale risponda."""
+    import urllib.request
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            with urllib.request.urlopen(url, timeout=1) as response:
+                if response.status < 500:
+                    return True
+        except Exception:
+            time.sleep(0.2)
+    return False
+
+
+def resolve_launch_mode(argv):
+    """Determina la modalita' di avvio: window, browser o server."""
+    if '--window' in argv:
+        return 'window'
+    if '--browser' in argv:
+        return 'browser'
+    if '--server' in argv:
+        return 'server'
+    # Eseguibile confezionato: doppio click -> finestra nativa.
+    if getattr(sys, 'frozen', False):
+        return 'window'
+    # Script di sviluppo: comportamento storico (browser).
+    return 'browser'
+
+
+def launch_native_window(url, title="RNS Manager", width=1280, height=860):
+    """Apre l'interfaccia in una finestra nativa usando pywebview."""
+    try:
+        import webview
+    except Exception as exc:
+        print(f"[!] pywebview non disponibile: {exc}")
+        return False
+    try:
+        webview.create_window(title, url, width=width, height=height)
+        webview.start()
+        return True
+    except Exception as exc:
+        print(f"[!] Finestra nativa non disponibile: {exc}")
+        return False
+
 # ============================================
 # === AVVIO SERVER ===
 # ============================================
@@ -1918,14 +1980,41 @@ if __name__ == '__main__':
     print("\n🚀 Avvio server...")
     print("   Premi Ctrl+C per fermare\n")
     
-    # Avvia il thread per aprire il browser
-    browser_thread = threading.Thread(target=open_browser, daemon=True)
-    browser_thread.start()
-    
-    try:
-        app.run(host='127.0.0.1', port=5010, debug=False, use_reloader=False, threaded=True)
-    except KeyboardInterrupt:
-        signal_handler(signal.SIGINT, None)
-    except Exception as e:
-        print(f"\n[!] Errore imprevisto: {e}")
-        signal_handler(signal.SIGTERM, None)
+    # Avvia il server e apri l'interfaccia (finestra nativa o browser)
+    launch_mode = resolve_launch_mode(sys.argv[1:])
+    if launch_mode == 'window' and not _has_display():
+        print("ℹ️  Nessun display disponibile: avvio in modalità browser.")
+        launch_mode = 'browser'
+
+    if launch_mode == 'window':
+        server_url = 'http://127.0.0.1:5010'
+        server_thread = threading.Thread(
+            target=lambda: app.run(host='127.0.0.1', port=5010, debug=False, use_reloader=False, threaded=True),
+            daemon=True,
+        )
+        server_thread.start()
+        window_opened = _server_is_ready(server_url) and launch_native_window(
+            server_url, f"{APP_NAME} v{APP_VERSION}"
+        )
+        if window_opened:
+            print("👋 Finestra chiusa, arresto del server.")
+        else:
+            print("🌐 Finestra non disponibile: apertura nel browser di sistema...")
+            browser_thread = threading.Thread(target=open_browser, daemon=True)
+            browser_thread.start()
+            try:
+                while server_thread.is_alive():
+                    server_thread.join(timeout=1)
+            except KeyboardInterrupt:
+                signal_handler(signal.SIGINT, None)
+    else:
+        if launch_mode == 'browser':
+            browser_thread = threading.Thread(target=open_browser, daemon=True)
+            browser_thread.start()
+        try:
+            app.run(host='127.0.0.1', port=5010, debug=False, use_reloader=False, threaded=True)
+        except KeyboardInterrupt:
+            signal_handler(signal.SIGINT, None)
+        except Exception as e:
+            print(f"\n[!] Errore imprevisto: {e}")
+            signal_handler(signal.SIGTERM, None)

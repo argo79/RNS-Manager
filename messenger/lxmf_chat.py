@@ -51,6 +51,16 @@ import numpy as np
 
 # Windows console compatibility: emoji/log messages must not crash under cp1252.
 if sys.platform == 'win32':
+    if getattr(sys, 'frozen', False):
+        # Eseguibile windowed: stdout/stderr non esistono, scriviamo su un log.
+        try:
+            _log_dir = os.path.join(os.path.expanduser('~'), '.rns_manager', 'logs')
+            os.makedirs(_log_dir, exist_ok=True)
+            _log_stream = open(os.path.join(_log_dir, 'rns_messenger.log'), 'a', encoding='utf-8', buffering=1)
+            sys.stdout = _log_stream
+            sys.stderr = _log_stream
+        except Exception:
+            pass
     for _stream in (sys.stdout, sys.stderr):
         try:
             _stream.reconfigure(encoding='utf-8', errors='replace')
@@ -77,7 +87,7 @@ except Exception as e:
 try:
     from version import APP_VERSION
 except ImportError:
-    APP_VERSION = "1.2.4"
+    APP_VERSION = "1.3.0"
 
 # 🔴 COSTANTI LXMF
 FIELD_TELEMETRY = 0x02
@@ -2498,7 +2508,68 @@ def parse_arguments():
                         type=str,
                         default='127.0.0.1',
                         help='Host su cui avviare il server (default: 127.0.0.1)')
+    parser.add_argument('--window',
+                        action='store_true',
+                        help="Apri l'interfaccia in una finestra nativa (pywebview)")
+    parser.add_argument('--browser',
+                        action='store_true',
+                        help="Apri l'interfaccia nel browser di sistema")
+    parser.add_argument('--server',
+                        action='store_true',
+                        help="Avvia solo il server e stampa l'URL")
     return parser.parse_args()
+
+
+def _has_display():
+    """True se e' disponibile un ambiente grafico."""
+    if sys.platform.startswith('linux'):
+        return bool(os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY'))
+    return True
+
+
+def _server_is_ready(url, timeout=20.0):
+    """Attende che il server locale risponda."""
+    import urllib.request
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            with urllib.request.urlopen(url, timeout=1) as response:
+                if response.status < 500:
+                    return True
+        except Exception:
+            time.sleep(0.2)
+    return False
+
+
+def resolve_launch_mode(args):
+    """Determina la modalita' di avvio: window, browser o server."""
+    if getattr(args, 'window', False):
+        return 'window'
+    if getattr(args, 'browser', False):
+        return 'browser'
+    if getattr(args, 'server', False):
+        return 'server'
+    # Eseguibile confezionato: doppio click -> finestra nativa.
+    if getattr(sys, 'frozen', False):
+        return 'window'
+    # Script di sviluppo: comportamento storico (solo server).
+    return 'server'
+
+
+def launch_native_window(url, title="RNS Messenger", width=1320, height=880):
+    """Apre l'interfaccia in una finestra nativa usando pywebview."""
+    try:
+        import webview
+    except Exception as exc:
+        print(f"[!] pywebview non disponibile: {exc}")
+        return False
+    try:
+        webview.create_window(title, url, width=width, height=height)
+        webview.start()
+        return True
+    except Exception as exc:
+        print(f"[!] Finestra nativa non disponibile: {exc}")
+        return False
 
 # ==================== MAIN ====================
 
@@ -2548,6 +2619,10 @@ if __name__ == '__main__':
     
     port = args.port
     host = args.host
+    launch_mode = resolve_launch_mode(args)
+    if launch_mode == 'window' and not _has_display():
+        print("ℹ️  Nessun display disponibile: avvio in modalità server.")
+        launch_mode = 'server'
     
     print("="*50)
     print(f"🚀 RNS MESSENGER v{APP_VERSION}")
@@ -2562,4 +2637,35 @@ if __name__ == '__main__':
     print("Premi CTRL+C per fermare il server")
     print("="*50)
     
-    socketio.run(app, host=host, port=port, debug=False, allow_unsafe_werkzeug=True)
+    if launch_mode == 'window':
+        server_url = f"http://{host}:{port}"
+        server_thread = threading.Thread(
+            target=lambda: socketio.run(app, host=host, port=port, debug=False, allow_unsafe_werkzeug=True),
+            daemon=True,
+        )
+        server_thread.start()
+        window_opened = _server_is_ready(server_url) and launch_native_window(
+            server_url, f"RNS Messenger v{APP_VERSION}"
+        )
+        if window_opened:
+            print("👋 Finestra chiusa, arresto del server.")
+        else:
+            print(f"🌐 Finestra non disponibile: apri {server_url} nel browser.")
+            try:
+                while server_thread.is_alive():
+                    server_thread.join(timeout=1)
+            except KeyboardInterrupt:
+                pass
+    elif launch_mode == 'browser':
+        server_url = f"http://{host}:{port}"
+        def _open_browser_later():
+            time.sleep(2)
+            try:
+                import webbrowser
+                webbrowser.open(server_url)
+            except Exception as exc:
+                print(f"[!] Impossibile aprire il browser: {exc}")
+        threading.Thread(target=_open_browser_later, daemon=True).start()
+        socketio.run(app, host=host, port=port, debug=False, allow_unsafe_werkzeug=True)
+    else:
+        socketio.run(app, host=host, port=port, debug=False, allow_unsafe_werkzeug=True)

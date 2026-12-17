@@ -64,6 +64,8 @@ python3 lxmf_chat.py -i ~/.rns_manager/storage/<identity_name> -p 5012
 
 Then open <http://127.0.0.1:5012/> (alias: `/chat`).
 
+> **Native window**: the packaged executable opens the UI in a native pywebview window by default. Use `--window`, `--browser` or `--server` to force a mode (the dev script defaults to `--server`).
+
 > The server listens on `127.0.0.1` by default.
 > To expose it on the LAN: `python3 lxmf_chat.py --host 0.0.0.0 -p 5012`
 > (not recommended: the web UI has no authentication).
