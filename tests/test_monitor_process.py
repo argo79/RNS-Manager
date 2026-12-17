@@ -1,5 +1,6 @@
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -52,6 +53,26 @@ class MonitorProcessTests(unittest.TestCase):
 
         self.assertIs(captured.get('daemon'), False)
         self.assertTrue(captured.get('started'))
+
+    def test_announce_deduplicator_filters_same_packet(self):
+        dedup = monitor.AnnounceDeduplicator(window=5.0)
+        key = 'a' * 64
+        self.assertFalse(dedup.is_duplicate(key))
+        self.assertTrue(dedup.is_duplicate(key))
+        self.assertFalse(dedup.is_duplicate('b' * 64))
+
+    def test_announce_deduplicator_ignores_empty_key(self):
+        dedup = monitor.AnnounceDeduplicator(window=5.0)
+        self.assertFalse(dedup.is_duplicate(None))
+        self.assertFalse(dedup.is_duplicate(''))
+        self.assertFalse(dedup.is_duplicate(None))
+
+    def test_announce_deduplicator_allows_reannounce_after_window(self):
+        dedup = monitor.AnnounceDeduplicator(window=0.05)
+        key = 'c' * 64
+        self.assertFalse(dedup.is_duplicate(key))
+        time.sleep(0.08)
+        self.assertFalse(dedup.is_duplicate(key))
 
 
 if __name__ == '__main__':

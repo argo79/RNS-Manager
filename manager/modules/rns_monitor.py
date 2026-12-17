@@ -671,6 +671,38 @@ class SQLiteAnnounceCache:
 # ============================================
 # === PROCESSO MONITOR ===
 # ============================================
+class AnnounceDeduplicator:
+    """Deduplica annunci ricevuti più volte con lo stesso packet_hash.
+
+    RNS consegna lo stesso pacchetto annuncio più volte (es. su interfacce o
+    path differenti): questo filtro ignora le copie ricevute entro ``window``
+    secondi dalla prima.
+    """
+
+    def __init__(self, window=30.0, max_entries=20000):
+        self.window = float(window)
+        self.max_entries = int(max_entries)
+        self._seen = {}
+        self._lock = threading.Lock()
+
+    def is_duplicate(self, packet_key):
+        if not packet_key:
+            return False
+        now = time.time()
+        with self._lock:
+            last = self._seen.get(packet_key)
+            if last is not None and (now - last) < self.window:
+                return True
+            self._seen[packet_key] = now
+            # Mantieni la cache limitata: rimuovi le voci scadute.
+            if len(self._seen) > self.max_entries:
+                cutoff = now - (self.window * 2)
+                for key in list(self._seen):
+                    if self._seen[key] < cutoff:
+                        del self._seen[key]
+            return False
+
+
 def run_rns_monitor(socket_path, aspects, host=None, port=None):
     """Processo separato con il monitor RNS - ORA CON DATI RADIO COMPLETI"""
     import RNS
@@ -678,6 +710,7 @@ def run_rns_monitor(socket_path, aspects, host=None, port=None):
     import json
     import time
     import os
+    import threading
     import traceback
     from datetime import datetime
     
@@ -690,11 +723,20 @@ def run_rns_monitor(socket_path, aspects, host=None, port=None):
             self.cache = {}
             self.socket = sock
             self.ASPECTS = aspects
-        
+            # Deduplicazione annunci: RNS può consegnare lo stesso pacchetto
+            # più volte (es. su interfacce/path diversi) con lo stesso packet_hash.
+            self.dedup = AnnounceDeduplicator()
+            self.send_lock = threading.Lock()
+
+        def _is_duplicate_packet(self, packet_key):
+            """True se lo stesso annuncio è già stato visto di recente."""
+            return self.dedup.is_duplicate(packet_key)
+
         def send_announce(self, data):
             try:
                 message = json.dumps(data) + "\n"
-                self.socket.send(message.encode('utf-8'))
+                with self.send_lock:
+                    self.socket.send(message.encode('utf-8'))
             except:
                 pass
         
@@ -711,11 +753,15 @@ def run_rns_monitor(socket_path, aspects, host=None, port=None):
         
         def received_announce(self, destination_hash, announced_identity, app_data, announce_packet_hash):
             try:
+                packet_key = announce_packet_hash.hex() if announce_packet_hash else None
+                if self._is_duplicate_packet(packet_key):
+                    return
+
                 self.count += 1
                 ts = datetime.now().strftime("%H:%M:%S")
                 
                 dest_hex = destination_hash.hex()
-                packet_hex = announce_packet_hash.hex()[:32]
+                packet_hex = (packet_key or "")[:32]
                 
                 # OTTIENI DATI RADIO DAL PACCHETTO
                 rssi, snr, q = self.get_packet_metadata(announce_packet_hash)
