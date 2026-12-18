@@ -331,7 +331,7 @@
                     <option value="pl">🇵🇱 Polski</option>
                 </select>
                 <a href="/monitor" class="monitor-button" data-i18n="monitor">📡 APRI MONITOR</a>
-                <button onclick="shutdownServer()" data-i18n="exit"
+                <button onclick="shutdownServer(this)" data-i18n="exit"
                         style="background:#f44; color:white; border:none; padding:8px 16px; border-radius:3px; cursor:pointer; font-weight:bold;">
                     🛑 ESCI
                 </button>
@@ -624,6 +624,9 @@
                 
                 <div class="section">
                     <h2 data-i18n="output">OUTPUT</h2>
+                    <div style="display:flex; justify-content:flex-end;">
+                        <button class="copy-output-btn" onclick="copyCommandOutput(this)">📋 Copia output</button>
+                    </div>
                     <div id="output" class="output"></div>
                 </div>
                 
@@ -1815,14 +1818,49 @@
             document.getElementById('commandInput').value = '';
         }
 
+        function fallbackCopyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.top = '-1000px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try { document.execCommand('copy'); } finally { document.body.removeChild(ta); }
+        }
+
+        function copyCommandOutput(btn) {
+            const output = document.getElementById('output');
+            const text = output ? (output.innerText || output.textContent || '') : '';
+            if (!text) return;
+            const done = () => {
+                if (btn) {
+                    const old = btn.textContent;
+                    btn.textContent = '✅ Copiato';
+                    setTimeout(() => { btn.textContent = old; }, 1500);
+                }
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(() => { fallbackCopyText(text); done(); });
+            } else {
+                fallbackCopyText(text);
+                done();
+            }
+        }
+
         // ============================================
         // === CHIUSURA SERVER ===
         // ============================================
 
-        async function shutdownServer() {
-            if (!confirm('⚠️ Sei sicuro di voler fermare il server?\n\nTutti i processi verranno terminati.')) {
+        async function shutdownServer(btn) {
+            if (btn && !btn.dataset.confirm) {
+                btn.dataset.confirm = '1';
+                const original = btn.textContent;
+                btn.textContent = '⚠️ CLICCA DI NUOVO';
+                setTimeout(() => { btn.dataset.confirm = ''; btn.textContent = original; }, 5000);
                 return;
             }
+            if (btn) btn.dataset.confirm = '';
             
             showOutput('🛑 Arresto server in corso...', 'warning');
             

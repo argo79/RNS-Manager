@@ -1588,7 +1588,7 @@ def rns_probe():
             return jsonify({'success': False, 'error': 'Aspect non valido'}), 400
         
         rnprobe_cmd = get_rnprobe_command()
-        cmd = rnprobe_cmd + [aspect, destination]
+        cmd = rnprobe_cmd + ['-t', '10', aspect, destination]
         
         print(f"[DEBUG] Esecuzione probe: {' '.join(cmd)}")
         
@@ -1612,13 +1612,32 @@ def rns_probe():
         stderr = re.sub(r'.\x08', '', stderr)
         stderr = re.sub(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]', '', stderr)
         
+        def _clean_probe_text(text):
+            text = re.sub(r'[\u2800-\u28FF]', '', text or '')
+            text = text.replace('\r', '\n')
+            cleaned_lines = []
+            for line in text.split('\n'):
+                line = ' '.join(line.split()).strip()
+                if line and line not in cleaned_lines:
+                    cleaned_lines.append(line)
+            return '\n'.join(cleaned_lines)
+
+        stdout = _clean_probe_text(stdout)
+        stderr = _clean_probe_text(stderr)
+
+        success = result.returncode == 0
+        error = stderr
+        if not success:
+            detail = '\n'.join(part for part in (stdout.strip(), stderr.strip()) if part)
+            error = detail or f'rnprobe terminato con codice {result.returncode}'
         return jsonify({
-            'success': result.returncode == 0,
+            'success': success,
             'output': stdout,
-            'error': stderr,
+            'error': error,
             'destination': destination,
             'aspect': aspect,
-            'cmd': ' '.join(cmd)
+            'cmd': ' '.join(cmd),
+            'return_code': result.returncode
         })
     except subprocess.TimeoutExpired:
         return jsonify({'success': False, 'error': 'Timeout del comando (30s)'})
@@ -1652,16 +1671,29 @@ def rns_probe_aspect():
         
         dest_hash = None
         for line in hash_result.stdout.split('\n'):
+            if 'destination for this Identity is <' in line:
+                start = line.find('<') + 1
+                end = line.find('>', start)
+                if start > 0 and end > start:
+                    dest_hash = line[start:end].strip()
+                    break
             if 'Destination hash:' in line:
                 dest_hash = line.split('Destination hash:')[-1].strip()
                 break
+        if not dest_hash:
+            for line in hash_result.stdout.split('\n'):
+                if 'full destination specifier is <' in line and ':' in line:
+                    spec = line[line.find('<') + 1:line.find('>')]
+                    if ':' in spec:
+                        dest_hash = spec.rsplit(':', 1)[-1].strip()
+                        break
         
         if not dest_hash:
             return jsonify({'success': False, 'error': 'Hash non trovato'})
         
         rnprobe_cmd = get_rnprobe_command()
         probe_result = subprocess.run(
-            rnprobe_cmd + [dest_hash],
+            rnprobe_cmd + ['-t', '10', aspect, dest_hash],
             capture_output=True,
             text=True, encoding='utf-8', errors='replace',
             timeout=30

@@ -8,6 +8,7 @@ Esempi:
     rns_tools rnid -i identity --print-identity
     rns_tools rnstatus
 """
+import builtins
 import importlib
 import sys
 
@@ -18,6 +19,23 @@ if sys.platform == 'win32':
             _stream.reconfigure(encoding='utf-8', errors='replace')
         except Exception:
             pass
+
+
+def ensure_exit_builtins():
+    """Fornisce i builtin exit()/quit().
+
+    I bundle PyInstaller non eseguono il modulo ``site``, quindi ``exit`` e
+    ``quit`` non esistono. I tool RNS (rnid/rnstatus/rnpath/rnprobe) li usano
+    e senza questa iniezione terminano con ``NameError: name 'exit' is not
+    defined``.
+    """
+    if not hasattr(builtins, 'exit'):
+        builtins.exit = sys.exit
+    if not hasattr(builtins, 'quit'):
+        builtins.quit = sys.exit
+
+
+ensure_exit_builtins()
 
 TOOLS = {
     'rnid': 'RNS.Utilities.rnid',
@@ -34,6 +52,7 @@ def print_usage():
 
 
 def main(argv=None):
+    ensure_exit_builtins()
     args = list(sys.argv[1:] if argv is None else argv)
 
     if not args or args[0] in ('-h', '--help'):

@@ -197,96 +197,99 @@ class SQLiteAnnounceCache:
     def add_announce(self, announce):
         """Aggiunge annuncio al database SQLite"""
         try:
-            conn = self._connect()
-            c = conn.cursor()
-            
             # Estrai dati
             timestamp = announce.get('timestamp', time.time())
             dest_hash = announce.get('dest_hash', '')
             packet_hash = announce.get('packet_hash', '')
-            
+
             # 🔥 DATI RADIO
             rssi = announce.get('rssi')
             snr = announce.get('snr')
             q = announce.get('q')
-            
+
             # JSON completo
             full_data = json.dumps(announce)
-            
-            # Inserisci annuncio
-            c.execute('''
-                INSERT OR REPLACE INTO announces 
-                (announce_id, timestamp, dest_hash, dest_short, packet_hash, 
-                 identity_hash, aspect, hops, interface, via, ip, port, 
-                 data, data_length, has_identity, rssi, snr, q, full_data)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ''', (
-                announce.get('id'),
-                timestamp,
-                dest_hash,
-                announce.get('dest_short'),
-                packet_hash,
-                announce.get('identity_hash'),
-                announce.get('aspect'),
-                announce.get('hops'),
-                announce.get('interface'),
-                announce.get('via'),
-                announce.get('ip'),
-                announce.get('port'),
-                announce.get('data'),
-                announce.get('data_length'),
-                1 if announce.get('has_identity') else 0,
-                rssi, snr, q,
-                full_data
-            ))
-            
-            # Aggiorna statistiche aggregate
-            c.execute('''
-                INSERT INTO announce_stats 
-                (dest_hash, first_seen, last_seen, announce_count, 
-                 avg_hops, avg_rssi, avg_snr, avg_q, last_aspect, last_interface)
-                VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(dest_hash) DO UPDATE SET
-                    last_seen = excluded.last_seen,
-                    announce_count = announce_count + 1,
-                    avg_hops = (avg_hops * announce_count + excluded.avg_hops) / (announce_count + 1),
-                    avg_rssi = (avg_rssi * announce_count + excluded.avg_rssi) / (announce_count + 1),
-                    avg_snr = (avg_snr * announce_count + excluded.avg_snr) / (announce_count + 1),
-                    avg_q = (avg_q * announce_count + excluded.avg_q) / (announce_count + 1),
-                    last_aspect = excluded.last_aspect,
-                    last_interface = excluded.last_interface
-            ''', (
-                dest_hash,
-                timestamp, timestamp,
-                announce.get('hops'),
-                rssi, snr, q,
-                announce.get('aspect'),
-                announce.get('interface')
-            ))
-            
-            conn.commit()
-            conn.close()
-            
-            # Cleanup se necessario (in background)
-            # Cleanup periodico: evita un COUNT(*) per ogni singolo annuncio.
+
             with self._write_lock:
+                conn = self._connect()
+                try:
+                    c = conn.cursor()
+
+                    # Inserisci annuncio
+                    c.execute('''
+                        INSERT OR REPLACE INTO announces
+                        (announce_id, timestamp, dest_hash, dest_short, packet_hash,
+                         identity_hash, aspect, hops, interface, via, ip, port,
+                         data, data_length, has_identity, rssi, snr, q, full_data)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ''', (
+                        announce.get('id'),
+                        timestamp,
+                        dest_hash,
+                        announce.get('dest_short'),
+                        packet_hash,
+                        announce.get('identity_hash'),
+                        announce.get('aspect'),
+                        announce.get('hops'),
+                        announce.get('interface'),
+                        announce.get('via'),
+                        announce.get('ip'),
+                        announce.get('port'),
+                        announce.get('data'),
+                        announce.get('data_length'),
+                        1 if announce.get('has_identity') else 0,
+                        rssi, snr, q,
+                        full_data
+                    ))
+
+                    # Aggiorna statistiche aggregate
+                    c.execute('''
+                        INSERT INTO announce_stats
+                        (dest_hash, first_seen, last_seen, announce_count,
+                         avg_hops, avg_rssi, avg_snr, avg_q, last_aspect, last_interface)
+                        VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?)
+                        ON CONFLICT(dest_hash) DO UPDATE SET
+                            last_seen = excluded.last_seen,
+                            announce_count = announce_count + 1,
+                            avg_hops = (avg_hops * announce_count + excluded.avg_hops) / (announce_count + 1),
+                            avg_rssi = (avg_rssi * announce_count + excluded.avg_rssi) / (announce_count + 1),
+                            avg_snr = (avg_snr * announce_count + excluded.avg_snr) / (announce_count + 1),
+                            avg_q = (avg_q * announce_count + excluded.avg_q) / (announce_count + 1),
+                            last_aspect = excluded.last_aspect,
+                            last_interface = excluded.last_interface
+                    ''', (
+                        dest_hash,
+                        timestamp, timestamp,
+                        announce.get('hops'),
+                        rssi, snr, q,
+                        announce.get('aspect'),
+                        announce.get('interface')
+                    ))
+
+                    conn.commit()
+                finally:
+                    conn.close()
+
+                # Cleanup periodico: evita un COUNT(*) per ogni singolo annuncio.
                 self._insert_since_check += 1
                 due = self._insert_since_check >= 250
                 if due:
                     self._insert_since_check = 0
+
+            # Cleanup se necessario (in background)
             if due and self._should_cleanup():
                 self._schedule_cleanup()
-            
+
             return True
-            
+
         except Exception as e:
             print(f"❌ Errore inserimento SQLite: {e}")
             return False
-    
+
     def get_announces(self, aspect=None, dest_hash=None, identity_hash=None,
                       min_rssi=None, since=None, search=None, limit=None, offset=0, sort='time_desc'):
         """Recupera annunci con filtri avanzati"""
-        
+
         print(f"🔍 SQLiteAnnounceCache.get_announces()")
         print(f"   aspect: {aspect}")
         print(f"   limit: {limit}")
@@ -649,19 +652,21 @@ class SQLiteAnnounceCache:
             self._schedule_cleanup()
     
     def clear(self):
-        """Pulisce tutto il database"""
-        conn = self._connect()
-        c = conn.cursor()
-        c.execute("DELETE FROM announces")
-        c.execute("DELETE FROM announce_stats")
-        try:
-            c.execute("DELETE FROM sqlite_sequence WHERE name = 'announces'")
-        except sqlite3.OperationalError:
-            pass
-        conn.commit()
+        """Pulisce tutto il database (atomico rispetto agli inserimenti)."""
         with self._write_lock:
+            conn = self._connect()
+            try:
+                c = conn.cursor()
+                c.execute("DELETE FROM announces")
+                c.execute("DELETE FROM announce_stats")
+                try:
+                    c.execute("DELETE FROM sqlite_sequence WHERE name = 'announces'")
+                except sqlite3.OperationalError:
+                    pass
+                conn.commit()
+            finally:
+                conn.close()
             self._insert_since_check = 0
-        conn.close()
         print("🧹 SQLite: database pulito")
     
     def stop(self):
@@ -1480,13 +1485,7 @@ def create_monitor_blueprint(monitor_manager):
             print("="*60)
             
             monitor_manager.clear_all()
-            
-            if monitor_manager.announce_cache:
-                # Non eliminare il file: lo stesso oggetto SQLiteAnnounceCache
-                # resta in uso dal listener/cleanup thread. Cancellare il file
-                # renderebbe la cache inutilizzabile fino al riavvio.
-                monitor_manager.announce_cache.clear()
-            
+
             print("="*60)
             print("✅ RESET TOTALE COMPLETATO")
             print("="*60 + "\n")

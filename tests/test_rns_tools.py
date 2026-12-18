@@ -68,6 +68,25 @@ class RNSToolsDispatcherTests(unittest.TestCase):
 
         self.assertEqual(code, 3)
 
+    def test_provides_exit_builtins_for_frozen_tools(self):
+        import builtins
+        saved_exit = getattr(builtins, 'exit', None)
+        saved_quit = getattr(builtins, 'quit', None)
+        try:
+            if hasattr(builtins, 'exit'):
+                del builtins.exit
+            if hasattr(builtins, 'quit'):
+                del builtins.quit
+            with redirect_stderr(io.StringIO()):
+                rns_tools.main([])
+            self.assertTrue(callable(getattr(builtins, 'exit', None)))
+            self.assertTrue(callable(getattr(builtins, 'quit', None)))
+        finally:
+            if saved_exit is not None:
+                builtins.exit = saved_exit
+            if saved_quit is not None:
+                builtins.quit = saved_quit
+
 
 if __name__ == '__main__':
     unittest.main()

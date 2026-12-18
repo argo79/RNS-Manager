@@ -75,6 +75,7 @@ class SQLiteCacheTests(unittest.TestCase):
             conn.close()
         db_path = self.cache.db_path
         self.cache.clear()
+        self.assertEqual(self.cache.get_stats()['total_announces'], 0)
         self.assertTrue(__import__('os').path.exists(db_path))
         self.assertTrue(self.cache.add_announce({
             'id': 99, 'timestamp': time.time(), 'dest_hash': 'ff' * 16,

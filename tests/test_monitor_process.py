@@ -74,6 +74,24 @@ class MonitorProcessTests(unittest.TestCase):
         time.sleep(0.08)
         self.assertFalse(dedup.is_duplicate(key))
 
+    def test_monitor_reset_and_copy_ui_hooks(self):
+        monitor_html = (ROOT / 'manager/templates/monitor.html').read_text(encoding='utf-8')
+        index_html = (ROOT / 'manager/templates/index.html').read_text(encoding='utf-8')
+        css = (ROOT / 'manager/static/rns_monitor.css').read_text(encoding='utf-8')
+
+        # Reset senza confirm() nativo (non affidabile nel webview) e azzeramento memoria
+        self.assertNotIn("if (confirm('💥 RESET TOTALE", monitor_html)
+        self.assertIn('resetConfirmPending', monitor_html)
+        self.assertIn('window._allAnnounces = [];', monitor_html)
+        self.assertIn('window._liveAnnounces = [];', monitor_html)
+
+        # Selezione e copia del testo in modali/output
+        self.assertIn('copyModalOutput', monitor_html)
+        self.assertIn('copyTextToClipboard', monitor_html)
+        self.assertIn('copyCommandOutput', index_html)
+        self.assertIn('user-select: text', css)
+        self.assertIn('-webkit-user-select: text', css)
+
 
 if __name__ == '__main__':
     unittest.main()

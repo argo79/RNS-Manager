@@ -814,6 +814,40 @@
             }
         }
 
+        function copyTextFallback(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.top = '-1000px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try { document.execCommand('copy'); } finally { document.body.removeChild(ta); }
+        }
+
+        function copyTextToClipboard(text) {
+            if (!text) return Promise.reject(new Error('Nessun testo'));
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(text).catch(() => copyTextFallback(text));
+            }
+            copyTextFallback(text);
+            return Promise.resolve();
+        }
+
+        function copyModalOutput() {
+            const el = document.getElementById('modal-output');
+            if (!el) return;
+            const text = el.innerText || el.textContent || '';
+            copyTextToClipboard(text).then(() => {
+                const btn = document.getElementById('modal-copy-btn');
+                if (btn) {
+                    const old = btn.textContent;
+                    btn.textContent = '✅ Copiato';
+                    setTimeout(() => { btn.textContent = old; }, 1500);
+                }
+            }).catch(err => console.error('Copia fallita:', err));
+        }
+
         function hideAspectModal() {
             const modal = document.getElementById('aspect-modal');
             if (modal) {
@@ -987,6 +1021,9 @@
                                 </div>
                             </div>
                             <div class="modal-actions" id="modal-actions"></div>
+                            <div style="display:flex; justify-content:flex-end;">
+                                <button class="copy-output-btn" id="modal-copy-btn" onclick="copyModalOutput()">📋 Copia output</button>
+                            </div>
                             <div class="modal-output" id="modal-output"></div>
                         </div>
                     </div>
@@ -2284,8 +2321,32 @@
         // === RESET TOTALE ===
         // ============================================
 
+        let resetConfirmPending = false;
+        let resetConfirmTimer = null;
         function resetAll() {
-            if (confirm('💥 RESET TOTALE: cancellare TUTTI i dati (cache, storico, identità)?')) {
+            const confirmBtn = document.getElementById('reset-all-btn');
+            if (!resetConfirmPending) {
+                resetConfirmPending = true;
+                if (confirmBtn) {
+                    confirmBtn.textContent = '⚠️ CLICCA DI NUOVO PER CONFERMARE';
+                    confirmBtn.style.background = '#770000';
+                }
+                resetConfirmTimer = setTimeout(() => {
+                    resetConfirmPending = false;
+                    if (confirmBtn) {
+                        confirmBtn.textContent = '🔄 RESET TOTALE';
+                        confirmBtn.style.background = '#550000';
+                    }
+                }, 5000);
+                return;
+            }
+            resetConfirmPending = false;
+            if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+            if (confirmBtn) {
+                confirmBtn.textContent = '🔄 RESET TOTALE';
+                confirmBtn.style.background = '#550000';
+            }
+            if (true) {
                 state.resetting = true;
                 state.reconnectAttempt = 1;
                 
@@ -2324,6 +2385,8 @@
                 }
 
                 resetProcessedAnnounces();
+                window._allAnnounces = [];
+                window._liveAnnounces = [];
 
                 document.getElementById('total-announces').textContent = '0';
                 document.getElementById('unique-sources').textContent = '0';
@@ -2361,6 +2424,8 @@
                     console.log('Reset completato:', data);
                     
                     if (data.success) {
+                        refreshBackendStats();
+                        rebuildIdentitiesFromAnnounces();
                         loadHistory();
                         
                         setTimeout(() => {

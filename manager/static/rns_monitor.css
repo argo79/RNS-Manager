@@ -721,6 +721,33 @@ select, input, textarea {
     color: #88ff88;
 }
 
+/* Testo selezionabile/copiabile in modali e aree di output (anche nel webview nativo) */
+.modal-content,
+.modal-content *,
+#output,
+#output *,
+.output,
+.output * {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+.copy-output-btn {
+    background: var(--tab);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    padding: 4px 10px;
+    cursor: pointer;
+    font-size: 10px;
+    font-family: monospace;
+    margin-bottom: 8px;
+}
+
+.copy-output-btn:hover {
+    background: var(--hover);
+    border-color: var(--fg);
+}
+
 /* ============================================
    UTILITY
    ============================================ */
