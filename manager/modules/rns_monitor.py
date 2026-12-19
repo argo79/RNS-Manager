@@ -1024,6 +1024,10 @@ class RNSMonitorManager:
         self.announce_history = []  # Memoria recente (ultimi 100)
         self._reset_barrier_until = 0.0
         self.history_lock = threading.Lock()
+        # Deduplica autorevole lato listener: pubblica una sola copia per
+        # packet_hash (sessione) e per contenuto identico ravvicinato (10 s).
+        self._packet_dedup = AnnounceDeduplicator(window=86400.0, max_entries=500000)
+        self._content_dedup = AnnounceDeduplicator(window=10.0, max_entries=50000)
         self._stats_lock = threading.Lock()
         self._stats_cache = None
         self._stats_ts = 0
@@ -1067,6 +1071,27 @@ class RNSMonitorManager:
         time.sleep(1)
         print("[MonitorManager] Listener avviato")
     
+    def _is_duplicate_announce(self, announce):
+        """True se l'annuncio è un duplicato da scartare.
+
+        Deduplica per ``packet_hash`` (una sola pubblicazione per pacchetto
+        nella sessione) e per contenuto identico ravvicinato
+        (dest_hash + identity_hash + data entro 10 s), così lo stesso annuncio
+        non viene mai pubblicato due volte anche se arriva su interfacce o
+        path diversi con hash differenti.
+        """
+        packet_key = str(announce.get('packet_hash') or '')
+        if packet_key and self._packet_dedup.is_duplicate(packet_key):
+            return True
+        content_key = '|'.join([
+            str(announce.get('dest_hash') or ''),
+            str(announce.get('identity_hash') or ''),
+            str(announce.get('data') or ''),
+        ])
+        if content_key.strip('|') and self._content_dedup.is_duplicate(content_key):
+            return True
+        return False
+
     def _socket_listener(self):
         """Thread che ascolta gli annunci dal socket"""
         sock = None
@@ -1114,6 +1139,11 @@ class RNSMonitorManager:
                             # Barriera di reset: scarta gli annunci in arrivo durante
                             # la finestra di reset, così i contatori restano a zero.
                             if time.time() < self._reset_barrier_until:
+                                continue
+
+                            # Deduplica autorevole: lo stesso annuncio va pubblicato
+                            # una sola volta (packet_hash e contenuto ravvicinato).
+                            if self._is_duplicate_announce(announce):
                                 continue
 
                             with self.history_lock:

@@ -101,6 +101,23 @@ class MonitorProcessTests(unittest.TestCase):
         self.assertIn('INSERT OR IGNORE INTO announces', monitor_py)
         self.assertIn('idx_packet_hash_unique', monitor_py)
         self.assertIn("RNS_STATS_CACHE_TTL', '5'", monitor_py)
+        self.assertIn('_is_duplicate_announce', monitor_py)
+
+    def test_listener_deduplicates_same_announce(self):
+        manager = monitor.RNSMonitorManager.__new__(monitor.RNSMonitorManager)
+        manager._packet_dedup = monitor.AnnounceDeduplicator(window=86400.0, max_entries=1000)
+        manager._content_dedup = monitor.AnnounceDeduplicator(window=10.0, max_entries=1000)
+
+        ann = {'packet_hash': 'pk1', 'dest_hash': 'd1', 'identity_hash': 'i1', 'data': 'hello'}
+        self.assertFalse(manager._is_duplicate_announce(ann))
+        # Stessa copia (stesso packet_hash) -> duplicato
+        self.assertTrue(manager._is_duplicate_announce(dict(ann)))
+        # Stesso contenuto ma packet_hash diverso (es. ristampato) -> duplicato ravvicinato
+        ann2 = {'packet_hash': 'pk2', 'dest_hash': 'd1', 'identity_hash': 'i1', 'data': 'hello'}
+        self.assertTrue(manager._is_duplicate_announce(ann2))
+        # Annuncio diverso -> accettato
+        ann3 = {'packet_hash': 'pk3', 'dest_hash': 'd2', 'identity_hash': 'i2', 'data': 'other'}
+        self.assertFalse(manager._is_duplicate_announce(ann3))
 
 
 if __name__ == '__main__':
