@@ -30,7 +30,7 @@ try:
 except ImportError:
     APP_VERSION = "1.3.0"
 
-STATS_CACHE_TTL = float(os.environ.get('RNS_STATS_CACHE_TTL', '2'))
+STATS_CACHE_TTL = float(os.environ.get('RNS_STATS_CACHE_TTL', '5'))
 
 if sys.platform != 'win32':
     try:

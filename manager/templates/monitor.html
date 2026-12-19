@@ -101,8 +101,8 @@
             <div class="cache-controls" style="display: flex; gap: 10px; align-items: center;">
                 <span style="color:var(--dim); font-size:11px;">💾 cache:</span>
                 <select id="cache-source-select" style="background:#1a1a1a; color:var(--fg); border:1px solid #333; padding:4px 8px; border-radius:4px;">
-                        <option value="memory" selected>📱 memoria (ultimi 1000)</option>
-                        <option value="cache">💾 disco (ultimi 7 giorni)</option>
+                        <option value="memory">📱 memoria (ultimi 1000)</option>
+                        <option value="cache" selected>💾 disco (ultimi 7 giorni)</option>
                 </select>
                 <button class="btn" id="reset-all-btn" style="background:#550000; color:#ffaa00; font-size:11px; padding:4px 8px;">🔄 RESET TOTALE</button>
             </div>
@@ -2603,9 +2603,9 @@
             
             console.log('🚀 CARICAMENTO INIZIALE...');
             
-            // Sorgente predefinita: memoria (coerente con il selettore)
-            state.cacheSource = 'memory';
-            document.getElementById('cache-source-select').value = 'memory';
+            // Sorgente predefinita: disco (7 giorni), coerente con il selettore
+            state.cacheSource = 'cache';
+            document.getElementById('cache-source-select').value = 'cache';
             
             // Apri subito lo stream SSE: non deve dipendere dal caricamento cache
             connectSSE();
@@ -2643,7 +2643,7 @@
                 } else {
                     sseFallbackTicks = 0;
                 }
-            }, 2000);
+            }, 5000);
 
         } else {
             console.log('Inizializzazione già eseguita, salto...');
