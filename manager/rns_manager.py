@@ -499,10 +499,46 @@ monitor_manager = rns_monitor.RNSMonitorManager(
     port=rns_monitor.SOCKET_PORT
 )
 
+_INSTANCE_LOCK_HANDLE = None
+
+
+def acquire_single_instance_lock():
+    """Impedisce l'avvio di due istanze del Manager (evita annunci doppi)."""
+    global _INSTANCE_LOCK_HANDLE
+    if sys.platform.startswith('win'):
+        return True
+    try:
+        import fcntl
+        lock_dir = os.path.join(os.path.expanduser('~'), '.rns_manager')
+        os.makedirs(lock_dir, exist_ok=True)
+        lock_path = os.path.join(lock_dir, 'manager.lock')
+        handle = open(lock_path, 'a+')
+        try:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            handle.close()
+            print("⚠️  Un'altra istanza di RNS Manager è già in esecuzione. Uscita.")
+            return False
+        try:
+            handle.seek(0)
+            handle.truncate()
+            handle.write(str(os.getpid()))
+            handle.flush()
+        except OSError:
+            pass
+        _INSTANCE_LOCK_HANDLE = handle
+        return True
+    except Exception as exc:
+        print(f"[!] Lock istanza non disponibile: {exc}")
+        return True
+
+
 # Avvia processi (può essere disabilitato per WSGI/multi-worker o test)
 SKIP_MONITOR = os.environ.get('RNS_MANAGER_SKIP_MONITOR', '0') == '1'
 # Il controllo dei tool RNS non ha bisogno del monitor e deve terminare subito.
 if not SKIP_MONITOR and '--check-rns-tools' not in sys.argv:
+    if not acquire_single_instance_lock():
+        sys.exit(1)
     monitor_manager.start_monitor_process()
     monitor_manager.start_listener()
 elif not SKIP_MONITOR:
@@ -2001,6 +2037,7 @@ if __name__ == '__main__':
         )
         if window_opened:
             print("👋 Finestra chiusa, arresto del server.")
+            signal_handler(signal.SIGTERM, None)
         else:
             print("🌐 Finestra non disponibile: apertura nel browser di sistema...")
             browser_thread = threading.Thread(target=open_browser, daemon=True)

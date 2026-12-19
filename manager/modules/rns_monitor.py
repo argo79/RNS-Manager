@@ -668,7 +668,29 @@ class SQLiteAnnounceCache:
                 conn.close()
             self._insert_since_check = 0
         print("🧹 SQLite: database pulito")
-    
+
+    def deduplicate(self):
+        """Rimuove gli annunci duplicati (stesso packet_hash), mantenendo il primo."""
+        with self._write_lock:
+            conn = self._connect()
+            try:
+                c = conn.cursor()
+                c.execute("""
+                    DELETE FROM announces
+                    WHERE packet_hash IS NOT NULL AND packet_hash != ''
+                      AND id NOT IN (
+                          SELECT MIN(id) FROM announces
+                          WHERE packet_hash IS NOT NULL AND packet_hash != ''
+                          GROUP BY packet_hash
+                      )
+                """)
+                removed = c.rowcount if isinstance(c.rowcount, int) and c.rowcount > 0 else 0
+                conn.commit()
+            finally:
+                conn.close()
+        print(f"🧹 SQLite: rimossi {removed} annunci duplicati")
+        return removed
+
     def stop(self):
         """Ferma thread"""
         self.running = False
@@ -1485,6 +1507,21 @@ def create_monitor_blueprint(monitor_manager):
         monitor_manager.clear_all()
         return jsonify({'success': True, 'message': 'TUTTO PULITO!'})
     
+    @monitor_bp.route('/dedup', methods=['POST'])
+    def dedup():
+        """Rimuove gli annunci duplicati (stesso packet_hash) dal database."""
+        try:
+            removed = 0
+            if monitor_manager.announce_cache:
+                removed = monitor_manager.announce_cache.deduplicate()
+            with monitor_manager._stats_lock:
+                monitor_manager._stats_cache = None
+                monitor_manager._stats_ts = 0
+            return jsonify({'success': True, 'removed': removed})
+        except Exception as e:
+            print(f"[!] Errore dedup: {e}")
+            return jsonify({'success': False, 'error': str(e)})
+
     @monitor_bp.route('/reset-all', methods=['POST'])
     def reset_all():
         """Reset totale di storico e cache"""

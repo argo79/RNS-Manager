@@ -104,6 +104,7 @@
                         <option value="memory" selected>📱 memoria (ultimi 1000)</option>
                         <option value="cache">💾 disco (ultimi 7 giorni)</option>
                 </select>
+                <button class="btn" id="dedup-btn" onclick="dedupAnnounces()" style="background:#003355; color:#88ccff; font-size:11px; padding:4px 8px;">🧹 DEDUPLICA</button>
                 <button class="btn" id="reset-all-btn" style="background:#550000; color:#ffaa00; font-size:11px; padding:4px 8px;">🔄 RESET TOTALE</button>
             </div>
         </div>
@@ -2357,6 +2358,29 @@
         function hideConfirmDialog() {
             const modal = document.getElementById('confirm-modal');
             if (modal) modal.classList.remove('visible');
+        }
+
+        async function dedupAnnounces() {
+            const btn = document.getElementById('dedup-btn');
+            if (btn) btn.disabled = true;
+            try {
+                const response = await fetch('/api/monitor/dedup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert(`✅ Rimossi ${data.removed} annunci duplicati`);
+                    refreshBackendStats();
+                    loadHistory();
+                } else {
+                    alert('❌ Errore: ' + (data.error || 'Sconosciuto'));
+                }
+            } catch (e) {
+                alert('❌ Errore: ' + e.message);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         }
 
         function resetAll() {
