@@ -104,7 +104,6 @@
                         <option value="memory" selected>📱 memoria (ultimi 1000)</option>
                         <option value="cache">💾 disco (ultimi 7 giorni)</option>
                 </select>
-                <button class="btn" id="dedup-btn" onclick="dedupAnnounces()" style="background:#003355; color:#88ccff; font-size:11px; padding:4px 8px;">🧹 DEDUPLICA</button>
                 <button class="btn" id="reset-all-btn" style="background:#550000; color:#ffaa00; font-size:11px; padding:4px 8px;">🔄 RESET TOTALE</button>
             </div>
         </div>
@@ -2006,21 +2005,25 @@
         // ============================================
 
         function updateHeadersFromBackend() {
-            const full = state.backendStats && state.backendStats.full;
-            const sqlite = full && full.sqlite;
-            if (!sqlite) {
-                document.getElementById('total-announces').textContent = (window._allAnnounces || []).length;
-                document.getElementById('cache-size-indicator').textContent = (window._allAnnounces || []).length;
-                document.getElementById('unique-sources').textContent = state.identities.size;
-                return;
+            const liveTotal = (window._allAnnounces || []).length;
+            const liveIdentities = state.identities.size;
+            if (state.cacheSource === 'cache') {
+                const full = state.backendStats && state.backendStats.full;
+                const sqlite = full && full.sqlite;
+                if (sqlite) {
+                    const total = sqlite.total_announces || 0;
+                    const identities = sqlite.unique_identities !== undefined
+                        ? sqlite.unique_identities
+                        : (Array.isArray(sqlite.identities) ? sqlite.identities.length : liveIdentities);
+                    document.getElementById('total-announces').textContent = total;
+                    document.getElementById('cache-size-indicator').textContent = total;
+                    document.getElementById('unique-sources').textContent = identities;
+                    return;
+                }
             }
-            const total = sqlite.total_announces || 0;
-            const identities = sqlite.unique_identities !== undefined
-                ? sqlite.unique_identities
-                : (Array.isArray(sqlite.identities) ? sqlite.identities.length : state.identities.size);
-            document.getElementById('total-announces').textContent = total;
-            document.getElementById('cache-size-indicator').textContent = total;
-            document.getElementById('unique-sources').textContent = identities;
+            document.getElementById('total-announces').textContent = liveTotal;
+            document.getElementById('cache-size-indicator').textContent = liveTotal;
+            document.getElementById('unique-sources').textContent = liveIdentities;
         }
 
         async function loadFromCache() {
@@ -2360,29 +2363,6 @@
             if (modal) modal.classList.remove('visible');
         }
 
-        async function dedupAnnounces() {
-            const btn = document.getElementById('dedup-btn');
-            if (btn) btn.disabled = true;
-            try {
-                const response = await fetch('/api/monitor/dedup', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' }
-                });
-                const data = await response.json();
-                if (data.success) {
-                    alert(`✅ Rimossi ${data.removed} annunci duplicati`);
-                    refreshBackendStats();
-                    loadHistory();
-                } else {
-                    alert('❌ Errore: ' + (data.error || 'Sconosciuto'));
-                }
-            } catch (e) {
-                alert('❌ Errore: ' + e.message);
-            } finally {
-                if (btn) btn.disabled = false;
-            }
-        }
-
         function resetAll() {
             showConfirmDialog(
                 '💥 RESET TOTALE',
@@ -2623,8 +2603,8 @@
             
             console.log('🚀 CARICAMENTO INIZIALE...');
             
-            // Imposta cache come sorgente
-            state.cacheSource = 'cache';
+            // Sorgente predefinita: memoria (coerente con il selettore)
+            state.cacheSource = 'memory';
             document.getElementById('cache-source-select').value = 'memory';
             
             // Apri subito lo stream SSE: non deve dipendere dal caricamento cache

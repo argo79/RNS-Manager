@@ -30,7 +30,7 @@ try:
 except ImportError:
     APP_VERSION = "1.3.0"
 
-STATS_CACHE_TTL = float(os.environ.get('RNS_STATS_CACHE_TTL', '30'))
+STATS_CACHE_TTL = float(os.environ.get('RNS_STATS_CACHE_TTL', '2'))
 
 if sys.platform != 'win32':
     try:
@@ -173,6 +173,24 @@ class SQLiteAnnounceCache:
         c.execute('CREATE INDEX IF NOT EXISTS idx_rssi ON announces(rssi)')
         c.execute('CREATE INDEX IF NOT EXISTS idx_snr ON announces(snr)')
         c.execute('CREATE INDEX IF NOT EXISTS idx_identity_time ON announces(identity_hash, timestamp DESC)')
+
+        # Deduplica automatica: una sola riga per packet_hash.
+        # 1) Rimuove eventuali duplicati storici mantenendo la prima occorrenza.
+        c.execute('''
+            DELETE FROM announces
+            WHERE packet_hash IS NOT NULL AND packet_hash != ''
+              AND id NOT IN (
+                  SELECT MIN(id) FROM announces
+                  WHERE packet_hash IS NOT NULL AND packet_hash != ''
+                  GROUP BY packet_hash
+              )
+        ''')
+        # 2) Vincolo UNIQUE (parziale) su packet_hash.
+        c.execute('''
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_packet_hash_unique
+            ON announces(packet_hash)
+            WHERE packet_hash IS NOT NULL AND packet_hash != ''
+        ''')
         
         # Tabella per statistiche aggregate
         c.execute('''
@@ -215,9 +233,9 @@ class SQLiteAnnounceCache:
                 try:
                     c = conn.cursor()
 
-                    # Inserisci annuncio
+                    # Inserisci annuncio (IGNORE: deduplica automatica per packet_hash)
                     c.execute('''
-                        INSERT OR REPLACE INTO announces
+                        INSERT OR IGNORE INTO announces
                         (announce_id, timestamp, dest_hash, dest_short, packet_hash,
                          identity_hash, aspect, hops, interface, via, ip, port,
                          data, data_length, has_identity, rssi, snr, q, full_data)
@@ -241,30 +259,32 @@ class SQLiteAnnounceCache:
                         rssi, snr, q,
                         full_data
                     ))
+                    inserted = c.rowcount > 0
 
-                    # Aggiorna statistiche aggregate
-                    c.execute('''
-                        INSERT INTO announce_stats
-                        (dest_hash, first_seen, last_seen, announce_count,
-                         avg_hops, avg_rssi, avg_snr, avg_q, last_aspect, last_interface)
-                        VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?)
-                        ON CONFLICT(dest_hash) DO UPDATE SET
-                            last_seen = excluded.last_seen,
-                            announce_count = announce_count + 1,
-                            avg_hops = (avg_hops * announce_count + excluded.avg_hops) / (announce_count + 1),
-                            avg_rssi = (avg_rssi * announce_count + excluded.avg_rssi) / (announce_count + 1),
-                            avg_snr = (avg_snr * announce_count + excluded.avg_snr) / (announce_count + 1),
-                            avg_q = (avg_q * announce_count + excluded.avg_q) / (announce_count + 1),
-                            last_aspect = excluded.last_aspect,
-                            last_interface = excluded.last_interface
-                    ''', (
-                        dest_hash,
-                        timestamp, timestamp,
-                        announce.get('hops'),
-                        rssi, snr, q,
-                        announce.get('aspect'),
-                        announce.get('interface')
-                    ))
+                    # Aggiorna statistiche aggregate solo se l'annuncio è nuovo
+                    if inserted:
+                        c.execute('''
+                            INSERT INTO announce_stats
+                            (dest_hash, first_seen, last_seen, announce_count,
+                             avg_hops, avg_rssi, avg_snr, avg_q, last_aspect, last_interface)
+                            VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?)
+                            ON CONFLICT(dest_hash) DO UPDATE SET
+                                last_seen = excluded.last_seen,
+                                announce_count = announce_count + 1,
+                                avg_hops = (avg_hops * announce_count + excluded.avg_hops) / (announce_count + 1),
+                                avg_rssi = (avg_rssi * announce_count + excluded.avg_rssi) / (announce_count + 1),
+                                avg_snr = (avg_snr * announce_count + excluded.avg_snr) / (announce_count + 1),
+                                avg_q = (avg_q * announce_count + excluded.avg_q) / (announce_count + 1),
+                                last_aspect = excluded.last_aspect,
+                                last_interface = excluded.last_interface
+                        ''', (
+                            dest_hash,
+                            timestamp, timestamp,
+                            announce.get('hops'),
+                            rssi, snr, q,
+                            announce.get('aspect'),
+                            announce.get('interface')
+                        ))
 
                     conn.commit()
                 finally:
@@ -1507,21 +1527,6 @@ def create_monitor_blueprint(monitor_manager):
         monitor_manager.clear_all()
         return jsonify({'success': True, 'message': 'TUTTO PULITO!'})
     
-    @monitor_bp.route('/dedup', methods=['POST'])
-    def dedup():
-        """Rimuove gli annunci duplicati (stesso packet_hash) dal database."""
-        try:
-            removed = 0
-            if monitor_manager.announce_cache:
-                removed = monitor_manager.announce_cache.deduplicate()
-            with monitor_manager._stats_lock:
-                monitor_manager._stats_cache = None
-                monitor_manager._stats_ts = 0
-            return jsonify({'success': True, 'removed': removed})
-        except Exception as e:
-            print(f"[!] Errore dedup: {e}")
-            return jsonify({'success': False, 'error': str(e)})
-
     @monitor_bp.route('/reset-all', methods=['POST'])
     def reset_all():
         """Reset totale di storico e cache"""

@@ -83,17 +83,24 @@ class SQLiteCacheTests(unittest.TestCase):
         }))
         self.assertEqual(self.cache.get_stats()['total_announces'], 1)
 
-    def test_deduplicate_removes_repeated_packet_hash(self):
+    def test_auto_deduplicates_on_insert(self):
+        # 'p0' esiste già (i=0): un secondo inserimento con lo stesso packet_hash va ignorato
         self.cache.add_announce({
             'id': 100, 'timestamp': self.base + 100, 'dest_hash': 'a0' * 16,
             'packet_hash': 'p0', 'identity_hash': '1' * 32, 'aspect': 'lxmf.delivery',
             'hops': '1', 'interface': 'TCPInterface[test]', 'data': 'foo', 'data_length': 4,
         })
-        self.assertEqual(self.cache.get_stats()['total_announces'], 7)
-        removed = self.cache.deduplicate()
-        self.assertEqual(removed, 1)
         self.assertEqual(self.cache.get_stats()['total_announces'], 6)
-        self.assertEqual(len(self.cache.get_announces(search='foo')), 2)
+        # announce_stats non deve essere incrementato dal duplicato
+        conn = self.cache._connect()
+        try:
+            row = conn.execute(
+                "SELECT announce_count FROM announce_stats WHERE dest_hash = ?",
+                ('a0' * 16,),
+            ).fetchone()
+        finally:
+            conn.close()
+        self.assertEqual(row[0], 1)
 
     def test_cleanup_scheduled_when_over_capacity(self):
         """Superata la capacità, l'inserimento pianifica il cleanup senza errori."""

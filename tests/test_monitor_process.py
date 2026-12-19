@@ -90,10 +90,17 @@ class MonitorProcessTests(unittest.TestCase):
         self.assertIn('copyModalOutput', monitor_html)
         self.assertIn('copyTextToClipboard', monitor_html)
         self.assertIn('copyCommandOutput', index_html)
-        self.assertIn('dedupAnnounces', monitor_html)
+        self.assertNotIn('dedupAnnounces', monitor_html)
+        self.assertIn("state.cacheSource = 'memory';", monitor_html)
         self.assertIn('title="${escapeHtml(a)}"', monitor_html)
         self.assertIn('user-select: text', css)
         self.assertIn('-webkit-user-select: text', css)
+
+        # Deduplica automatica nel DB + TTL statistiche breve
+        monitor_py = (ROOT / 'manager/modules/rns_monitor.py').read_text(encoding='utf-8')
+        self.assertIn('INSERT OR IGNORE INTO announces', monitor_py)
+        self.assertIn('idx_packet_hash_unique', monitor_py)
+        self.assertIn("RNS_STATS_CACHE_TTL', '2'", monitor_py)
 
 
 if __name__ == '__main__':
