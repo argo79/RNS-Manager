@@ -1164,7 +1164,7 @@
                 ASPECTS.slice(0, 10).forEach(a => {
                     const short = a.split('.').pop();
                     const count = counts.get(a) || 0;
-                    html1 += `<div class="tab-aspect ${state.aspect === a ? 'active' : ''}" data-aspect="${a}">${short} (${count})</div>`;
+                    html1 += `<div class="tab-aspect ${state.aspect === a ? 'active' : ''}" data-aspect="${a}" title="${escapeHtml(a)}">${short} (${count})</div>`;
                 });
                 row1.innerHTML = html1;
                 
@@ -1173,7 +1173,7 @@
                 ASPECTS.slice(10, 20).forEach(a => {
                     const short = a.split('.').pop();
                     const count = counts.get(a) || 0;
-                    html2 += `<div class="tab-aspect ${state.aspect === a ? 'active' : ''}" data-aspect="${a}">${short} (${count})</div>`;
+                    html2 += `<div class="tab-aspect ${state.aspect === a ? 'active' : ''}" data-aspect="${a}" title="${escapeHtml(a)}">${short} (${count})</div>`;
                 });
                 row2.innerHTML = html2;
                 
@@ -1182,7 +1182,7 @@
                 ASPECTS.slice(20).forEach(a => {
                     const short = a.split('.').pop();
                     const count = counts.get(a) || 0;
-                    html3 += `<div class="tab-aspect ${state.aspect === a ? 'active' : ''}" data-aspect="${a}">${short} (${count})</div>`;
+                    html3 += `<div class="tab-aspect ${state.aspect === a ? 'active' : ''}" data-aspect="${a}" title="${escapeHtml(a)}">${short} (${count})</div>`;
                 });
                 html3 += `<div class="tab-aspect ${state.aspect === 'known' ? 'active' : ''}" data-aspect="known">✓ conosciuti (${counts.get('known') || 0})</div>`;
                 html3 += `<div class="tab-aspect ${state.aspect === 'unknown' ? 'active' : ''}" data-aspect="unknown">? sconosciuti (${counts.get('unknown') || 0})</div>`;
@@ -2282,21 +2282,21 @@
             let html1 = `<div class="tab-aspect ${state.aspect === 'all' ? 'active' : ''}" data-aspect="all">📋 tutti (0)</div>`;
             ASPECTS.slice(0, 10).forEach(a => {
                 const short = a.split('.').pop();
-                html1 += `<div class="tab-aspect ${state.aspect === a ? 'active' : ''}" data-aspect="${a}">${short} (0)</div>`;
+                html1 += `<div class="tab-aspect ${state.aspect === a ? 'active' : ''}" data-aspect="${a}" title="${escapeHtml(a)}">${short} (0)</div>`;
             });
             row1.innerHTML = html1;
             
             let html2 = ``;
             ASPECTS.slice(10, 20).forEach(a => {
                 const short = a.split('.').pop();
-                html2 += `<div class="tab-aspect ${state.aspect === a ? 'active' : ''}" data-aspect="${a}">${short} (0)</div>`;
+                html2 += `<div class="tab-aspect ${state.aspect === a ? 'active' : ''}" data-aspect="${a}" title="${escapeHtml(a)}">${short} (0)</div>`;
             });
             row2.innerHTML = html2;
             
             let html3 = ``;
             ASPECTS.slice(20).forEach(a => {
                 const short = a.split('.').pop();
-                html3 += `<div class="tab-aspect ${state.aspect === a ? 'active' : ''}" data-aspect="${a}">${short} (0)</div>`;
+                html3 += `<div class="tab-aspect ${state.aspect === a ? 'active' : ''}" data-aspect="${a}" title="${escapeHtml(a)}">${short} (0)</div>`;
             });
             html3 += `<div class="tab-aspect ${state.aspect === 'known' ? 'active' : ''}" data-aspect="known">✓ conosciuti (0)</div>`;
             html3 += `<div class="tab-aspect ${state.aspect === 'unknown' ? 'active' : ''}" data-aspect="unknown">? sconosciuti (0)</div>`;

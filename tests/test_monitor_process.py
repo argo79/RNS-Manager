@@ -91,6 +91,7 @@ class MonitorProcessTests(unittest.TestCase):
         self.assertIn('copyTextToClipboard', monitor_html)
         self.assertIn('copyCommandOutput', index_html)
         self.assertIn('dedupAnnounces', monitor_html)
+        self.assertIn('title="${escapeHtml(a)}"', monitor_html)
         self.assertIn('user-select: text', css)
         self.assertIn('-webkit-user-select: text', css)
 
