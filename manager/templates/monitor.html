@@ -2321,32 +2321,54 @@
         // === RESET TOTALE ===
         // ============================================
 
-        let resetConfirmPending = false;
-        let resetConfirmTimer = null;
+        function showConfirmDialog(title, message, onConfirm) {
+            let modal = document.getElementById('confirm-modal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'confirm-modal';
+                modal.innerHTML = `
+                    <div class="modal-overlay" onclick="hideConfirmDialog()"></div>
+                    <div class="modal-content" style="width:min(460px,90%);">
+                        <div class="modal-header">
+                            <h3 id="confirm-title"></h3>
+                            <button class="modal-close" onclick="hideConfirmDialog()">✕</button>
+                        </div>
+                        <div class="modal-body">
+                            <p id="confirm-message" style="font-size:12px; color:var(--fg); line-height:1.5; margin:0 0 16px 0;"></p>
+                            <div class="modal-actions" style="margin:0;">
+                                <button class="modal-btn" onclick="hideConfirmDialog()">Annulla</button>
+                                <button class="modal-btn" id="confirm-ok-btn" style="background:#550000; color:#ffaa00; border-color:#aa0000;">Conferma</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            const okBtn = document.getElementById('confirm-ok-btn');
+            okBtn.onclick = () => {
+                hideConfirmDialog();
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+            modal.classList.add('visible');
+        }
+
+        function hideConfirmDialog() {
+            const modal = document.getElementById('confirm-modal');
+            if (modal) modal.classList.remove('visible');
+        }
+
         function resetAll() {
-            const confirmBtn = document.getElementById('reset-all-btn');
-            if (!resetConfirmPending) {
-                resetConfirmPending = true;
-                if (confirmBtn) {
-                    confirmBtn.textContent = '⚠️ CLICCA DI NUOVO PER CONFERMARE';
-                    confirmBtn.style.background = '#770000';
-                }
-                resetConfirmTimer = setTimeout(() => {
-                    resetConfirmPending = false;
-                    if (confirmBtn) {
-                        confirmBtn.textContent = '🔄 RESET TOTALE';
-                        confirmBtn.style.background = '#550000';
-                    }
-                }, 5000);
-                return;
-            }
-            resetConfirmPending = false;
-            if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
-            if (confirmBtn) {
-                confirmBtn.textContent = '🔄 RESET TOTALE';
-                confirmBtn.style.background = '#550000';
-            }
-            if (true) {
+            showConfirmDialog(
+                '💥 RESET TOTALE',
+                'Cancellare TUTTI i dati (cache, storico, identità)?',
+                performReset
+            );
+        }
+
+        function performReset() {
+            {
                 state.resetting = true;
                 state.reconnectAttempt = 1;
                 

@@ -980,6 +980,7 @@ class RNSMonitorManager:
                 print(f"[MonitorManager] Impossibile riprendere il contatore: {e}")
 
         self.announce_history = []  # Memoria recente (ultimi 100)
+        self._reset_barrier_until = 0.0
         self.history_lock = threading.Lock()
         self._stats_lock = threading.Lock()
         self._stats_cache = None
@@ -1067,7 +1068,12 @@ class RNSMonitorManager:
                     if line.strip():
                         try:
                             announce = json.loads(line)
-                            
+
+                            # Barriera di reset: scarta gli annunci in arrivo durante
+                            # la finestra di reset, così i contatori restano a zero.
+                            if time.time() < self._reset_barrier_until:
+                                continue
+
                             with self.history_lock:
                                 # INCREMENTA IL CONTATORE UNICO
                                 self.announce_counter += 1
@@ -1317,6 +1323,9 @@ class RNSMonitorManager:
     
     def clear_all(self):
         """Reset totale di tutti i dati"""
+        # Breve barriera: scarta gli annunci in arrivo durante/dopo il reset
+        # così i contatori restano visibilmente a zero.
+        self._reset_barrier_until = time.time() + 1.5
         with self.history_lock:
             self.announce_history = []
             self.announce_counter = 0

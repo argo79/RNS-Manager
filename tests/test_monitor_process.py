@@ -79,9 +79,10 @@ class MonitorProcessTests(unittest.TestCase):
         index_html = (ROOT / 'manager/templates/index.html').read_text(encoding='utf-8')
         css = (ROOT / 'manager/static/rns_monitor.css').read_text(encoding='utf-8')
 
-        # Reset senza confirm() nativo (non affidabile nel webview) e azzeramento memoria
+        # Reset senza confirm() nativo e con modale di conferma affidabile
         self.assertNotIn("if (confirm('💥 RESET TOTALE", monitor_html)
-        self.assertIn('resetConfirmPending', monitor_html)
+        self.assertIn('showConfirmDialog', monitor_html)
+        self.assertIn('performReset', monitor_html)
         self.assertIn('window._allAnnounces = [];', monitor_html)
         self.assertIn('window._liveAnnounces = [];', monitor_html)
 
