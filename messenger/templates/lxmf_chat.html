@@ -501,6 +501,15 @@
     <script>
         // ==================== CONFIGURAZIONE ====================
         const APP_VERSION = "{{ version }}";
+
+        // localStorage può non essere disponibile (finestra nativa senza storage):
+        // accesso difensivo per non rompere lingua e impostazioni.
+        function storageGet(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function storageSet(key, value) {
+            try { localStorage.setItem(key, value); } catch (e) { /* ignora */ }
+        }
         const socket = io();
 
         // ==================== I18N ====================
@@ -522,7 +531,7 @@
         }
 
         function initialLanguage() {
-            const saved = localStorage.getItem('rns_messenger_language');
+            const saved = storageGet('rns_messenger_language');
             return SUPPORTED_LANGS.includes(saved) ? saved : detectBrowserLanguage();
         }
 
@@ -535,7 +544,7 @@
                 italianTranslations = data.it || {};
                 translations = Object.assign({}, italianTranslations, data[requested] || {});
                 currentLang = requested;
-                localStorage.setItem('rns_messenger_language', requested);
+                storageSet('rns_messenger_language', requested);
                 document.documentElement.lang = requested;
                 document.documentElement.dir = RTL_LANGS.includes(requested) ? 'rtl' : 'ltr';
                 const selector = document.getElementById('messengerLanguageSelector');
@@ -607,7 +616,7 @@
         let expandedPeerHash = null;
         let messages = [];
         let rawMode = false;
-        let hideServiceMessages = localStorage.getItem('rns_messenger_hide_service') !== '0';
+        let hideServiceMessages = storageGet('rns_messenger_hide_service') !== '0';
         let sendingInFlight = false;
         let mediaRecorder = null;
         let audioChunks = [];
@@ -6015,7 +6024,7 @@
 
         function toggleServiceMessages() {
             hideServiceMessages = !hideServiceMessages;
-            localStorage.setItem('rns_messenger_hide_service', hideServiceMessages ? '1' : '0');
+            storageSet('rns_messenger_hide_service', hideServiceMessages ? '1' : '0');
             updateServiceFilterButton();
             displayMessages();
         }

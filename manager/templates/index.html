@@ -12,6 +12,18 @@
         const supportedLangs = ['it', 'en', 'fr', 'es', 'de', 'pt', 'ru', 'zh', 'ja', 'ar', 'hi', 'bn', 'ur', 'tr', 'pl'];
         const APP_VERSION = "{{ version }}";
 
+        // localStorage può non essere disponibile (es. finestra nativa senza storage):
+        // accesso difensivo per non rompere lingua e caricamento identità.
+        function storageGet(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function storageSet(key, value) {
+            try { localStorage.setItem(key, value); } catch (e) { /* ignora */ }
+        }
+        function storageRemove(key) {
+            try { localStorage.removeItem(key); } catch (e) { /* ignora */ }
+        }
+
         function detectBrowserLanguage() {
             try {
                 const browserLang = navigator.language || navigator.userLanguage || 'it';
@@ -29,7 +41,7 @@
                 const data = await response.json();
                 translations = data[lang] || data.it;
                 currentLang = lang;
-                localStorage.setItem('rns_language', lang);
+                storageSet('rns_language', lang);
                 document.documentElement.lang = lang;
                 const selector = document.getElementById('languageSelector');
                 if (selector) selector.value = lang;
@@ -287,7 +299,7 @@
         };
         
         window.addEventListener('DOMContentLoaded', async function() {
-            const savedLang = localStorage.getItem('rns_language');
+            const savedLang = storageGet('rns_language');
             const browserLang = detectBrowserLanguage();
             const initialLang = savedLang || browserLang || 'it';
             await loadTranslations(initialLang);
@@ -735,7 +747,7 @@
                 const response = await fetch('/api/identities/list');
                 const backendData = await response.json();
                 const backendIdentities = backendData.identities || [];
-                const publicIdentities = JSON.parse(localStorage.getItem('rns_public_identities') || '[]');
+                const publicIdentities = JSON.parse(storageGet('rns_public_identities') || '[]');
                 if (backendIdentities.length === 0 && publicIdentities.length === 0) {
                     list.innerHTML = `<div class="warning">${t('no_identities')}</div>`;
                     return;
@@ -813,9 +825,9 @@
         function removePublicIdentity(rnsHash) {
             if (!confirm(t('confirm_remove_public'))) return;
             try {
-                const publicIdentities = JSON.parse(localStorage.getItem('rns_public_identities') || '[]');
+                const publicIdentities = JSON.parse(storageGet('rns_public_identities') || '[]');
                 const filteredIdentities = publicIdentities.filter(id => id.rns_hash !== rnsHash);
-                localStorage.setItem('rns_public_identities', JSON.stringify(filteredIdentities));
+                storageSet('rns_public_identities', JSON.stringify(filteredIdentities));
                 showOutput(t('public_identity_removed'), 'success');
                 loadIdentities();
             } catch (error) {
@@ -1167,7 +1179,7 @@
                 const nameInput = document.getElementById('publicIdentityName').value.trim();
                 const defaultName = `public_${currentVerification.rnsHash.substring(0, 8)}`;
                 const finalName = nameInput || defaultName;
-                const publicIdentities = JSON.parse(localStorage.getItem('rns_public_identities') || '[]');
+                const publicIdentities = JSON.parse(storageGet('rns_public_identities') || '[]');
                 const exists = publicIdentities.some(id => id.rns_hash === currentVerification.rnsHash);
                 if (!exists) {
                     const publicIdentity = {
@@ -1180,7 +1192,7 @@
                         isPublic: true
                     };
                     publicIdentities.push(publicIdentity);
-                    localStorage.setItem('rns_public_identities', JSON.stringify(publicIdentities));
+                    storageSet('rns_public_identities', JSON.stringify(publicIdentities));
                     showOutput(t('public_identity_added', { name: finalName }), 'success');
                     document.getElementById('publicIdentityName').value = '';
                     loadIdentities();

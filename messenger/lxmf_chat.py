@@ -87,7 +87,7 @@ except Exception as e:
 try:
     from version import APP_VERSION
 except ImportError:
-    APP_VERSION = "1.3.2"
+    APP_VERSION = "1.3.3"
 
 # 🔴 COSTANTI LXMF
 FIELD_TELEMETRY = 0x02
@@ -2565,7 +2565,12 @@ def launch_native_window(url, title="RNS Messenger", width=1320, height=880):
         return False
     try:
         webview.create_window(title, url, width=width, height=height)
-        webview.start()
+        # private_mode=False + storage_path: senza storage la finestra WebKitGTK
+        # non espone localStorage ("can't find variable: localStorage").
+        webview.start(
+            private_mode=False,
+            storage_path=os.path.expanduser('~/.rns_manager/webview_messenger'),
+        )
         return True
     except Exception as exc:
         print(f"[!] Finestra nativa non disponibile: {exc}")

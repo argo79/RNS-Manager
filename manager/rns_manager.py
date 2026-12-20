@@ -57,7 +57,7 @@ import modules.rns_monitor as rns_monitor
 try:
     from version import APP_VERSION, APP_NAME, APP_AUTHOR, APP_URL, DONATION_ADDRESSES
 except ImportError:
-    APP_VERSION = "1.3.2"
+    APP_VERSION = "1.3.3"
     APP_NAME = "RNS Manager"
     APP_AUTHOR = "argo79"
     APP_URL = "https://github.com/argo79/RNS-Manager"
@@ -1968,7 +1968,13 @@ def launch_native_window(url, title="RNS Manager", width=1280, height=860):
         return False
     try:
         webview.create_window(title, url, width=width, height=height)
-        webview.start()
+        # private_mode=False + storage_path: senza storage la finestra WebKitGTK
+        # non espone localStorage ("can't find variable: localStorage"), rompendo
+        # lingua e caricamento identità nel Manager.
+        webview.start(
+            private_mode=False,
+            storage_path=os.path.join(SHARED_DATA_DIR, 'webview'),
+        )
         return True
     except Exception as exc:
         print(f"[!] Finestra nativa non disponibile: {exc}")

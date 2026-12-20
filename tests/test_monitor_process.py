@@ -135,6 +135,26 @@ class MonitorProcessTests(unittest.TestCase):
         ann3 = {'packet_hash': 'pk3', 'dest_hash': 'd2', 'identity_hash': 'i2', 'data': 'other'}
         self.assertFalse(manager._is_duplicate_announce(ann3))
 
+    def test_native_window_enables_localstorage(self):
+        """La finestra pywebview deve avere storage persistente (localStorage)
+        per lingua e caricamento identità, e i template devono essere difensivi."""
+        mgr = (ROOT / 'manager/rns_manager.py').read_text(encoding='utf-8')
+        msg = (ROOT / 'messenger/lxmf_chat.py').read_text(encoding='utf-8')
+        for src in (mgr, msg):
+            self.assertIn('private_mode=False', src)
+            self.assertIn('storage_path=', src)
+            self.assertNotIn('webview.start()', src)
+
+        index_html = (ROOT / 'manager/templates/index.html').read_text(encoding='utf-8')
+        self.assertIn('function storageGet(', index_html)
+        self.assertIn('function storageSet(', index_html)
+        self.assertNotIn("localStorage.getItem('rns_language')", index_html)
+        self.assertNotIn("localStorage.setItem('rns_language'", index_html)
+
+        messenger_html = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertIn('function storageGet(', messenger_html)
+        self.assertNotIn("localStorage.getItem('rns_messenger_language')", messenger_html)
+
 
 if __name__ == '__main__':
     unittest.main()
