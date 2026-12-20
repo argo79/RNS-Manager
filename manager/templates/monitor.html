@@ -2375,111 +2375,110 @@
         }
 
         function performReset() {
-            {
-                state.resetting = true;
-                state.reconnectAttempt = 1;
-                
-                document.getElementById('announce-body').innerHTML = '<tr><td colspan="10" style="text-align:center; padding:40px; color:#ffff88;">🔄 RESET IN CORSO...</td></tr>';
-                
-                if (state.eventSource) {
-                    state.eventSource.close();
-                    state.eventSource = null;
-                }
-                
-                const resetBtn = document.getElementById('reset-all-btn');
-                resetBtn.disabled = true;
-                resetBtn.style.opacity = '0.5';
-                
-                console.log('🧹 Pulizia frontend...');
-                
-                state.identities.clear();
-                state.expandedIdentities.clear();
-                state.lastId = 0;
-                state.backendStats = { total: 0, unique: 0, cacheSize: 0 };
-                state.aspect = 'all';
-                state.page = 1;
-                state.search = '';
-                
-                console.log('🗑️ Pulizia localStorage...');
-                localStorage.clear();
-                localStorage.removeItem(STORAGE_KEY);
-                
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                        timestamp: Date.now(),
-                        identities: []
-                    }));
-                } catch(e) {
-                    console.log('Errore sovrascrittura:', e);
-                }
+            state.resetting = true;
+            state.reconnectAttempt = 1;
 
-                resetProcessedAnnounces();
-                window._allAnnounces = [];
-                window._liveAnnounces = [];
+            document.getElementById('announce-body').innerHTML = '<tr><td colspan="10" style="text-align:center; padding:40px; color:#ffff88;">🔄 RESET IN CORSO...</td></tr>';
 
-                document.getElementById('total-announces').textContent = '0';
-                document.getElementById('unique-sources').textContent = '0';
-                document.getElementById('cache-size-indicator').textContent = '0';
-                
-                document.getElementById('stat-total').textContent = '0';
-                document.getElementById('stat-identities').textContent = '0 (0 attive)';
-                document.getElementById('stat-rate').textContent = '—';
-                document.getElementById('stat-period').textContent = '—';
-                
-                document.getElementById('announce-body').innerHTML = 
-                    '<tr><td colspan="10" style="text-align:center; padding:40px; color:var(--dim);">— nessun annuncio —</td></tr>';
-                
-                document.getElementById('identity-container').innerHTML = 
-                    '<div style="color:var(--dim); text-align:center; padding:40px;">nessuna identità</div>';
-                
-                document.getElementById('stats-aspects').innerHTML = '';
-                document.getElementById('stats-identities').innerHTML = '';
-                
-                console.log('🔄 Forzatura tab a zero...');
-                forceTabsToZero();
-                
-                console.log('📡 Chiamata backend reset-all...');
-                fetch('/api/monitor/reset-all', { 
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' }
-                })
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    console.log('Reset completato:', data);
-                    
-                    if (data.success) {
-                        refreshBackendStats();
-                        rebuildIdentitiesFromAnnounces();
-                        loadHistory();
-                        
-                        setTimeout(() => {
-                            connectSSE();
-                        }, 500);
-                        
-                        alert('✅ RESET COMPLETO');
-                    } else {
-                        alert('❌ Errore: ' + (data.error || 'Sconosciuto'));
-                    }
-                })
-                .catch(error => {
-                    console.error('Errore reset:', error);
-                    alert('❌ Errore di connessione: ' + error.message);
-                    
-                    setTimeout(() => {
-                        connectSSE();
-                    }, 1000);
-                })
-                .finally(() => {
+            if (state.eventSource) {
+                state.eventSource.close();
+                state.eventSource = null;
+            }
+
+            const resetBtn = document.getElementById('reset-all-btn');
+            resetBtn.disabled = true;
+            resetBtn.style.opacity = '0.5';
+
+            // Recupero UI garantito: riabilita sempre il pulsante, ricarica e
+            // riconnette l'SSE, anche se la fetch non risponde (nessun alert bloccante).
+            let resetRecovered = false;
+            const recoverResetUI = (delay) => {
+                setTimeout(() => {
+                    if (resetRecovered) return;
+                    resetRecovered = true;
                     state.resetting = false;
                     resetBtn.disabled = false;
                     resetBtn.style.opacity = '1';
-                });
+                    refreshBackendStats();
+                    rebuildIdentitiesFromAnnounces();
+                    loadHistory();
+                    connectSSE();
+                }, delay);
+            };
+            // Fallback indipendente dalla fetch: dopo 6s l'UI torna comunque utilizzabile.
+            recoverResetUI(6000);
+
+            console.log('🧹 Pulizia frontend...');
+
+            state.identities.clear();
+            state.expandedIdentities.clear();
+            state.lastId = 0;
+            state.backendStats = { total: 0, unique: 0, cacheSize: 0 };
+            state.aspect = 'all';
+            state.page = 1;
+            state.search = '';
+
+            console.log('🗑️ Pulizia localStorage...');
+            try {
+                localStorage.clear();
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    timestamp: Date.now(),
+                    identities: []
+                }));
+            } catch(e) {
+                console.log('Errore localStorage:', e);
             }
+
+            resetProcessedAnnounces();
+            window._allAnnounces = [];
+            window._liveAnnounces = [];
+
+            document.getElementById('total-announces').textContent = '0';
+            document.getElementById('unique-sources').textContent = '0';
+            document.getElementById('cache-size-indicator').textContent = '0';
+
+            document.getElementById('stat-total').textContent = '0';
+            document.getElementById('stat-identities').textContent = '0 (0 attive)';
+            document.getElementById('stat-rate').textContent = '—';
+            document.getElementById('stat-period').textContent = '—';
+
+            document.getElementById('announce-body').innerHTML =
+                '<tr><td colspan="10" style="text-align:center; padding:40px; color:var(--dim);">— nessun annuncio —</td></tr>';
+
+            document.getElementById('identity-container').innerHTML =
+                '<div style="color:var(--dim); text-align:center; padding:40px;">nessuna identità</div>';
+
+            document.getElementById('stats-aspects').innerHTML = '';
+            document.getElementById('stats-identities').innerHTML = '';
+
+            console.log('🔄 Forzatura tab a zero...');
+            forceTabsToZero();
+
+            console.log('📡 Chiamata backend reset-all...');
+            fetch('/api/monitor/reset-all', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Reset completato:', data);
+                if (!data.success) {
+                    console.error('❌ Reset backend fallito:', data.error || 'Sconosciuto');
+                }
+            })
+            .catch(error => {
+                console.error('Errore reset:', error);
+            })
+            .finally(() => {
+                // Recupero UI garantito, nessun alert bloccante.
+                recoverResetUI(300);
+            });
         }
 
         // ============================================

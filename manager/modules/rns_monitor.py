@@ -28,7 +28,7 @@ if sys.platform == 'win32':
 try:
     from version import APP_VERSION
 except ImportError:
-    APP_VERSION = "1.3.1"
+    APP_VERSION = "1.3.2"
 
 STATS_CACHE_TTL = float(os.environ.get('RNS_STATS_CACHE_TTL', '5'))
 
@@ -1397,7 +1397,7 @@ class RNSMonitorManager:
         """Reset totale di tutti i dati"""
         # Breve barriera: scarta gli annunci in arrivo durante/dopo il reset
         # così i contatori restano visibilmente a zero.
-        self._reset_barrier_until = time.time() + 1.5
+        self._reset_barrier_until = time.time() + 3.0
         with self.history_lock:
             self.announce_history = []
             self.announce_counter = 0

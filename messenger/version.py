@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # version.py - Versione unificata per RNS Messenger
 
-APP_VERSION = "1.3.1"
+APP_VERSION = "1.3.2"
 APP_NAME = "RNS Messenger"
 APP_AUTHOR = "argo79"
 APP_EMAIL = "arg0netds@gmail.com"

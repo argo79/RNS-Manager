@@ -86,6 +86,13 @@ class MonitorProcessTests(unittest.TestCase):
         self.assertIn('window._allAnnounces = [];', monitor_html)
         self.assertIn('window._liveAnnounces = [];', monitor_html)
 
+        # Il reset non deve mai usare alert() bloccante e deve sempre recuperare
+        # l'UI (pulsante + SSE) anche se la fetch non risponde.
+        self.assertNotIn('alert(', monitor_html)
+        self.assertIn('recoverResetUI', monitor_html)
+        self.assertIn('recoverResetUI(6000)', monitor_html)
+        self.assertIn('recoverResetUI(300)', monitor_html)
+
         # Regressione annunci doppi: _allAnnounces e _liveAnnounces non devono
         # condividere lo stesso array (altrimenti l'unshift SSE aggiunge due volte).
         self.assertIn('window._liveAnnounces = liveData.announces.slice();', monitor_html)
