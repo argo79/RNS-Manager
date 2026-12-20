@@ -2565,12 +2565,7 @@ def launch_native_window(url, title="RNS Messenger", width=1320, height=880):
         return False
     try:
         webview.create_window(title, url, width=width, height=height)
-        # private_mode=False + storage_path: senza storage la finestra WebKitGTK
-        # non espone localStorage ("can't find variable: localStorage").
-        webview.start(
-            private_mode=False,
-            storage_path=os.path.expanduser('~/.rns_manager/webview_messenger'),
-        )
+        webview.start()
         return True
     except Exception as exc:
         print(f"[!] Finestra nativa non disponibile: {exc}")
