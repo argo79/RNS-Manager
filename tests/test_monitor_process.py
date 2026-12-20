@@ -86,6 +86,15 @@ class MonitorProcessTests(unittest.TestCase):
         self.assertIn('window._allAnnounces = [];', monitor_html)
         self.assertIn('window._liveAnnounces = [];', monitor_html)
 
+        # Regressione annunci doppi: _allAnnounces e _liveAnnounces non devono
+        # condividere lo stesso array (altrimenti l'unshift SSE aggiunge due volte).
+        self.assertIn('window._liveAnnounces = liveData.announces.slice();', monitor_html)
+        self.assertIn('window._allAnnounces = liveData.announces.slice();', monitor_html)
+        self.assertIn('window._allAnnounces = (data.announces || []).slice();', monitor_html)
+        self.assertIn('window._liveAnnounces = (data.announces || []).slice();', monitor_html)
+        self.assertNotIn('window._liveAnnounces = liveData.announces;', monitor_html)
+        self.assertNotIn('window._allAnnounces = liveData.announces;', monitor_html)
+
         # Selezione e copia del testo in modali/output
         self.assertIn('copyModalOutput', monitor_html)
         self.assertIn('copyTextToClipboard', monitor_html)

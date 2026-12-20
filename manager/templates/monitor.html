@@ -2043,8 +2043,11 @@
                 const response = await fetch(`/api/monitor/history?${liveParams}`);
                 const liveData = await response.json();
                 if (liveData.success && liveData.announces) {
-                    window._liveAnnounces = liveData.announces;
-                    window._allAnnounces = liveData.announces;
+                    // Copie indipendenti: _allAnnounces e _liveAnnounces NON devono
+                    // condividere lo stesso array, altrimenti l'unshift SSE del nuovo
+                    // annuncio lo aggiungerebbe due volte (annunci doppi in vista).
+                    window._liveAnnounces = liveData.announces.slice();
+                    window._allAnnounces = liveData.announces.slice();
                     console.log(`✅ Caricati ${liveData.announces.length} annunci recenti da SQLite`);
                 }
 
@@ -2087,8 +2090,8 @@
                     .then(res => res.json())
                     .then(data => {
                         if (data.success) {
-                            window._allAnnounces = data.announces || [];
-                            window._liveAnnounces = data.announces || [];
+                            window._allAnnounces = (data.announces || []).slice();
+                            window._liveAnnounces = (data.announces || []).slice();
                             console.log(`📊 Caricati ${window._allAnnounces.length} annunci da memoria`);
                             
                             rebuildIdentitiesFromAnnounces();
