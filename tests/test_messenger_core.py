@@ -527,6 +527,24 @@ class MessengerCoreTests(unittest.TestCase):
         packed = umsgpack.packb(fields)
         return b'\x00' + packed + b'\x00' * 32
 
+    def test_update_peer_telemetry_handles_none_location(self):
+        """Regressione: location/battery/information None non devono generare
+        "'NoneType' object has no attribute 'get'" in _update_peer_telemetry."""
+        self.msg._update_peer_telemetry(
+            self.dests[0],
+            {'location': None, 'battery': None, 'information': None, 'time': 123},
+        )
+        conn = sqlite3.connect(self.msg.peers_db)
+        c = conn.cursor()
+        c.execute(
+            'SELECT last_telemetry_time FROM destinations WHERE destination_hash=?',
+            (self.dests[0],),
+        )
+        row = c.fetchone()
+        conn.close()
+        self.assertIsNotNone(row)
+        self.assertIsNotNone(row[0])
+
     def test_interface_discovery_parser(self):
         app_data = self._discovery_payload()
         info = M.parse_interface_discovery_app_data(app_data)

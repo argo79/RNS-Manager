@@ -1280,6 +1280,7 @@ class Messenger:
 
     def _update_peer_telemetry(self, source_hash, telemetry_data, msg_data=None):
         """Aggiorna l'ultima telemetria conosciuta di un peer"""
+        conn = None
         try:
             with self.db_lock:
                 conn = sqlite3.connect(self.peers_db, timeout=10)
@@ -1291,7 +1292,7 @@ class Messenger:
                 }
                 
                 if telemetry_data:
-                    if 'location' in telemetry_data:
+                    if telemetry_data.get('location'):
                         loc = telemetry_data['location']
                         data['last_latitude'] = loc.get('latitude')
                         data['last_longitude'] = loc.get('longitude')
@@ -1300,7 +1301,7 @@ class Messenger:
                         data['last_bearing'] = loc.get('bearing')
                         data['last_accuracy'] = loc.get('accuracy')
                     
-                    if 'battery' in telemetry_data:
+                    if telemetry_data.get('battery'):
                         bat = telemetry_data['battery']
                         data['last_battery'] = bat.get('charge_percent')
                         data['last_battery_charging'] = 1 if bat.get('charging') else 0
@@ -1317,7 +1318,7 @@ class Messenger:
                     if 'ambient_light' in telemetry_data:
                         data['last_light'] = telemetry_data['ambient_light']
                     
-                    if 'information' in telemetry_data and 'contents' in telemetry_data['information']:
+                    if telemetry_data.get('information') and 'contents' in telemetry_data['information']:
                         # Prova a estrarre uptime
                         info = telemetry_data['information']['contents']
                         if 'Uptime:' in info:
@@ -1366,12 +1367,17 @@ class Messenger:
                 ''', (source_hash,))
                 
                 conn.commit()
-                conn.close()
                 
                 print(f"📊 Telemetria aggiornata per {source_hash[:8]}")
                 
         except Exception as e:
             print(f"❌ Errore aggiornamento telemetria peer: {e}")
+        finally:
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
 
     def _get_last_telemetry_timestamp(self, peer_hash):
         max_ts = 0
