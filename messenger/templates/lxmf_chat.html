@@ -1424,7 +1424,7 @@
                 if (!document.hidden && currentIdentity) {
                     schedulePeerRefresh(0);
                 }
-            }, 5000);
+            }, 15000);
         }
 
         function messageBelongsToCurrentPeer(msg) {
@@ -1460,8 +1460,9 @@
                 const aspect = String((peer && peer.aspect) || 'lxmf.delivery').toLowerCase();
                 console.log('📢 Aggiornamento annuncio:', peer);
                 if (aspect === currentPeerAspect) {
+                    // I dati del peer sono già applicati in tempo reale qui;
+                    // non serve rifare il fetch completo della lista a ogni annuncio.
                     applyAnnounceToPeerList(peer);
-                    schedulePeerRefresh(800);
                 }
             });
 

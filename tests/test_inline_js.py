@@ -76,6 +76,10 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertIn('schedulePeerDisplay', source)
         self.assertIn('if (peerRefreshTimer) return;', source)
         self.assertNotIn('if (peerRefreshTimer) clearTimeout(peerRefreshTimer);', source)
+        # Anti-flood: peer_update NON deve rifare il fetch completo della lista
+        # a ogni annuncio; il watchdog resta come rete di sicurezza (15 s).
+        self.assertNotIn('schedulePeerRefresh(800)', source)
+        self.assertIn('schedulePeerRefresh(0);\n                }\n            }, 15000);', source)
         self.assertIn('/api/announce/stats', source)
         self.assertIn('announceStatsDisplay', source)
         self.assertIn('/api/telemetry/stats', source)
