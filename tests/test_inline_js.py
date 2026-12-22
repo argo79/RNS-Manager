@@ -237,6 +237,29 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertIn('audio_size', source)
         self.assertNotIn("attachments[0].mode = 16", source)
 
+    def test_is_service_message_keeps_messages_with_content(self):
+        # Un messaggio con testo o allegati è un messaggio reale anche se
+        # contiene telemetria (es. il primo messaggio dopo un riavvio): non
+        # deve essere filtrato come messaggio di servizio.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        match = re.search(r'function isServiceMessage\(msg\) \{.*?\n        \}', source, re.S)
+        self.assertIsNotNone(match, 'isServiceMessage non trovata')
+        script = match.group(0) + """
+const assert = require('assert');
+assert.strictEqual(isServiceMessage({ content: 'Certo che ti ricevo!', telemetry_data: { battery: {} } }), false);
+assert.strictEqual(isServiceMessage({ content: '', telemetry_data: { battery: {} } }), true);
+assert.strictEqual(isServiceMessage({ content: 'img', attachments: [{ type: 'image' }], telemetry_data: { x: 1 } }), false);
+assert.strictEqual(isServiceMessage({ title: 'Command', content: '', telemetry_data: { x: 1 } }), true);
+assert.strictEqual(isServiceMessage({ content: 'ciao' }), false);
+console.log('OK');
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / 'is_service_message.js'
+            target.write_text(script, encoding='utf-8')
+            result = subprocess.run(['node', str(target)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('OK', result.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()

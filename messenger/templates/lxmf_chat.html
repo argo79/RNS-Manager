@@ -6035,6 +6035,12 @@
             if (title === 'Command' || title === 'Telemetry Request') return true;
             if (Array.isArray(msg.commands) && msg.commands.length > 0) return true;
             if (msg.telemetry_data) {
+                // Un messaggio con testo o allegati è un messaggio reale anche se
+                // contiene telemetria (es. il primo messaggio dopo un riavvio):
+                // va mostrato, non filtrato come messaggio di servizio.
+                const hasText = !!(msg.content && String(msg.content).trim());
+                const hasAttachments = Array.isArray(msg.attachments) && msg.attachments.length > 0;
+                if (hasText || hasAttachments) return false;
                 if (Array.isArray(msg.telemetry_data)) return msg.telemetry_data.length > 0;
                 if (typeof msg.telemetry_data === 'object') return Object.keys(msg.telemetry_data).length > 0;
             }
