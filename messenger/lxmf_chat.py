@@ -601,9 +601,42 @@ def message_callback(msg):
             except Exception:
                 serializable_msg['from_name'] = None
         
-        socketio.emit('new_message', serializable_msg)
+        # Accoda SEMPRE il messaggio PRIMA dell'emit realtime: così resta
+        # recuperabile anche se l'evento Socket.IO fallisce o va perso.
         message_queue.put(serializable_msg)
+        try:
+            socketio.emit('new_message', serializable_msg)
+        except Exception as emit_err:
+            print(f"⚠️ Errore emit new_message: {emit_err}")
+        print(
+            f"📨 message_callback: hash={str(serializable_msg.get('hash'))[:16]} "
+            f"from={str(serializable_msg.get('from'))[:16]} accodato"
+        )
     except Exception as e:
+        # Fallback: se l'elaborazione fallisce, accoda comunque i campi base
+        # così il frontend può recuperare il messaggio (non va perso).
+        try:
+            fallback_msg = {
+                'from': msg.get('from'),
+                'to': msg.get('to'),
+                'content': msg.get('content', ''),
+                'title': msg.get('title', ''),
+                'time': msg.get('time'),
+                'hash': msg.get('hash'),
+                'size': msg.get('size', 0),
+                'packed_size': msg.get('packed_size', 0),
+                'method': msg.get('method'),
+                'attachments': [],
+                'appearance': None,
+                'telemetry_data': None,
+            }
+            message_queue.put(fallback_msg)
+            print(
+                f"⚠️ message_callback fallback: accodato "
+                f"hash={str(fallback_msg.get('hash'))[:16]}"
+            )
+        except Exception:
+            pass
         print(f"Errore in message_callback: {e}")
         traceback.print_exc()
 

@@ -174,6 +174,52 @@ class MessengerRouteTests(unittest.TestCase):
         response = self.client.get('/api/messages/pending', headers={'Host': 'localhost'})
         self.assertEqual(response.get_json()['messages'], [])
 
+    def test_message_callback_queues_before_emit(self):
+        # Il messaggio deve finire in coda PRIMA dell'emit Socket.IO, così
+        # resta recuperabile anche se l'emit fallisce (primo messaggio al riavvio).
+        while not chat.message_queue.empty():
+            chat.message_queue.get_nowait()
+        observed = []
+
+        def failing_emit(event, *args, **kwargs):
+            observed.append((event, chat.message_queue.qsize()))
+            raise RuntimeError('socket non pronto')
+
+        with mock.patch.object(chat.socketio, 'emit', side_effect=failing_emit):
+            chat.message_callback({
+                'from': 'a' * 32,
+                'to': 'b' * 32,
+                'content': 'primo messaggio',
+                'hash': 'c' * 32,
+                'time': 1700000000,
+            })
+        # Anche con emit fallito il messaggio è in coda
+        self.assertEqual(chat.message_queue.qsize(), 1)
+        queued = chat.message_queue.get_nowait()
+        self.assertEqual(queued['content'], 'primo messaggio')
+        self.assertEqual(queued['hash'], 'c' * 32)
+        # L'accodamento è avvenuto PRIMA dell'emit (coda già a 1)
+        self.assertEqual(observed, [('new_message', 1)])
+
+    def test_message_callback_fallback_queues_on_error(self):
+        # Se l'elaborazione del messaggio fallisce (es. allegato malformato),
+        # i campi base vengono comunque accodati per non perdere il messaggio.
+        while not chat.message_queue.empty():
+            chat.message_queue.get_nowait()
+        with mock.patch.object(chat.socketio, 'emit'):
+            chat.message_callback({
+                'from': 'd' * 32,
+                'to': 'e' * 32,
+                'content': 'con allegato rotto',
+                'hash': 'f' * 32,
+                'time': 1700000001,
+                'attachments': [123],
+            })
+        self.assertEqual(chat.message_queue.qsize(), 1)
+        queued = chat.message_queue.get_nowait()
+        self.assertEqual(queued['content'], 'con allegato rotto')
+        self.assertEqual(queued['hash'], 'f' * 32)
+
     def test_config_sanitizer(self):
         with self.assertRaises(ValueError):
             chat._sanitize_config_update({'delivery_mode': 'invalid'})

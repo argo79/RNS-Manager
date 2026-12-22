@@ -2086,6 +2086,12 @@ class Messenger:
         if raw_hex:
             self._remember_raw(msg_dict['hash'], raw_hex, raw_ascii)
 
+        print(
+            f"📥 _on_message: hash={msg_dict['hash'][:16]} "
+            f"from={source_hash_hex[:16]} "
+            f"callback={'sì' if self.message_callback else 'NO'}"
+        )
+
         if self.message_callback:
             self.message_callback(msg_dict)
 
