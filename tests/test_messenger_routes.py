@@ -158,6 +158,22 @@ class MessengerRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(f'?v={chat.APP_VERSION}'.encode(), response.data)
 
+    def test_pending_messages_drains_queue(self):
+        # Recupero messaggi persi durante disconnessioni Socket.IO: la coda
+        # viene restituita e svuotata.
+        while not chat.message_queue.empty():
+            chat.message_queue.get_nowait()
+        chat.message_queue.put({'hash': 'h1', 'content': 'uno'})
+        chat.message_queue.put({'hash': 'h2', 'content': 'due'})
+        response = self.client.get('/api/messages/pending', headers={'Host': 'localhost'})
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertTrue(data['success'])
+        self.assertEqual([m['hash'] for m in data['messages']], ['h1', 'h2'])
+        # Seconda chiamata: la coda è già vuota
+        response = self.client.get('/api/messages/pending', headers={'Host': 'localhost'})
+        self.assertEqual(response.get_json()['messages'], [])
+
     def test_config_sanitizer(self):
         with self.assertRaises(ValueError):
             chat._sanitize_config_update({'delivery_mode': 'invalid'})

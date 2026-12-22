@@ -2037,6 +2037,22 @@ def announce_stats():
         return jsonify({'success': False, 'error': str(e)}), 500
 
 
+@app.route('/api/messages/pending')
+def pending_messages():
+    """Restituisce e svuota i messaggi accodati (recupero dopo riconnessione
+    o se l'evento Socket.IO 'new_message' è andato perso)."""
+    pending = []
+    try:
+        while True:
+            try:
+                pending.append(message_queue.get_nowait())
+            except queue.Empty:
+                break
+    except Exception:
+        pass
+    return jsonify({'success': True, 'messages': pending})
+
+
 @app.route('/api/announce', methods=['POST'])
 def send_announce():
     """Invia annuncio"""

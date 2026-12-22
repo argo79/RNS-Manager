@@ -1319,6 +1319,9 @@
             setInterval(() => {
                 if (!document.hidden) updatePeerAgeLabels();
             }, 5000);
+            setInterval(() => {
+                if (!document.hidden) recoverPendingMessages();
+            }, 5000);
         });
 
         // ==================== PROGRESS BAR PER MESSAGGI ====================
@@ -1436,6 +1439,98 @@
             return candidates.includes(from);
         }
 
+        function handleNewMessage(msg) {
+            console.log('📨 Nuovo messaggio:', msg);
+
+            if (msg.time) msg.time = msg.time * 1000;
+
+            // Aggiorna subito il monitor pacchetti: non deve dipendere dal
+            // rendering della chat o da notifiche/telemetria che possono fallire.
+            if (msg.raw_hex) {
+                try {
+                    addRawEntry(msg);
+                } catch (error) {
+                    console.error('Errore aggiornamento monitor pacchetti:', error);
+                }
+            } else if (msg.hash) {
+                // Fallback per eventi legacy/senza raw nel payload: recupera
+                // il pacchetto dal server per non lasciare il monitor fermo.
+                fetch(`/api/raw/${msg.hash}`)
+                    .then(rawResponse => rawResponse.json())
+                    .then(raw => {
+                        if (!raw || !raw.hex) return;
+                        addRawEntry({
+                            ...msg,
+                            raw_hex: raw.hex,
+                            raw_ascii: raw.ascii || '',
+                            packed_size: Math.floor(raw.hex.length / 2)
+                        });
+                    })
+                    .catch(error => console.debug('Raw messaggio non disponibile:', error));
+            }
+
+            const belongs = messageBelongsToCurrentPeer(msg);
+            const duplicate = messages.some(m => m.hash && msg.hash && m.hash === msg.hash);
+            const senderPeer = findPeerForMessage(msg);
+            const unreadKey = senderPeer ? senderPeer.hash : String(msg.from || '').toLowerCase();
+            const isBackground = document.hidden || !document.hasFocus();
+
+            if (belongs && !duplicate) {
+                messages.push(msg);
+
+                if (msg.appearance) {
+                    currentPeer.appearance = msg.appearance;
+                    const peerIndex = peers.findIndex(p => p.hash === currentPeer.hash);
+                    if (peerIndex !== -1) {
+                        peers[peerIndex].appearance = msg.appearance;
+                    }
+                    console.log('🎨 Appearance aggiornata da messaggio:', msg.appearance);
+                }
+
+                displayMessages();
+                scrollMessagesToBottom();
+            } else if (!belongs && !duplicate) {
+                displayPeers();
+            }
+
+            if (!duplicate && (!belongs || isBackground)) {
+                if (unreadKey) {
+                    unreadCounts[unreadKey] = (unreadCounts[unreadKey] || 0) + 1;
+                }
+                updateUnreadUi();
+                notifyMessage(msg);
+                displayPeers();
+            }
+
+            if (belongs && msg.telemetry_data) {
+                console.log('📊 Aggiorno dashboard con telemetria:', msg.telemetry_data);
+                updateTelemetryDashboard(msg.telemetry_data, msg.appearance);
+            }
+
+            schedulePeerRefresh(300);
+
+        }
+
+        // Recupera i messaggi accodati lato server andati persi durante una
+        // disconnessione Socket.IO (es. primo messaggio dopo un riavvio).
+        async function recoverPendingMessages() {
+            try {
+                const response = await fetch('/api/messages/pending');
+                if (!response.ok) return;
+                const data = await response.json();
+                if (!data || !data.success || !Array.isArray(data.messages)) return;
+                data.messages.forEach((msg) => {
+                    try {
+                        handleNewMessage(msg);
+                    } catch (error) {
+                        console.error('Errore gestione messaggio pendente:', error);
+                    }
+                });
+            } catch (error) {
+                console.debug('Recupero messaggi pendenti non disponibile:', error);
+            }
+        }
+
         function setupSocketListeners() {
             socket.on('connect', () => {
                 console.log('✅ Connesso al server');
@@ -1443,6 +1538,8 @@
                 loadPeerAspects();
                 schedulePeerRefresh(0);
                 startPeerRefreshWatchdog();
+                // Recupera eventuali messaggi accodati durante la disconnessione.
+                recoverPendingMessages();
                 if (currentPeer) refreshCurrentConversation();
             });
 
@@ -1466,77 +1563,7 @@
                 }
             });
 
-            socket.on('new_message', (msg) => {
-                console.log('📨 Nuovo messaggio:', msg);
-
-                if (msg.time) msg.time = msg.time * 1000;
-
-                // Aggiorna subito il monitor pacchetti: non deve dipendere dal
-                // rendering della chat o da notifiche/telemetria che possono fallire.
-                if (msg.raw_hex) {
-                    try {
-                        addRawEntry(msg);
-                    } catch (error) {
-                        console.error('Errore aggiornamento monitor pacchetti:', error);
-                    }
-                } else if (msg.hash) {
-                    // Fallback per eventi legacy/senza raw nel payload: recupera
-                    // il pacchetto dal server per non lasciare il monitor fermo.
-                    fetch(`/api/raw/${msg.hash}`)
-                        .then(rawResponse => rawResponse.json())
-                        .then(raw => {
-                            if (!raw || !raw.hex) return;
-                            addRawEntry({
-                                ...msg,
-                                raw_hex: raw.hex,
-                                raw_ascii: raw.ascii || '',
-                                packed_size: Math.floor(raw.hex.length / 2)
-                            });
-                        })
-                        .catch(error => console.debug('Raw messaggio non disponibile:', error));
-                }
-
-                const belongs = messageBelongsToCurrentPeer(msg);
-                const duplicate = messages.some(m => m.hash && msg.hash && m.hash === msg.hash);
-                const senderPeer = findPeerForMessage(msg);
-                const unreadKey = senderPeer ? senderPeer.hash : String(msg.from || '').toLowerCase();
-                const isBackground = document.hidden || !document.hasFocus();
-
-                if (belongs && !duplicate) {
-                    messages.push(msg);
-
-                    if (msg.appearance) {
-                        currentPeer.appearance = msg.appearance;
-                        const peerIndex = peers.findIndex(p => p.hash === currentPeer.hash);
-                        if (peerIndex !== -1) {
-                            peers[peerIndex].appearance = msg.appearance;
-                        }
-                        console.log('🎨 Appearance aggiornata da messaggio:', msg.appearance);
-                    }
-
-                    displayMessages();
-                    scrollMessagesToBottom();
-                } else if (!belongs && !duplicate) {
-                    displayPeers();
-                }
-
-                if (!duplicate && (!belongs || isBackground)) {
-                    if (unreadKey) {
-                        unreadCounts[unreadKey] = (unreadCounts[unreadKey] || 0) + 1;
-                    }
-                    updateUnreadUi();
-                    notifyMessage(msg);
-                    displayPeers();
-                }
-
-                if (belongs && msg.telemetry_data) {
-                    console.log('📊 Aggiorno dashboard con telemetria:', msg.telemetry_data);
-                    updateTelemetryDashboard(msg.telemetry_data, msg.appearance);
-                }
-
-                schedulePeerRefresh(300);
-
-            });
+            socket.on('new_message', (msg) => handleNewMessage(msg));
 
             socket.on('delivery_update', (info) => {
                 console.log('✅ Delivery update:', info);
