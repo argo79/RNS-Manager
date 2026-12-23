@@ -243,6 +243,20 @@ class InlineJavascriptTests(unittest.TestCase):
                         renderAspectMapMarkers();
                         focusPeerOnMap(selected);""", source)
 
+    def test_messenger_large_conversation_paging(self):
+        # Conversazioni grandi: rendering a blocchi da 50 messaggi con pulsante
+        # "carica precedenti"; storico telemetria con "carica altri" incrementale
+        # (vedi tutto) e marker mappa limitati.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertIn('const CHAT_PAGE_SIZE = 50;', source)
+        self.assertIn('chatRenderLimit', source)
+        self.assertIn('loadOlderMessages', source)
+        self.assertIn('loadMoreTelemetryHistory', source)
+        self.assertIn('historyAll', source)
+        self.assertIn('historyMoreRowHtml', source)
+        self.assertIn('HISTORY_MAP_MAX', source)
+        self.assertIn('loading="lazy"', source)
+
     def test_messenger_audio_metadata(self):
         source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
         self.assertIn('data.audio_mode', source)

@@ -656,7 +656,11 @@
         let historyHasMore = false;
         let historyTotal = 0;
         let historyRequestId = 0;
+        let historyAll = [];
+        const HISTORY_MAP_MAX = 500;
         const HISTORY_PAGE_SIZE = 100;
+        const CHAT_PAGE_SIZE = 50;
+        let chatRenderLimit = CHAT_PAGE_SIZE;
         let currentSort = 'time';
         let sortDirection = 'desc';
         let currentGroupFilter = null;
@@ -2859,6 +2863,7 @@
             try {
                 const response = await fetch(`/api/conversation/${destHash}`);
                 messages = await response.json();
+                chatRenderLimit = CHAT_PAGE_SIZE;
 
                 messages.forEach(msg => {
                     if (msg.time) msg.time = msg.time * 1000;
@@ -3082,8 +3087,11 @@
             container.innerHTML = html;
         }
 
-        function displayMessages() {
+        function displayMessages(options = {}) {
             const container = document.getElementById('messageList');
+            const preserveScroll = !!(options && options.preserveScroll === true);
+            const prevScrollTop = container ? container.scrollTop : 0;
+            const prevScrollHeight = container ? container.scrollHeight : 0;
 
             if (isTelephonyAspect()) {
                 renderTelephonyHistory(container);
@@ -3109,9 +3117,22 @@
                 return;
             }
 
-            let html = '';
+            // Cap di rendering: con conversazioni grandi (es. 300+ messaggi) il
+            // render completo blocca il thread UI. Mostriamo gli ultimi N e
+            // carichiamo i precedenti a blocchi su richiesta.
+            const renderedMessages = visibleMessages.slice(-chatRenderLimit);
+            const hiddenCount = visibleMessages.length - renderedMessages.length;
 
-            visibleMessages.forEach(msg => {
+            let html = '';
+            if (hiddenCount > 0) {
+                html += `<div style="text-align: center; margin: 8px 0;">
+                    <button type="button" onclick="loadOlderMessages()" style="background: #2a3142; color: #4c9aff; border: 1px solid #4c9aff; border-radius: 6px; padding: 6px 12px; cursor: pointer;">
+                        ⬆ Carica messaggi precedenti (${hiddenCount})
+                    </button>
+                </div>`;
+            }
+
+            renderedMessages.forEach(msg => {
                 let isIncoming = false;
 
                 if (msg.incoming !== undefined) {
@@ -3250,7 +3271,7 @@
                                         <span style="color: #4c9aff;">Immagine ${escapeHtml(attData.format || '')}</span>
                                         <span style="color: #8a9bb5; font-size: 0.8rem;">(${(attData.size/1024).toFixed(1)} KB)</span>
                                     </div>
-                                    <img src="${imgUrl}" style="max-width: 100%; max-height: 200px; border-radius: 4px; cursor: pointer;" onclick="openModal('${imgUrl}', 'image')">
+                                    <img src="${imgUrl}" loading="lazy" style="max-width: 100%; max-height: 200px; border-radius: 4px; cursor: pointer;" onclick="openModal('${imgUrl}', 'image')">
                                 </div>
                             `;
                         }
@@ -3381,7 +3402,18 @@
             });
 
             container.innerHTML = html;
-            container.scrollTop = container.scrollHeight;
+            if (preserveScroll) {
+                // Mantiene la posizione di lettura quando si caricano i
+                // messaggi precedenti (il contenuto cresce sopra).
+                container.scrollTop = prevScrollTop + (container.scrollHeight - prevScrollHeight);
+            } else {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        function loadOlderMessages() {
+            chatRenderLimit += CHAT_PAGE_SIZE;
+            displayMessages({ preserveScroll: true });
         }
 
         function handleAudioAttachment(att, fileExt, fileUrl) {
@@ -5299,7 +5331,11 @@
             }
             window.historyMarkers = [];
 
-            history.forEach((entry, index) => {
+            const mappedEntries = Array.isArray(history) ? history.slice(0, HISTORY_MAP_MAX) : [];
+            if (Array.isArray(history) && history.length > HISTORY_MAP_MAX) {
+                setMapStatus(`Mappa: mostrati gli ultimi ${HISTORY_MAP_MAX} di ${history.length} record`);
+            }
+            mappedEntries.forEach((entry, index) => {
                 if (entry.location && entry.location.latitude && entry.location.longitude) {
                     const lat = entry.location.latitude;
                     const lon = entry.location.longitude;
@@ -5609,6 +5645,7 @@
             historyBefore = null;
             historyLastBefore = null;
             historyCursorStack = [];
+            historyAll = [];
             loadTelemetryHistory();
         }
 
@@ -5623,6 +5660,7 @@
             historyBefore = null;
             historyLastBefore = null;
             historyCursorStack = [];
+            historyAll = [];
             loadTelemetryHistory();
         }
 
@@ -5652,6 +5690,102 @@
             }
         }
 
+        function historyEntryHtml(entry) {
+            const date = new Date(entry.timestamp * 1000).toLocaleString();
+
+            let radioParts = [];
+            if (entry.q !== undefined && entry.q !== null) radioParts.push(`📶 Q:${entry.q}%`);
+            if (entry.rssi !== undefined && entry.rssi !== null) radioParts.push(`📡 RSSI:${entry.rssi}dBm`);
+            if (entry.snr !== undefined && entry.snr !== null) radioParts.push(`🔊 SNR:${entry.snr}dB`);
+            if (entry.hops !== undefined && entry.hops !== null) radioParts.push(`🔄 Hops:${entry.hops}`);
+
+            const radioString = radioParts.length > 0 ? radioParts.join(' • ') : t('no_radio_data');
+
+            let dotColor = '#4c9aff';
+            if (entry.rssi) {
+                if (entry.rssi > -70) dotColor = '#4caf50';
+                else if (entry.rssi > -85) dotColor = '#ffeb3b';
+                else dotColor = '#f44336';
+            }
+
+            return `
+                <div class="history-entry" style="background: #1a1f2e; border: 1px solid #2a3142; border-radius: 6px; padding: 8px; margin-bottom: 5px; cursor: pointer; position: relative;" onclick="focusHistoryLocation(${entry.location?.latitude || 0}, ${entry.location?.longitude || 0})">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span style="color: #4c9aff;"><span class="mdi mdi-clock-outline"></span> ${date}</span>
+                        <span style="color: ${dotColor}; font-size: 20px;">●</span>
+                    </div>
+
+                    <div style="font-size:0.7rem; color: #8a9bb5; margin-bottom: 5px; padding: 2px 4px; background: #0f1219; border-radius: 4px;">
+                        ${radioString}
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;">
+                        ${entry.location ? `
+                            <div><span class="mdi mdi-map-marker" style="color:#4c9aff;"></span> ${entry.location.latitude.toFixed(4)}, ${entry.location.longitude.toFixed(4)}</div>
+                            <div><span class="mdi mdi-altitude" style="color:#4c9aff;"></span> ${entry.location.altitude?.toFixed(1) || '0'}m</div>
+                        ` : ''}
+                        ${entry.battery ? `
+                            <div><span class="mdi mdi-battery"></span> ${entry.battery.charge_percent}%</div>
+                        ` : ''}
+                        ${entry.temperature ? `
+                            <div><span class="mdi mdi-thermometer"></span> ${entry.temperature}°C</div>
+                        ` : ''}
+                        ${entry.humidity ? `
+                            <div><span class="mdi mdi-water"></span> ${entry.humidity}%</div>
+                        ` : ''}
+                        ${entry.pressure ? `
+                            <div><span class="mdi mdi-weather-hurricane"></span> ${entry.pressure.mbar || entry.pressure} hPa</div>
+                        ` : ''}
+                        ${entry.speed ? `
+                            <div><span class="mdi mdi-speedometer"></span> ${entry.speed} km/h</div>
+                        ` : ''}
+                        ${entry.bearing ? `
+                            <div><span class="mdi mdi-compass"></span> ${entry.bearing}°</div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function historyMoreRowHtml() {
+            if (!historyHasMore) return '';
+            const remaining = Math.max(0, historyTotal - historyAll.length);
+            return `<div id="historyMoreRow" style="text-align: center; margin: 6px 0;">
+                <button type="button" onclick="loadMoreTelemetryHistory()" style="background: #2a3142; color: #4c9aff; border: 1px solid #4c9aff; border-radius: 6px; padding: 6px 12px; cursor: pointer;">
+                    ⬇ Carica altri${remaining > 0 ? ` (${remaining})` : ''}
+                </button>
+            </div>`;
+        }
+
+        function renderTelemetryTimeline(history) {
+            const container = document.getElementById('historyTimeline');
+            if (!history || history.length === 0) {
+                container.innerHTML = `<div class="telemetry-empty">${t('history_no_period')}</div>`;
+                return;
+            }
+            const entriesHtml = history.map(historyEntryHtml).join('');
+            container.innerHTML = `<div id="historyEntries" style="display: flex; flex-direction: column; gap: 10px;">${entriesHtml}${historyMoreRowHtml()}</div>`;
+        }
+
+        function appendTelemetryTimeline(entries) {
+            const entriesEl = document.getElementById('historyEntries');
+            if (!entriesEl) {
+                renderTelemetryTimeline(historyAll);
+                return;
+            }
+            const html = entries.map(historyEntryHtml).join('');
+            const moreRow = document.getElementById('historyMoreRow');
+            if (moreRow) moreRow.insertAdjacentHTML('beforebegin', html);
+            else entriesEl.insertAdjacentHTML('beforeend', html);
+            const currentRow = document.getElementById('historyMoreRow');
+            if (historyHasMore) {
+                if (currentRow) currentRow.outerHTML = historyMoreRowHtml();
+                else entriesEl.insertAdjacentHTML('beforeend', historyMoreRowHtml());
+            } else if (currentRow) {
+                currentRow.remove();
+            }
+        }
+
         async function loadTelemetryHistory() {
             if (!currentPeer) return;
             const peerHash = currentPeer.hash;
@@ -5660,6 +5794,7 @@
                 historyBefore = null;
                 historyLastBefore = null;
                 historyCursorStack = [];
+                historyAll = [];
             }
             const requestId = ++historyRequestId;
             const params = new URLSearchParams({ limit: String(HISTORY_PAGE_SIZE) });
@@ -5682,72 +5817,12 @@
                 historyHasMore = payload.has_more === true;
                 historyTotal = Number(payload.total || history.length);
 
-                const container = document.getElementById('historyTimeline');
-                let html = '<div style="display: flex; flex-direction: column; gap: 10px;">';
+                historyAll = history.slice();
+                renderTelemetryTimeline(historyAll);
+                updateHistoryPager(historyAll);
 
-                history.forEach(entry => {
-                    const date = new Date(entry.timestamp * 1000).toLocaleString();
-
-                    let radioParts = [];
-                    if (entry.q !== undefined && entry.q !== null) radioParts.push(`📶 Q:${entry.q}%`);
-                    if (entry.rssi !== undefined && entry.rssi !== null) radioParts.push(`📡 RSSI:${entry.rssi}dBm`);
-                    if (entry.snr !== undefined && entry.snr !== null) radioParts.push(`🔊 SNR:${entry.snr}dB`);
-                    if (entry.hops !== undefined && entry.hops !== null) radioParts.push(`🔄 Hops:${entry.hops}`);
-
-                    const radioString = radioParts.length > 0 ? radioParts.join(' • ') : t('no_radio_data');
-
-                    let dotColor = '#4c9aff';
-                    if (entry.rssi) {
-                        if (entry.rssi > -70) dotColor = '#4caf50';
-                        else if (entry.rssi > -85) dotColor = '#ffeb3b';
-                        else dotColor = '#f44336';
-                    }
-
-                    html += `
-                        <div class="history-entry" style="background: #1a1f2e; border: 1px solid #2a3142; border-radius: 6px; padding: 8px; margin-bottom: 5px; cursor: pointer; position: relative;" onclick="focusHistoryLocation(${entry.location?.latitude || 0}, ${entry.location?.longitude || 0})">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-                                <span style="color: #4c9aff;"><span class="mdi mdi-clock-outline"></span> ${date}</span>
-                                <span style="color: ${dotColor}; font-size: 20px;">●</span>
-                            </div>
-
-                            <div style="font-size:0.7rem; color: #8a9bb5; margin-bottom: 5px; padding: 2px 4px; background: #0f1219; border-radius: 4px;">
-                                ${radioString}
-                            </div>
-
-                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;">
-                                ${entry.location ? `
-                                    <div><span class="mdi mdi-map-marker" style="color:#4c9aff;"></span> ${entry.location.latitude.toFixed(4)}, ${entry.location.longitude.toFixed(4)}</div>
-                                    <div><span class="mdi mdi-altitude" style="color:#4c9aff;"></span> ${entry.location.altitude?.toFixed(1) || '0'}m</div>
-                                ` : ''}
-                                ${entry.battery ? `
-                                    <div><span class="mdi mdi-battery"></span> ${entry.battery.charge_percent}%</div>
-                                ` : ''}
-                                ${entry.temperature ? `
-                                    <div><span class="mdi mdi-thermometer"></span> ${entry.temperature}°C</div>
-                                ` : ''}
-                                ${entry.humidity ? `
-                                    <div><span class="mdi mdi-water"></span> ${entry.humidity}%</div>
-                                ` : ''}
-                                ${entry.pressure ? `
-                                    <div><span class="mdi mdi-weather-hurricane"></span> ${entry.pressure.mbar || entry.pressure} hPa</div>
-                                ` : ''}
-                                ${entry.speed ? `
-                                    <div><span class="mdi mdi-speedometer"></span> ${entry.speed} km/h</div>
-                                ` : ''}
-                                ${entry.bearing ? `
-                                    <div><span class="mdi mdi-compass"></span> ${entry.bearing}°</div>
-                                ` : ''}
-                            </div>
-                        </div>
-                    `;
-                });
-
-                html += '</div>';
-                container.innerHTML = history.length ? html : `<div class="telemetry-empty">${t('history_no_period')}</div>`;
-                updateHistoryPager(history);
-
-                if (history.length > 0) {
-                    showHistoryOnMap(history);
+                if (historyAll.length > 0) {
+                    showHistoryOnMap(historyAll);
                 } else {
                     document.getElementById('mapPlaceholder').style.display = 'flex';
                     document.getElementById('mapContainer').style.display = 'none';
@@ -5759,6 +5834,46 @@
                 console.error('Errore caricamento storico:', error);
                 document.getElementById('historyTimeline').innerHTML = `<div class="telemetry-empty">${t('history_load_error')}</div>`;
                 updateHistoryPager([]);
+            }
+        }
+
+        // Carica la pagina successiva (piu' vecchia) e la APPENDE alla timeline,
+        // cosi' l'utente puo' vedere tutto lo storico senza sostituire la lista.
+        async function loadMoreTelemetryHistory() {
+            if (!currentPeer || !historyHasMore) return;
+            if (historyLastBefore === null || historyLastBefore === undefined) return;
+            const requestId = ++historyRequestId;
+            const params = new URLSearchParams({
+                limit: String(HISTORY_PAGE_SIZE),
+                before: String(historyLastBefore)
+            });
+            const from = historyDateTimestamp(document.getElementById('historyFrom')?.value, false);
+            const to = historyDateTimestamp(document.getElementById('historyTo')?.value, true);
+            if (from !== null) params.set('start', String(from));
+            if (to !== null) params.set('end', String(to));
+
+            try {
+                const dest = currentPeer.dest_hash || currentPeer.hash;
+                const response = await fetch(`/api/telemetry/history/${encodeURIComponent(dest)}?${params.toString()}`);
+                if (!response.ok) throw new Error('Storico non disponibile');
+                const payload = await response.json();
+                if (requestId !== historyRequestId) return;
+                const page = Array.isArray(payload) ? payload : (payload.history || []);
+                historyLastBefore = payload.next_before ?? (page.length ? page[page.length - 1].timestamp : null);
+                historyHasMore = payload.has_more === true;
+                if (payload.total !== undefined) historyTotal = Number(payload.total || historyTotal);
+
+                const known = new Set(historyAll.map(e => e.timestamp));
+                const fresh = page.filter(e => !known.has(e.timestamp));
+                historyAll = historyAll.concat(fresh);
+
+                appendTelemetryTimeline(fresh);
+                updateHistoryPager(historyAll);
+                if (historyAll.length > 0) showHistoryOnMap(historyAll);
+            } catch (error) {
+                if (requestId !== historyRequestId) return;
+                console.error('Errore caricamento altri record storico:', error);
+                showTransferStats('❌ Errore caricamento storico');
             }
         }
 
