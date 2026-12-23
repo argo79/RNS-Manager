@@ -257,6 +257,18 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertIn('HISTORY_MAP_MAX', source)
         self.assertIn('loading="lazy"', source)
 
+    def test_messenger_webkit_map_stability(self):
+        # WebKitGTK su NVIDIA: animazioni Leaflet disattivate e mappa dello
+        # storico aggiornata in append (solo i nuovi marker) per ridurre il
+        # carico di rendering e il rischio di crash del WebProcess.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertIn('zoomAnimation: false', source)
+        self.assertIn('fadeAnimation: false', source)
+        self.assertIn('markerZoomAnimation: false', source)
+        self.assertIn('map.panTo(target, { animate: false });', source)
+        self.assertIn('options.append === true', source)
+        self.assertIn('showHistoryOnMap(fresh, { append: true })', source)
+
     def test_messenger_audio_metadata(self):
         source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
         self.assertIn('data.audio_mode', source)

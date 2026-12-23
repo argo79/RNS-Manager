@@ -241,6 +241,20 @@ class MessengerRouteTests(unittest.TestCase):
         json.dumps(queued)
         self.assertEqual(queued['commands'], [{3: 'ciao'}, {2: True}])
 
+    def test_configure_webkit_env_for_nvidia(self):
+        # WebKitGTK su NVIDIA puo' crashare il WebProcess durante il rendering
+        # (mappa Leaflet): le variabili devono essere impostate senza
+        # sovrascrivere eventuali override espliciti dell'utente.
+        if not sys.platform.startswith('linux'):
+            self.skipTest('solo Linux')
+        env = {}
+        chat.configure_webkit_env(env)
+        self.assertEqual(env.get('WEBKIT_DISABLE_COMPOSITING_MODE'), '1')
+        self.assertEqual(env.get('WEBKIT_DISABLE_DMABUF_RENDERER'), '1')
+        env2 = {'WEBKIT_DISABLE_DMABUF_RENDERER': '0'}
+        chat.configure_webkit_env(env2)
+        self.assertEqual(env2['WEBKIT_DISABLE_DMABUF_RENDERER'], '0')
+
     def test_config_sanitizer(self):
         with self.assertRaises(ValueError):
             chat._sanitize_config_update({'delivery_mode': 'invalid'})

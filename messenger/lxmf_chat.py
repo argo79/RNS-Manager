@@ -2629,8 +2629,24 @@ def resolve_launch_mode(args):
     return 'server'
 
 
+def configure_webkit_env(env=None):
+    """Disattiva compositing accelerato e renderer DMA-BUF di WebKitGTK.
+
+    Su Linux con GPU NVIDIA (es. GTX 1050 Ti) WebKitGTK puo' far crashare o
+    bloccare il WebKitWebProcess ("WebProcess didn't exit as expected") durante
+    il rendering pesante (mappa Leaflet). Queste variabili, impostate prima di
+    inizializzare GTK/WebKit, forzano un percorso di rendering stabile.
+    """
+    target = os.environ if env is None else env
+    if sys.platform.startswith('linux'):
+        target.setdefault('WEBKIT_DISABLE_COMPOSITING_MODE', '1')
+        target.setdefault('WEBKIT_DISABLE_DMABUF_RENDERER', '1')
+    return target
+
+
 def launch_native_window(url, title="RNS Messenger", width=1320, height=880):
     """Apre l'interfaccia in una finestra nativa usando pywebview."""
+    configure_webkit_env()
     try:
         import webview
     except Exception as exc:
