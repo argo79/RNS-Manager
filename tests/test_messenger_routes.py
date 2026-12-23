@@ -220,6 +220,27 @@ class MessengerRouteTests(unittest.TestCase):
         self.assertEqual(queued['content'], 'con allegato rotto')
         self.assertEqual(queued['hash'], 'f' * 32)
 
+    def test_message_callback_sanitizes_bytes_commands(self):
+        # I comandi LXMF possono contenere bytes (es. echo {3: b'ciao'}):
+        # devono diventare JSON-serializzabili, altrimenti /api/messages/pending
+        # va in 500 e i messaggi in coda non arrivano al frontend.
+        import json
+        while not chat.message_queue.empty():
+            chat.message_queue.get_nowait()
+        with mock.patch.object(chat.socketio, 'emit'):
+            chat.message_callback({
+                'from': '1' * 32,
+                'to': '2' * 32,
+                'content': '',
+                'hash': '3' * 32,
+                'time': 1700000002,
+                'fields': {chat.FIELD_COMMANDS: [{3: b'ciao'}, {2: True}]},
+            })
+        queued = chat.message_queue.get_nowait()
+        # Nessun TypeError: il payload è serializzabile in JSON
+        json.dumps(queued)
+        self.assertEqual(queued['commands'], [{3: 'ciao'}, {2: True}])
+
     def test_config_sanitizer(self):
         with self.assertRaises(ValueError):
             chat._sanitize_config_update({'delivery_mode': 'invalid'})

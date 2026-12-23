@@ -5214,6 +5214,25 @@
             }
         }
 
+        let mapUpdateTimer = null;
+        let mapUpdatePeer = null;
+
+        // Aggiornamento mappa de-bounced: un flood di telemetria non deve
+        // ri-renderizzare tutti i marker a ogni singolo messaggio (blocca la UI).
+        function scheduleMapUpdate(peer, delay = 500) {
+            if (peer) mapUpdatePeer = peer;
+            if (mapUpdateTimer) return;
+            mapUpdateTimer = setTimeout(() => {
+                mapUpdateTimer = null;
+                const target = mapUpdatePeer;
+                mapUpdatePeer = null;
+                try { renderAspectMapMarkers(); } catch (error) {}
+                if (target) {
+                    try { focusPeerOnMap(target); } catch (error) {}
+                }
+            }, delay);
+        }
+
         function fitMapToMarkers() {
             if (!ensureMap()) return;
             const points = visibleMapPeers().filter(peer => {
@@ -5464,8 +5483,7 @@
                     const selected = peers.find(p => currentPeer &&
                         (p.hash === currentPeer.hash || p.dest_hash === currentPeer.dest_hash));
                     if (selected) {
-                        renderAspectMapMarkers();
-                        focusPeerOnMap(selected);
+                        scheduleMapUpdate(selected);
                     } else {
                         showPeerOnMap(loc.latitude, loc.longitude, mdiIcon, iconColor, currentPeer?.name);
                     }
@@ -5750,36 +5768,53 @@
             }
         }
 
+        let pendingRawEntries = [];
+        let rawFlushTimer = null;
+
+        // Batch delle entry RAW: un flood di pacchetti non deve fare una
+        // scrittura DOM per ciascuno (blocca il thread UI della webview).
         function addRawEntry(msg) {
+            pendingRawEntries.push(msg);
+            if (rawFlushTimer) return;
+            rawFlushTimer = setTimeout(flushRawEntries, 120);
+        }
+
+        function flushRawEntries() {
+            rawFlushTimer = null;
             const container = document.getElementById('rawContent');
+            const batch = pendingRawEntries;
+            pendingRawEntries = [];
+            if (!container) return;
 
             if (container.querySelector('.telemetry-empty')) {
                 container.innerHTML = '';
             }
 
-            const time = new Date(msg.time).toLocaleTimeString();
-            const from = msg.from ? msg.from.substring(0, 8) : '?';
-            const size = msg.packed_size || msg.raw_hex?.length/2 || 0;
-            const rawHex = msg.raw_hex || '';
-            const rawAscii = msg.raw_ascii || '';
+            batch.forEach(msg => {
+                const time = new Date(msg.time).toLocaleTimeString();
+                const from = msg.from ? msg.from.substring(0, 8) : '?';
+                const size = msg.packed_size || msg.raw_hex?.length/2 || 0;
+                const rawHex = msg.raw_hex || '';
+                const rawAscii = msg.raw_ascii || '';
 
-            const entry = document.createElement('div');
-            entry.className = 'raw-entry';
-            entry.dataset.rawHex = rawHex;
-            entry.dataset.rawAscii = rawAscii;
-            entry.title = 'Clicca per espandere il pacchetto';
-            entry.innerHTML = `
-                <div class="raw-entry-head">
-                    <span>🕒 ${time}</span>
-                    <span>📦 ${size} bytes <span class="raw-entry-chevron">▸</span></span>
-                </div>
-                <div>📨 Da: ${escapeHtml(from)}... | Metodo: ${escapeHtml(msg.method || '?')}</div>
-                <div class="raw-entry-preview">${escapeHtml(rawHex.substring(0, 64))}${rawHex.length > 64 ? '…' : ''}</div>
-                <pre class="raw-entry-details"></pre>
-            `;
-            entry.addEventListener('click', () => toggleRawEntry(entry));
+                const entry = document.createElement('div');
+                entry.className = 'raw-entry';
+                entry.dataset.rawHex = rawHex;
+                entry.dataset.rawAscii = rawAscii;
+                entry.title = 'Clicca per espandere il pacchetto';
+                entry.innerHTML = `
+                    <div class="raw-entry-head">
+                        <span>🕒 ${time}</span>
+                        <span>📦 ${size} bytes <span class="raw-entry-chevron">▸</span></span>
+                    </div>
+                    <div>📨 Da: ${escapeHtml(from)}... | Metodo: ${escapeHtml(msg.method || '?')}</div>
+                    <div class="raw-entry-preview">${escapeHtml(rawHex.substring(0, 64))}${rawHex.length > 64 ? '…' : ''}</div>
+                    <pre class="raw-entry-details"></pre>
+                `;
+                entry.addEventListener('click', () => toggleRawEntry(entry));
 
-            container.prepend(entry);
+                container.prepend(entry);
+            });
             container.scrollTop = 0;
 
             while (container.children.length > 50) {

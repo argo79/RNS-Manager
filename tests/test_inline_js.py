@@ -231,6 +231,18 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertIn('HISTORY_PAGE_SIZE', source)
         self.assertIn('raw-entry-details', source)
 
+    def test_messenger_flood_throttling(self):
+        # Un flood di messaggi/telemetria non deve bloccare il thread UI:
+        # render mappa de-bounced e entry RAW accorpate in batch.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertIn('scheduleMapUpdate', source)
+        self.assertIn('flushRawEntries', source)
+        self.assertIn('pendingRawEntries', source)
+        # Il telemetry dashboard non deve piu' ri-renderizzare la mappa in sincrono
+        self.assertNotIn("""                    if (selected) {
+                        renderAspectMapMarkers();
+                        focusPeerOnMap(selected);""", source)
+
     def test_messenger_audio_metadata(self):
         source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
         self.assertIn('data.audio_mode', source)

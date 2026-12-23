@@ -503,13 +503,34 @@ def on_progress(info):
     """Callback quando il progresso di invio cambia"""
     socketio.emit('progress_update', info)
 
+def _json_safe(value):
+    """Converte ricorsivamente bytes/strutture non JSON-serializzabili.
+
+    I comandi LXMF possono contenere bytes (es. echo ``{3: b'ciao'}``):
+    Flask's jsonify e socketio non li serializzano (TypeError), causando
+    500 su /api/messages/pending e perdita dei messaggi in coda.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        try:
+            return bytes(value).decode('utf-8')
+        except Exception:
+            return bytes(value).hex()
+    if isinstance(value, dict):
+        return {k: _json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(v) for v in value]
+    if isinstance(value, (str, int, float, bool)) or value is None:
+        return value
+    return str(value)
+
+
 def message_callback(msg):
     """Callback per messaggi in arrivo - invia via websocket"""
     try:
-        # Estrai comandi se presenti
+        # Estrai comandi se presenti (sanificati per essere JSON-serializzabili)
         commands = None
         if msg.get('fields') and FIELD_COMMANDS in msg['fields']:
-            commands = msg['fields'][FIELD_COMMANDS]
+            commands = _json_safe(msg['fields'][FIELD_COMMANDS])
             print(f"🎮 Comandi nel messaggio: {commands}")
         
         # 🔴 CONVERTI APPEARANCE DA BYTES A STRINGA
@@ -600,6 +621,9 @@ def message_callback(msg):
                 serializable_msg['from_name'] = messenger.get_peer_name(msg.get('from'))
             except Exception:
                 serializable_msg['from_name'] = None
+
+        # Garanzia finale: nessun tipo non-JSON (es. bytes residui) in coda/emit.
+        serializable_msg = _json_safe(serializable_msg)
         
         # Accoda SEMPRE il messaggio PRIMA dell'emit realtime: così resta
         # recuperabile anche se l'evento Socket.IO fallisce o va perso.
