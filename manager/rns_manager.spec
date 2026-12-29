@@ -72,9 +72,15 @@ EXCLUDES = [
     'numpy', 'scipy', 'pandas', 'matplotlib', 'PIL', 'tkinter',
     'astroid', 'pylint', 'IPython', 'jupyter', 'pytest', 'sphinx',
     'cv2', 'PyQt5', 'PySide6',
-    'test', 'unittest', 'pydoc', 'pydoc_data', 'distutils',
+    'test', 'unittest', 'pydoc', 'pydoc_data',
     'setuptools', 'pip', 'wheel',
 ]
+# Nota: su Python >= 3.12 NON escludere 'distutils'. L'hook
+# pre_safe_import_module/hook-distutils di PyInstaller crea l'alias
+# distutils -> setuptools._distutils e va in conflitto (ValueError) se
+# 'distutils' e' tra gli excludes. Lasciandolo fuori dagli excludes
+# l'alias viene risolto senza errori; il modulo resta comunque non
+# raccolto perche' 'setuptools' e' escluso.
 if sys.platform == 'win32':
     EXCLUDES.append('gi')
 else:
