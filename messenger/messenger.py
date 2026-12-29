@@ -3590,16 +3590,16 @@ class Messenger:
                                 display_name = LXMF.display_name_from_app_data(app_data)
                         except Exception as e:
                             RNS.log(f"Errore decoding app_data per {dest_hash}: {e}", RNS.LOG_WARNING)
-                    if not display_name:
-                        display_name = dest_hash[:8]
-                    display_name = clean_display_name(display_name, dest_hash[:8])
+                    display_name = clean_display_name(display_name, None)
+                    if display_name and is_hash_preview_name(display_name, identity_hash or dest_hash):
+                        display_name = None
 
                     if identity_hash:
                         dst_c.execute('''
                             INSERT INTO identities (identity_hash, display_name, first_seen, last_seen, group_name)
                             VALUES (?, ?, ?, ?, NULL)
                             ON CONFLICT(identity_hash) DO UPDATE SET
-                                display_name = excluded.display_name,
+                                display_name = COALESCE(excluded.display_name, identities.display_name),
                                 last_seen = excluded.last_seen
                         ''', (identity_hash, display_name, ts, ts))
 
@@ -3705,25 +3705,30 @@ class AnnounceHandler:
         is_path_response = bool(kwargs.get('is_path_response'))
         RNS.log(f"📢 Annuncio {self.aspect} da {peer_hash}", RNS.LOG_INFO)
 
-        display_name = None
+        identity_hash = announced_identity.hash.hex() if announced_identity else None
+
+        # Nome "reale" trasmesso con l'annuncio (None se assente/non decodificabile).
+        # NON va mai confuso con il fallback di visualizzazione (prefisso hash).
+        announced_name = None
         announce_info = None
         if app_data and is_discovery_aspect(self.aspect):
             announce_info = parse_interface_discovery_app_data(app_data)
             if announce_info:
-                display_name = announce_info.get('name')
+                announced_name = announce_info.get('name')
                 RNS.log(
-                    f"   Interfaccia scoperta: {announce_info.get('type')} / {display_name}",
+                    f"   Interfaccia scoperta: {announce_info.get('type')} / {announced_name}",
                     RNS.LOG_INFO,
                 )
         elif app_data:
             try:
-                display_name = LXMF.display_name_from_app_data(app_data)
-                RNS.log(f"   Nome estratto: {display_name}", RNS.LOG_INFO)
+                announced_name = LXMF.display_name_from_app_data(app_data)
+                RNS.log(f"   Nome estratto: {announced_name}", RNS.LOG_INFO)
             except Exception as e:
                 RNS.log(f"   Errore estrazione nome: {e}", RNS.LOG_WARNING)
-        display_name = clean_display_name(display_name, peer_hash[:8])
-
-        identity_hash = announced_identity.hash.hex() if announced_identity else None
+        announced_name = clean_display_name(announced_name, None)
+        if announced_name and is_hash_preview_name(announced_name, identity_hash or peer_hash):
+            RNS.log("   Nome annuncio uguale a prefisso hash: ignorato", RNS.LOG_DEBUG)
+            announced_name = None
         if identity_hash and announced_identity is not None:
             cache = getattr(self.messenger, 'identity_cache', None)
             if cache is not None:
@@ -3750,27 +3755,11 @@ class AnnounceHandler:
             except Exception:
                 pass
 
-        event = {
-            'aspect': self.aspect,
-            'identity_hash': identity_hash,
-            'destination_hash': peer_hash,
-            'display_name': display_name,
-            'hops': hops,
-            'rssi': rssi,
-            'snr': snr,
-            'q': q,
-            'time': now,
-            'is_path_response': is_path_response,
-            'announce_packet_hash': announce_packet_hash.hex() if announce_packet_hash else None,
-            'announce_info': announce_info,
-        }
-        recorder = getattr(self.messenger, '_record_announce_event', None)
-        if recorder:
-            try:
-                recorder(event)
-            except Exception as e:
-                RNS.log(f"Errore registrazione evento announce: {e}", RNS.LOG_WARNING)
-
+        # Nome effettivo: nome annunciato > nome già memorizzato per l'identità.
+        # Il prefisso dell'hash è solo un fallback di visualizzazione e non viene
+        # mai persistito, così un annuncio successivo privo di app_data (es.
+        # annuncio di propagazione o path response) non cancella il nome reale.
+        effective_name = announced_name
         try:
             with self.messenger.db_lock:
                 conn = sqlite3.connect(self.messenger.peers_db, timeout=10)
@@ -3778,13 +3767,23 @@ class AnnounceHandler:
                     c = conn.cursor()
 
                     if identity_hash:
+                        c.execute(
+                            'SELECT display_name FROM identities WHERE identity_hash = ?',
+                            (identity_hash,),
+                        )
+                        row = c.fetchone()
+                        stored_name = clean_display_name(row[0], None) if row else None
+                        if stored_name and is_hash_preview_name(stored_name, identity_hash):
+                            stored_name = None
+                        effective_name = announced_name or stored_name
+
                         c.execute('''
                             INSERT INTO identities (identity_hash, display_name, first_seen, last_seen, group_name)
                             VALUES (?, ?, ?, ?, NULL)
                             ON CONFLICT(identity_hash) DO UPDATE SET
                                 display_name = excluded.display_name,
                                 last_seen = excluded.last_seen
-                        ''', (identity_hash, display_name, now, now))
+                        ''', (identity_hash, effective_name, now, now))
 
                     c.execute('''
                         INSERT INTO destinations (destination_hash, identity_hash, aspect, last_seen, hops, app_data, rssi, snr, q, group_name)
@@ -3806,6 +3805,29 @@ class AnnounceHandler:
         except Exception as e:
             RNS.log(f"Errore salvataggio annuncio {self.aspect}: {e}", RNS.LOG_ERROR)
             return
+
+        display_name = clean_display_name(effective_name, peer_hash[:8])
+
+        event = {
+            'aspect': self.aspect,
+            'identity_hash': identity_hash,
+            'destination_hash': peer_hash,
+            'display_name': display_name,
+            'hops': hops,
+            'rssi': rssi,
+            'snr': snr,
+            'q': q,
+            'time': now,
+            'is_path_response': is_path_response,
+            'announce_packet_hash': announce_packet_hash.hex() if announce_packet_hash else None,
+            'announce_info': announce_info,
+        }
+        recorder = getattr(self.messenger, '_record_announce_event', None)
+        if recorder:
+            try:
+                recorder(event)
+            except Exception as e:
+                RNS.log(f"Errore registrazione evento announce: {e}", RNS.LOG_WARNING)
 
         callback = getattr(self.messenger, 'announce_callback', None)
         if callback:

@@ -2903,18 +2903,52 @@
                 });
 
                 let changed = false;
+                let added = false;
+                const statusRank = { sending: 0, queued: 0, pending: 0, sent: 1, delivered: 2, failed: 2 };
                 fetched.forEach(msg => {
-                    if (msg.hash && !byHash.has(msg.hash)) {
+                    if (!msg.hash) return;
+                    const existing = byHash.get(msg.hash);
+                    if (!existing) {
                         byHash.set(msg.hash, msg);
                         changed = true;
+                        added = true;
+                        return;
                     }
+                    // Il polling periodico deve aggiornare anche lo stato dei
+                    // messaggi già in memoria: una delivery_update può andare
+                    // persa (es. arrivata mentre la conversazione non era quella
+                    // aperta) e lo stato "delivered" deve comunque comparire.
+                    const localRank = statusRank[existing.status] || 0;
+                    const fetchedRank = statusRank[msg.status] || 0;
+                    if (msg.status && fetchedRank >= localRank && msg.status !== existing.status) {
+                        existing.status = msg.status;
+                        changed = true;
+                    }
+                    if (msg.delivered_at && msg.delivered_at !== existing.delivered_at) {
+                        existing.delivered_at = msg.delivered_at;
+                        changed = true;
+                    }
+                    if (msg.failed_at && msg.failed_at !== existing.failed_at) {
+                        existing.failed_at = msg.failed_at;
+                        changed = true;
+                    }
+                    if (existing.status === 'delivered' && existing.failed_at) {
+                        existing.failed_at = null;
+                        changed = true;
+                    }
+                    ['raw_hex', 'raw_ascii', 'packed_size', 'rssi', 'snr', 'q', 'hops', 'method'].forEach(field => {
+                        if (msg[field] !== undefined && msg[field] !== null && msg[field] !== existing[field]) {
+                            existing[field] = msg[field];
+                            changed = true;
+                        }
+                    });
                 });
 
                 if (changed) {
                     messages = [...byHash.values(), ...withoutHash]
                         .sort((a, b) => (a.time || 0) - (b.time || 0));
                     displayMessages();
-                    scrollMessagesToBottom();
+                    if (added) scrollMessagesToBottom();
                 }
             } catch (error) {
                 console.debug('Refresh conversazione fallito:', error);

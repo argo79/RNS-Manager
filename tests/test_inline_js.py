@@ -269,6 +269,15 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertIn('options.append === true', source)
         self.assertIn('showHistoryOnMap(fresh, { append: true })', source)
 
+    def test_messenger_conversation_refresh_merges_status(self):
+        # Il polling periodico di /api/conversation deve aggiornare lo stato
+        # (delivered/failed) anche dei messaggi gia' in memoria, cosi' una
+        # delivery_update persa non lascia il messaggio bloccato su "sent".
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertIn('statusRank', source)
+        self.assertIn('existing.status = msg.status', source)
+        self.assertIn('existing.delivered_at = msg.delivered_at', source)
+
     def test_messenger_audio_metadata(self):
         source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
         self.assertIn('data.audio_mode', source)

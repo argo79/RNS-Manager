@@ -384,6 +384,41 @@ class MessengerCoreTests(unittest.TestCase):
         self.assertEqual(peers[0]['aspect'], 'lxmf.delivery')
         self.assertEqual(obj.list_peers('other.aspect'), [])
 
+    def test_announce_preserves_peer_name_without_app_data(self):
+        import RNS.vendor.umsgpack as umsgpack
+
+        obj = M.Messenger.__new__(M.Messenger)
+        obj.peers_db = os.path.join(self.tmp, 'names_preserve.db')
+        obj.db_lock = threading.Lock()
+        M.Messenger._init_peers_db(obj)
+
+        captured = []
+        obj.announce_callback = captured.append
+
+        announced = types.SimpleNamespace(hash=b'\x11' * 16)
+        handler = M.AnnounceHandler(obj, 'lxmf.delivery')
+
+        # 1) annuncio con nome reale nell'app_data
+        named_data = umsgpack.packb([b'Alice'])
+        handler.received_announce(b'\x22' * 16, announced, named_data, None)
+        self.assertEqual(obj.list_peers('lxmf.delivery')[0]['name'], 'Alice')
+        self.assertEqual(captured[-1]['display_name'], 'Alice')
+
+        # 2) annuncio successivo senza app_data: il nome reale deve sopravvivere
+        #    (prima veniva sovrascritto dal prefisso dell'hash).
+        handler.received_announce(b'\x22' * 16, announced, None, None)
+        self.assertEqual(obj.list_peers('lxmf.delivery')[0]['name'], 'Alice')
+        self.assertEqual(captured[-1]['display_name'], 'Alice')
+
+        # 3) il DB non deve mai memorizzare il prefisso hash come nome
+        conn = sqlite3.connect(obj.peers_db)
+        row = conn.execute(
+            'SELECT display_name FROM identities WHERE identity_hash=?',
+            ('11' * 16,),
+        ).fetchone()
+        conn.close()
+        self.assertEqual(row[0], 'Alice')
+
     def test_display_name_resolution(self):
         obj = M.Messenger.__new__(M.Messenger)
         obj.storagepath = self.tmp
