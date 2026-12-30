@@ -5434,6 +5434,26 @@
             addBaseLayer(currentMapStyle);
         }
 
+        // Rende leggibile l'uptime ("Uptime: 65762s" -> "Uptime: 18h 16m 2s").
+        // Il formato trasmesso resta in secondi (compatibile con gli altri client).
+        function formatUptimeText(contents) {
+            const text = (contents === undefined || contents === null) ? '' : String(contents);
+            const match = text.match(/^(.*?Uptime:\s*)(\d+(?:\.\d+)?)\s*s?$/i);
+            if (!match) return text;
+            let total = Math.floor(Number(match[2]));
+            if (!isFinite(total) || total < 0) return text;
+            const d = Math.floor(total / 86400); total %= 86400;
+            const h = Math.floor(total / 3600); total %= 3600;
+            const m = Math.floor(total / 60);
+            const s = total % 60;
+            const parts = [];
+            if (d > 0) parts.push(`${d}d`);
+            if (h > 0 || d > 0) parts.push(`${h}h`);
+            if (m > 0 || h > 0 || d > 0) parts.push(`${m}m`);
+            parts.push(`${s}s`);
+            return `${match[1]}${parts.join(' ')}`;
+        }
+
         function updateTelemetryDashboard(telemetryData, appearance) {
             const dashboard = document.getElementById('telemetryDashboard');
             const peerInfo = document.getElementById('telemetryPeerInfo');
@@ -5610,7 +5630,7 @@
             }
             if (telemetryData.information && telemetryData.information.contents) {
                 hasSystem = true;
-                systemHtml += `<div class="telemetry-sensor-item" style="grid-column: span 3;"><span class="mdi mdi-information sensor-icon"></span><span class="sensor-value">${escapeHtml(telemetryData.information.contents)}</span></div>`;
+                systemHtml += `<div class="telemetry-sensor-item" style="grid-column: span 3;"><span class="mdi mdi-information sensor-icon"></span><span class="sensor-value">${escapeHtml(formatUptimeText(telemetryData.information.contents))}</span></div>`;
             }
 
             systemHtml += '</div>';
