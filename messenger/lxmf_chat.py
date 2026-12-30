@@ -1345,6 +1345,34 @@ def get_conversation(dest_hash):
     
     return jsonify(messages)
 
+@app.route('/api/message/retry', methods=['POST'])
+def retry_message_route():
+    """Re-invia un messaggio fallito (stessi content/allegati)."""
+    if not messenger:
+        return jsonify({'success': False, 'error': 'Messenger non inizializzato'}), 404
+    data = request.get_json(silent=True) or {}
+    msg_hash = str(data.get('hash') or '').strip()
+    if not _is_hex_hash(msg_hash, (32, 64)):
+        return jsonify({'success': False, 'error': 'hash non valido'}), 400
+    try:
+        def on_delivery(info):
+            socketio.emit('delivery_update', info)
+
+        def on_failed(info):
+            socketio.emit('delivery_update', info)
+
+        def on_progress(info):
+            socketio.emit('progress_update', info)
+
+        callbacks = {'delivery': on_delivery, 'failed': on_failed, 'progress': on_progress}
+        result = messenger.retry_message(msg_hash, callbacks=callbacks)
+        return jsonify(result)
+    except Exception as e:
+        print(f"❌ Errore retry messaggio: {e}")
+        traceback.print_exc()
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
 @app.route('/api/send', methods=['POST'])
 def send_message():
     """Invia un messaggio - STANDARD LXMF"""

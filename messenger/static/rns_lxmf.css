@@ -2706,3 +2706,44 @@ body {
 .marker-action-btn.call:hover {
     background: #2e7d4f;
 }
+
+/* Permessi per-contatto (telemetria/comandi) */
+.peer-perm-mini {
+    font-size: 0.85rem;
+    padding: 1px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0.4;
+    border: 1px solid transparent;
+    line-height: 1;
+}
+.peer-perm-mini.active {
+    opacity: 1;
+    background: #4caf5020;
+    border-color: #4caf50;
+}
+.perm-filter-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 4px 3px;
+    border: 1px solid #3b4a63;
+    border-radius: 4px;
+    background: #1a1f2e;
+    color: #8a9bb5;
+    font-family: inherit;
+    font-size: 0.63rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+.perm-filter-btn:hover {
+    background: #2a3142;
+    color: #e6edf7;
+}
+.perm-filter-btn.active {
+    border-color: #4caf50;
+    background: #1f3b2a;
+    color: #eaf3ff;
+}

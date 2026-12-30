@@ -168,6 +168,11 @@
                     <button type="button" class="position-filter-btn" data-position-filter="with" onclick="setPositionFilter('with', event)" data-i18n="position_filter_with">📍 Con posizione</button>
                     <button type="button" class="position-filter-btn" data-position-filter="without" onclick="setPositionFilter('without', event)" data-i18n="position_filter_without">Senza posizione</button>
                 </div>
+                <div id="permissionFilterControls" class="position-filter-controls" role="group" title="Filtro permessi (telemetria/comandi)" style="display:none;">
+                    <button type="button" class="perm-filter-btn active" data-perm-filter="all" onclick="setPermissionFilter('all', event)">Tutti</button>
+                    <button type="button" class="perm-filter-btn" data-perm-filter="telemetry" onclick="setPermissionFilter('telemetry', event)">📊 Telemetria</button>
+                    <button type="button" class="perm-filter-btn" data-perm-filter="commands" onclick="setPermissionFilter('commands', event)">⌨️ Comandi</button>
+                </div>
 
                 <!-- Pulsanti ordinamento -->
                 <div class="lxmf-sort-controls" style="display: flex; gap: 2px; padding: 0 10px 10px 10px;">
@@ -664,6 +669,7 @@
         let currentSort = 'time';
         let sortDirection = 'desc';
         let currentGroupFilter = null;
+        let currentPermissionFilter = 'all';
         let currentPositionFilter = 'all';
         let currentPeerAspect = 'lxmf.delivery';
         let aspectLabels = {};
@@ -1869,6 +1875,14 @@
             }
             const groups = document.getElementById('peerGroupControls');
             if (groups) groups.style.display = contactGroups ? 'flex' : 'none';
+            const permFilter = document.getElementById('permissionFilterControls');
+            if (permFilter) permFilter.style.display = delivery ? 'flex' : 'none';
+            if (!delivery && currentPermissionFilter !== 'all') {
+                currentPermissionFilter = 'all';
+                document.querySelectorAll('.perm-filter-btn').forEach(btn => btn.classList.remove('active'));
+                const allBtn = document.querySelector('.perm-filter-btn[data-perm-filter="all"]');
+                if (allBtn) allBtn.classList.add('active');
+            }
             if (!contactGroups) {
                 currentGroupFilter = null;
                 document.querySelectorAll('.lxmf-group-btn.active').forEach(btn => btn.classList.remove('active'));
@@ -1979,8 +1993,25 @@
             return true;
         }
 
+        function matchesPermissionFilter(peer) {
+            if (currentPermissionFilter === 'telemetry') return !!peer.allow_telemetry;
+            if (currentPermissionFilter === 'commands') return !!peer.allow_commands;
+            return true;
+        }
+
+        function setPermissionFilter(filter, event) {
+            if (event) event.stopPropagation();
+            currentPermissionFilter = ['all', 'telemetry', 'commands'].includes(filter) ? filter : 'all';
+            document.querySelectorAll('.perm-filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.permFilter === currentPermissionFilter);
+            });
+            resetPeerWindow();
+            displayPeers();
+        }
+
         function visiblePeersForAspect() {
             let list = [...peers].filter(matchesPositionFilter);
+            if (isDeliveryAspect()) list = list.filter(matchesPermissionFilter);
             if (isDiscoveryAspect() && selectedInterfaceTypes.size) {
                 list = list.filter(peer => selectedInterfaceTypes.has(interfaceTypeForPeer(peer)));
             }
@@ -2484,6 +2515,47 @@
             }
         }
 
+        async function retryMessage(msgHash, event) {
+            if (event) event.stopPropagation();
+            const idx = messages.findIndex(m => m.hash === msgHash);
+            if (idx === -1) return;
+            const old = messages[idx];
+            showTransferStats('↻ Riprovo invio...');
+            try {
+                const response = await fetch('/api/message/retry', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ hash: msgHash })
+                });
+                const data = await response.json();
+                if (!data.success) throw new Error(data.error || 'Retry fallito');
+                messages.splice(idx, 1);
+                const tempMsg = {
+                    hash: data.hash,
+                    from: (currentIdentity && currentIdentity.identity) || old.from,
+                    to: old.to,
+                    content: old.content || '',
+                    title: data.title || old.title || '',
+                    time: Date.now(),
+                    incoming: false,
+                    status: 'sending',
+                    progress: 0,
+                    speed: 0,
+                    bytes_sent: 0,
+                    total_bytes: 0,
+                    method: data.method || old.method || 'opportunistic',
+                    attachments: old.attachments || [],
+                    packed_size: data.packed_size || 0
+                };
+                messages.push(tempMsg);
+                displayMessages();
+                scrollMessagesToBottom();
+                showTransferStats('↻ Reinvio avviato');
+            } catch (error) {
+                showTransferStats(`⚠️ ${error.message}`);
+            }
+        }
+
         async function copyHash(hash) {
             try {
                 await navigator.clipboard.writeText(hash);
@@ -2711,6 +2783,7 @@
                             <span class="peer-name" style="flex: 1;">${safeDisplayName}</span>
                             ${unreadCounts[peer.hash] ? `<span class="unread-badge" title="Messaggi non letti">${unreadCounts[peer.hash]}</span>` : ''}
                             ${showGroups ? `<span class="star-icon ${peer.favorite ? 'active' : ''}" onclick="event.stopPropagation(); toggleFavorite('${peer.hash}')">★</span>` : ''}
+                            ${isDeliveryAspect() ? `<span class="peer-perm-mini ${peer.allow_telemetry ? 'active' : ''}" title="Telemetria ${peer.allow_telemetry ? 'attiva' : 'inattiva'} (clic per cambiare)" onclick="event.stopPropagation(); togglePeerPermission('${escapeJsString(peer.hash)}', 'allow_telemetry')">📊</span><span class="peer-perm-mini ${peer.allow_commands ? 'active' : ''}" title="Comandi ${peer.allow_commands ? 'attivi' : 'inattivi'} (clic per cambiare)" onclick="event.stopPropagation(); togglePeerPermission('${escapeJsString(peer.hash)}', 'allow_commands')">⌨️</span>` : ''}
                             <span class="peer-expand-icon" title="${isExpanded ? 'Comprimi contatto' : 'Espandi contatto'}">${isExpanded ? '▾' : '▸'}</span>
                         </div>
                         <div class="peer-compact-meta">
@@ -3438,9 +3511,36 @@
                         statusText += ` · ${new Date(msg.failed_at).toLocaleTimeString()}`;
                     }
 
+                    // Riepilogo finale del trasferimento: dimensione, velocita' media, durata
+                    let transferSummary = '';
+                    if (msg.status === 'delivered' || msg.status === 'failed') {
+                        const endAt = msg.status === 'delivered' ? msg.delivered_at : msg.failed_at;
+                        let sizeBytes = msg.total_bytes || 0;
+                        if (!sizeBytes && Array.isArray(msg.attachments)) {
+                            sizeBytes = msg.attachments.reduce((s, a) => s + (Number(a && a.size) || 0), 0);
+                        }
+                        if (sizeBytes > 0) {
+                            const durSec = (endAt && msg.time && endAt > msg.time) ? (endAt - msg.time) / 1000 : 0;
+                            const avgSpeed = durSec > 0 ? sizeBytes / durSec : 0;
+                            const fmtBytes = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : (b >= 1024 ? (b / 1024).toFixed(1) + ' KB' : Math.round(b) + ' B');
+                            const fmtSpeed = (v) => v >= 1024 ? (v / 1024).toFixed(1) + ' KB/s' : Math.round(v) + ' B/s';
+                            const fmtDur = (s) => { const t = Math.max(0, Math.round(s)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+                            const parts = [`📦 ${fmtBytes(sizeBytes)}`];
+                            if (avgSpeed > 0) parts.push(`⚡ ${fmtSpeed(avgSpeed)}`);
+                            if (durSec > 0) parts.push(`⏱ ${fmtDur(durSec)}`);
+                            transferSummary = `<div style="font-size:0.65rem; color:#8a9bb5; margin-top:2px;">${parts.join(' · ')}</div>`;
+                        }
+                    }
+
+                    let retryBtn = '';
+                    if (msg.status === 'failed') {
+                        retryBtn = ` <button type="button" class="msg-retry-btn" onclick="event.stopPropagation(); retryMessage('${escapeJsString(msg.hash)}', event)" style="margin-left:8px; padding:2px 8px; border-radius:4px; background:#4c9aff20; color:#4c9aff; border:1px solid #4c9aff; cursor:pointer; font-size:0.65rem;">↻ Riprova</button>`;
+                    }
+
                     deliveryStatus = `
                         <div style="font-size:0.7rem; text-align:right; margin-top:5px; padding-top:5px; border-top:1px solid #2a3142;">
-                            <span style="color:${statusColor};">${statusIcon} ${statusText}</span>
+                            <span style="color:${statusColor};">${statusIcon} ${statusText}</span>${retryBtn}
+                            ${transferSummary}
                         </div>
                     `;
                 }

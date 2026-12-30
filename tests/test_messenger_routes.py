@@ -110,6 +110,10 @@ class DummyMessenger:
         self.calls.append(('send_command', dest_hash, command_type, command_data))
         return {'success': True, 'hash': 'c' * 64}
 
+    def retry_message(self, msg_hash, callbacks=None):
+        self.calls.append(('retry', msg_hash))
+        return {'success': True, 'hash': 'd' * 64, 'method': 'opportunistic'}
+
     def get_hash(self):
         return 'a' * 32
 
@@ -208,6 +212,18 @@ class MessengerRouteTests(unittest.TestCase):
             self.assertIsNone(chat._periodic_announce_thread)
         finally:
             chat._periodic_announce_thread = orig_thread
+
+    def test_retry_message_route(self):
+        dummy = DummyMessenger()
+        chat.messenger = dummy
+        headers = {'Host': 'localhost', 'Origin': 'http://localhost:5012'}
+        bad = self.client.post('/api/message/retry', json={'hash': 'bad'}, headers=headers)
+        self.assertEqual(bad.status_code, 400)
+        ok_hash = 'e' * 64
+        ok = self.client.post('/api/message/retry', json={'hash': ok_hash}, headers=headers)
+        self.assertEqual(ok.status_code, 200)
+        self.assertTrue(ok.get_json().get('success'))
+        self.assertIn(('retry', ok_hash), dummy.calls)
 
     def test_web_hardening(self):
         self.assertEqual(self.client.get('/', headers={'Host': 'evil.example'}).status_code, 403)

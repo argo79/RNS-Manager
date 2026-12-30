@@ -278,6 +278,17 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertIn('existing.status = msg.status', source)
         self.assertIn('existing.delivered_at = msg.delivered_at', source)
 
+    def test_messenger_peer_permission_ui(self):
+        # Icone compatte, filtro permessi e riprova su failed.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertIn('permissionFilterControls', source)
+        self.assertIn('matchesPermissionFilter', source)
+        self.assertIn('setPermissionFilter', source)
+        self.assertIn('peer-perm-mini', source)
+        self.assertIn('function retryMessage', source)
+        self.assertIn('/api/message/retry', source)
+        self.assertIn('transferSummary', source)
+
     def test_messenger_peer_permission_toggles(self):
         # Pulsanti per contatto per concedere telemetria/comandi al peer.
         source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')

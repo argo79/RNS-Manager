@@ -3062,6 +3062,74 @@ class Messenger:
             'state': self.router.propagation_transfer_state
         }
 
+    def retry_message(self, msg_hash, callbacks=None):
+        """Re-invia un messaggio fallito ricostruendolo dal DB (testo+allegati)."""
+        with self.db_lock:
+            conn = sqlite3.connect(self.peers_db, timeout=10)
+            c = conn.cursor()
+            c.execute(
+                'SELECT destination_hash, content, title, attachments FROM messages '
+                'WHERE hash = ? AND incoming = 0',
+                (msg_hash,),
+            )
+            row = c.fetchone()
+            conn.close()
+        if not row:
+            return {'success': False, 'error': 'Messaggio non trovato'}
+        dest_hash, content, title, attachments_json = row
+
+        image_path = None
+        audio_path = None
+        file_attachments = []
+        temp_files = []
+        try:
+            if attachments_json:
+                for att in json.loads(attachments_json):
+                    typ = att.get('type')
+                    raw_hex = att.get('bytes')
+                    if not raw_hex:
+                        continue
+                    blob = bytes.fromhex(raw_hex)
+                    fd, tmp = tempfile.mkstemp(prefix='rns_retry_')
+                    with os.fdopen(fd, 'wb') as f:
+                        f.write(blob)
+                    temp_files.append(tmp)
+                    if typ == 'image':
+                        image_path = tmp
+                    elif typ == 'audio':
+                        audio_path = tmp
+                    elif typ == 'file':
+                        file_attachments.append((att.get('name') or 'file.bin', tmp))
+
+            result = self.send(
+                dest_hash,
+                content or '',
+                title=title or '',
+                image_path=image_path,
+                audio_path=audio_path,
+                file_attachments=file_attachments or None,
+                callbacks=callbacks,
+            )
+            if result.get('success'):
+                try:
+                    with self.db_lock:
+                        conn = sqlite3.connect(self.peers_db, timeout=10)
+                        c = conn.cursor()
+                        c.execute('DELETE FROM messages WHERE hash = ? AND incoming = 0', (msg_hash,))
+                        conn.commit()
+                        conn.close()
+                except Exception:
+                    pass
+            return result
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+        finally:
+            for tmp in temp_files:
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
+
     def announce(self):
         self.router.announce(self.dest.hash)
         print(f"📢 Annuncio inviato con nome: {self.display_name}")
