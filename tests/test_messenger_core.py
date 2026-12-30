@@ -419,6 +419,21 @@ class MessengerCoreTests(unittest.TestCase):
         conn.close()
         self.assertEqual(row[0], 'Alice')
 
+    def test_resource_window_cap(self):
+        # Su RNode (bridge TCP, RTT basso) RNS aprirebbe una finestra troppo
+        # grande: il cap deve ridurre il tetto dei trasferimenti Resource.
+        obj = M.Messenger.__new__(M.Messenger)
+        obj.config = {'resource_window_max': 2}
+        attrs = ('WINDOW_MAX', 'WINDOW_MAX_FAST', 'WINDOW_MAX_SLOW', 'WINDOW_MAX_VERY_SLOW')
+        orig = {a: getattr(M.RNS.Resource, a) for a in attrs}
+        try:
+            obj._apply_resource_window_cap()
+            for a in attrs:
+                self.assertLessEqual(getattr(M.RNS.Resource, a), 2)
+        finally:
+            for a, v in orig.items():
+                setattr(M.RNS.Resource, a, v)
+
     def test_display_name_resolution(self):
         obj = M.Messenger.__new__(M.Messenger)
         obj.storagepath = self.tmp

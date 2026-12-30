@@ -2943,7 +2943,6 @@
 
                 let changed = false;
                 let added = false;
-                const statusRank = { sending: 0, queued: 0, pending: 0, sent: 1, delivered: 2, failed: 2 };
                 fetched.forEach(msg => {
                     if (!msg.hash) return;
                     const existing = byHash.get(msg.hash);
@@ -2957,9 +2956,10 @@
                     // messaggi già in memoria: una delivery_update può andare
                     // persa (es. arrivata mentre la conversazione non era quella
                     // aperta) e lo stato "delivered" deve comunque comparire.
-                    const localRank = statusRank[existing.status] || 0;
-                    const fetchedRank = statusRank[msg.status] || 0;
-                    if (msg.status && fetchedRank >= localRank && msg.status !== existing.status) {
+                    // Non declassare un invio in corso: applica solo gli stati
+                    // finali (delivered/failed) e non trasformare "sending"
+                    // in "sent" mentre il file e' ancora in trasferimento.
+                    if ((msg.status === 'delivered' || msg.status === 'failed') && msg.status !== existing.status) {
                         existing.status = msg.status;
                         changed = true;
                     }

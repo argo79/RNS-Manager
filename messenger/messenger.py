@@ -313,6 +313,7 @@ class Messenger:
         self.db_lock = threading.Lock()
         self.config = self._load_config()
         self.rns = get_reticulum()
+        self._apply_resource_window_cap()
         
         if identity_path and os.path.exists(identity_path):
             self.identity_path = identity_path
@@ -897,6 +898,7 @@ class Messenger:
             "announce_aspects": list(DEFAULT_ANNOUNCE_ASPECTS),
             "stamp_cost": 0,
             "announce_interval": 1800,
+            "resource_window_max": 4,
             "try_propagation_on_fail": True,
             # 🔴 OPZIONI POSIZIONE
             "location_source": "fixed",  # "fixed" o "gpsd"
@@ -1052,6 +1054,28 @@ class Messenger:
                 self.set_propagation_node(node_hash)
             except Exception as e:
                 print(f"❌ Errore propagation node: {e}")
+
+    def _apply_resource_window_cap(self):
+        """Limita la finestra dei trasferimenti Resource (pacing).
+
+        Su RNode (specie via bridge TCP, RTT basso) RNS puo' classificare il
+        link come "veloce" e aprire una finestra fino a WINDOW_MAX_FAST
+        pacchetti in volo, saturando il buffer TX del RNode e bloccandone il
+        firmware. Qui riduciamo il tetto massimo della finestra.
+        """
+        try:
+            cap = int(self.config.get('resource_window_max', 4))
+        except Exception:
+            cap = 4
+        if cap <= 0:
+            return
+        for attr in ('WINDOW_MAX', 'WINDOW_MAX_FAST', 'WINDOW_MAX_SLOW', 'WINDOW_MAX_VERY_SLOW'):
+            try:
+                current = getattr(RNS.Resource, attr, None)
+                if current is not None and current > cap:
+                    setattr(RNS.Resource, attr, cap)
+            except Exception:
+                pass
 
     def _choose_identity(self):
         identities = []
@@ -3005,7 +3029,7 @@ class Messenger:
                         if msg_hash in self.progress_callbacks:
                             progress_data = {
                                 'hash': msg_hash,
-                                'progress': msg.progress,
+                                'progress': int(round(msg.progress * 100)),
                                 'state': msg.state,
                                 'delivery_attempts': msg.delivery_attempts,
                                 'status': 'transferring',

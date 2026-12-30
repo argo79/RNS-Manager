@@ -274,7 +274,7 @@ class InlineJavascriptTests(unittest.TestCase):
         # (delivered/failed) anche dei messaggi gia' in memoria, cosi' una
         # delivery_update persa non lascia il messaggio bloccato su "sent".
         source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
-        self.assertIn('statusRank', source)
+        self.assertIn("msg.status === 'delivered' || msg.status === 'failed'", source)
         self.assertIn('existing.status = msg.status', source)
         self.assertIn('existing.delivered_at = msg.delivered_at', source)
 
