@@ -144,6 +144,48 @@ class MessengerRouteTests(unittest.TestCase):
     def tearDown(self):
         chat.messenger = None
 
+    def test_periodic_announce_calls_announce(self):
+        # Il ri-annuncio periodico deve chiamare messenger.announce() per
+        # mantenere freschi i percorsi verso i peer.
+        orig_messenger = chat.messenger
+        orig_thread = chat._periodic_announce_thread
+        calls = []
+
+        class FakeMessenger:
+            def announce(self):
+                calls.append(1)
+
+        state = {'n': 0}
+
+        def fake_sleep(_):
+            state['n'] += 1
+            if state['n'] >= 2:
+                raise SystemExit
+
+        try:
+            chat.messenger = FakeMessenger()
+            chat._periodic_announce_thread = None
+            with mock.patch.dict(os.environ, {'LXMF_ANNOUNCE_INTERVAL': '1'}), \
+                    mock.patch.object(chat.time, 'sleep', side_effect=fake_sleep):
+                chat.start_periodic_announce()
+                thread = chat._periodic_announce_thread
+                self.assertIsNotNone(thread)
+                thread.join(timeout=2)
+            self.assertGreaterEqual(len(calls), 1)
+        finally:
+            chat.messenger = orig_messenger
+            chat._periodic_announce_thread = orig_thread
+
+    def test_periodic_announce_disabled_when_zero(self):
+        orig_thread = chat._periodic_announce_thread
+        try:
+            chat._periodic_announce_thread = None
+            with mock.patch.dict(os.environ, {'LXMF_ANNOUNCE_INTERVAL': '0'}):
+                chat.start_periodic_announce()
+            self.assertIsNone(chat._periodic_announce_thread)
+        finally:
+            chat._periodic_announce_thread = orig_thread
+
     def test_web_hardening(self):
         self.assertEqual(self.client.get('/', headers={'Host': 'evil.example'}).status_code, 403)
         response = self.client.get('/', headers={'Host': 'localhost'})

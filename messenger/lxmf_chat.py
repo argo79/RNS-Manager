@@ -772,6 +772,44 @@ def stop_telephony():
         telephony = None
 
 
+_periodic_announce_thread = None
+
+
+def start_periodic_announce():
+    """Ri-annuncia periodicamente la destinazione di delivery.
+
+    Un annuncio inviato solo all'avvio puo' andare perso o scadere: i peer
+    finiscono con un percorso (path) vecchio e i loro messaggi non ci
+    raggiungono piu'. Il ri-annuncio periodico mantiene freschi percorso e
+    metadati (stamp_cost, display name). Intervallo in secondi da
+    LXMF_ANNOUNCE_INTERVAL (default 600); <=0 disabilita.
+    """
+    global _periodic_announce_thread
+    if _periodic_announce_thread is not None and _periodic_announce_thread.is_alive():
+        return
+    try:
+        interval = int(os.environ.get('LXMF_ANNOUNCE_INTERVAL', '600'))
+    except Exception:
+        interval = 600
+    if interval <= 0:
+        return
+
+    def _loop():
+        while True:
+            time.sleep(interval)
+            current = messenger
+            if current is not None:
+                try:
+                    current.announce()
+                except Exception as e:
+                    print(f"⚠️ Errore annuncio periodico: {e}")
+
+    _periodic_announce_thread = threading.Thread(
+        target=_loop, daemon=True, name='periodic-announce'
+    )
+    _periodic_announce_thread.start()
+
+
 def create_messenger(identity_file=None, display_name=None):
     """Crea una nuova istanza del messenger con l'identità specificata"""
     global messenger
@@ -802,6 +840,7 @@ def create_messenger(identity_file=None, display_name=None):
             messenger.message_callback = message_callback
             messenger.announce_callback = announce_callback
             messenger.announce()
+            start_periodic_announce()
         start_telephony()
         
         print(f"✅ Messenger inizializzato: {messenger.display_name}")
