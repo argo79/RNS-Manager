@@ -4,6 +4,11 @@
 # Web framework
 Flask>=2.3,<4
 Flask-SocketIO>=5.3
+# Trasporto WebSocket per Socket.IO in modalita' "threading" (senza eventlet/gevent,
+# che farebbero monkey-patching e romperebbero RNS). Senza questo pacchetto
+# Flask-SocketIO disattiva il WebSocket e usa solo long-polling: il pallino
+# in alto resta rosso e gli aggiornamenti realtime non arrivano.
+simple-websocket>=1.3
 
 # Reticulum stack
 rns>=1.0.0

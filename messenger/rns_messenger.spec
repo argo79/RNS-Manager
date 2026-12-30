@@ -13,6 +13,7 @@ hiddenimports = [
     'socketio',
     'engineio',
     'engineio.async_drivers.threading',
+    'simple_websocket',
     'core.reticulum_config',
     'lxst_telephony',
     'lxst_telephony.bridge',
