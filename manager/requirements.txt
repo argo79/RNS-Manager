@@ -12,3 +12,5 @@ pywebview>=5.0
 # PyGObject serve solo su Linux/macOS; su Windows pywebview usa WebView2.
 # Su Linux con girepository-1.0 (es. Ubuntu con libgirepository1.0-dev) usare PyGObject < 3.52.
 PyGObject>=3.42,<3.52; sys_platform != "win32"
+# pycairo: richiesto da gi (Gtk/WebKit2, finestra nativa) su Linux/macOS.
+pycairo>=1.25; sys_platform != "win32"

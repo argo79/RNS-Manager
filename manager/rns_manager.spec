@@ -65,6 +65,16 @@ if sys.platform != 'win32':
             _path = os.path.join(_base, _typelib)
             if os.path.isfile(_path):
                 datas.append((_path, 'girepository-1.0'))
+    # pycairo: gi (Gtk/WebKit2) lo importa in modo lazy tramite
+    # gi.require_foreign('cairo'); senza collect_all l'analisi statica di
+    # PyInstaller non lo include e la finestra nativa fallisce con errore cairo.
+    try:
+        tmp_ret = collect_all('cairo')
+        datas += tmp_ret[0]
+        binaries += tmp_ret[1]
+        hiddenimports += tmp_ret[2]
+    except Exception as exc:
+        print(f'[WARN] pycairo non raccolto: {exc}')
 
 # Evita che l'ambiente di build trascini dipendenze non usate.
 # numpy/astroid/pylint erano la causa del .run da 107 MB.

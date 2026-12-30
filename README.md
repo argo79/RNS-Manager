@@ -40,6 +40,28 @@ RNS-Manager/
 
 ## 🚀 Quick start
 
+### Prerequisiti di sistema (Linux/Ubuntu)
+
+Per eseguire da sorgente o ricompilare i `.run` servono alcune librerie di sistema (GTK/WebKit, gobject-introspection, cairo, audio):
+
+```bash
+./scripts/install_deps.sh
+# oppure manualmente:
+sudo apt install -y python3-dev python3-venv python3-pip pkg-config build-essential \
+    libgirepository1.0-dev libgtk-3-dev libcairo2-dev gobject-introspection \
+    gir1.2-webkit2-4.1 ffmpeg
+```
+
+Per l'esecuzione da sorgente si consiglia una virtualenv:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r manager/requirements.txt      # Manager
+.venv/bin/pip install -r messenger/requirements.txt    # Messenger
+```
+
+> I `.run` preconfezionati (Release) includono gia' le dipendenze Python (inclusi PyGObject e pycairo) e funzionano su Ubuntu 24.04+; sul sistema serve solo `gir1.2-webkit2-4.1` per la finestra nativa.
+
 ### Manager (Identity Manager + Monitor)
 
 ```bash
