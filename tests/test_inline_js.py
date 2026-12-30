@@ -278,6 +278,14 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertIn('existing.status = msg.status', source)
         self.assertIn('existing.delivered_at = msg.delivered_at', source)
 
+    def test_messenger_peer_permission_toggles(self):
+        # Pulsanti per contatto per concedere telemetria/comandi al peer.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertIn('togglePeerPermission', source)
+        self.assertIn("'allow_telemetry'", source)
+        self.assertIn("'allow_commands'", source)
+        self.assertIn('/api/peer/update', source)
+
     def test_messenger_uptime_humanized(self):
         # L'uptime della telemetria ricevuta ("Uptime: 65762s") va mostrato
         # in giorni/ore/minuti/secondi invece che in secondi grezzi.

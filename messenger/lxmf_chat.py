@@ -87,7 +87,7 @@ except Exception as e:
 try:
     from version import APP_VERSION
 except ImportError:
-    APP_VERSION = "1.3.3"
+    APP_VERSION = "1.4.0"
 
 # 🔴 COSTANTI LXMF
 FIELD_TELEMETRY = 0x02
@@ -781,16 +781,25 @@ def start_periodic_announce():
     Un annuncio inviato solo all'avvio puo' andare perso o scadere: i peer
     finiscono con un percorso (path) vecchio e i loro messaggi non ci
     raggiungono piu'. Il ri-annuncio periodico mantiene freschi percorso e
-    metadati (stamp_cost, display name). Intervallo in secondi da
-    LXMF_ANNOUNCE_INTERVAL (default 600); <=0 disabilita.
+    metadati (stamp_cost, display name). Intervallo in secondi, con
+    priorita': config.json (announce_interval) poi env LXMF_ANNOUNCE_INTERVAL;
+    default 1800 (30 min); <=0 disabilita.
     """
     global _periodic_announce_thread
     if _periodic_announce_thread is not None and _periodic_announce_thread.is_alive():
         return
-    try:
-        interval = int(os.environ.get('LXMF_ANNOUNCE_INTERVAL', '600'))
-    except Exception:
-        interval = 600
+    interval = 1800
+    if messenger is not None:
+        try:
+            interval = int(messenger.config.get('announce_interval', 1800))
+        except Exception:
+            interval = 1800
+    env_value = os.environ.get('LXMF_ANNOUNCE_INTERVAL')
+    if env_value is not None:
+        try:
+            interval = int(env_value)
+        except Exception:
+            pass
     if interval <= 0:
         return
 

@@ -152,6 +152,8 @@ class MessengerRouteTests(unittest.TestCase):
         calls = []
 
         class FakeMessenger:
+            config = {'announce_interval': 1800}
+
             def announce(self):
                 calls.append(1)
 
@@ -172,6 +174,27 @@ class MessengerRouteTests(unittest.TestCase):
                 self.assertIsNotNone(thread)
                 thread.join(timeout=2)
             self.assertGreaterEqual(len(calls), 1)
+        finally:
+            chat.messenger = orig_messenger
+            chat._periodic_announce_thread = orig_thread
+
+    def test_periodic_announce_disabled_by_config(self):
+        # announce_interval: 0 nel config.json disabilita il ri-annuncio.
+        orig_messenger = chat.messenger
+        orig_thread = chat._periodic_announce_thread
+
+        class FakeMessenger:
+            config = {'announce_interval': 0}
+
+            def announce(self):
+                pass
+
+        try:
+            chat.messenger = FakeMessenger()
+            chat._periodic_announce_thread = None
+            os.environ.pop('LXMF_ANNOUNCE_INTERVAL', None)
+            chat.start_periodic_announce()
+            self.assertIsNone(chat._periodic_announce_thread)
         finally:
             chat.messenger = orig_messenger
             chat._periodic_announce_thread = orig_thread

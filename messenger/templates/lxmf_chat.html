@@ -2451,6 +2451,39 @@
             updatePeerGroup(peerHash, groups);
         }
 
+        async function togglePeerPermission(peerHash, field) {
+            const peer = peers.find(p => p.hash === peerHash);
+            if (!peer) return;
+            const current = !!(field === 'allow_telemetry' ? peer.allow_telemetry : peer.allow_commands);
+            const next = !current;
+            if (field === 'allow_telemetry') peer.allow_telemetry = next;
+            else peer.allow_commands = next;
+            if (currentPeer && currentPeer.hash === peerHash) {
+                if (field === 'allow_telemetry') currentPeer.allow_telemetry = next;
+                else currentPeer.allow_commands = next;
+            }
+            displayPeers();
+            try {
+                const response = await fetch('/api/peer/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ identity_hash: peerHash, [field]: next })
+                });
+                const data = await response.json();
+                if (!data.success) throw new Error(data.error || 'Errore aggiornamento');
+                showTransferStats(next ? '✅ Permesso concesso' : '🚫 Permesso revocato');
+            } catch (error) {
+                if (field === 'allow_telemetry') peer.allow_telemetry = current;
+                else peer.allow_commands = current;
+                if (currentPeer && currentPeer.hash === peerHash) {
+                    if (field === 'allow_telemetry') currentPeer.allow_telemetry = current;
+                    else currentPeer.allow_commands = current;
+                }
+                displayPeers();
+                showTransferStats(`⚠️ ${error.message}`);
+            }
+        }
+
         async function copyHash(hash) {
             try {
                 await navigator.clipboard.writeText(hash);
@@ -2652,6 +2685,11 @@
                         const active = groups.includes(group);
                         return `<button class="peer-group-btn ${active ? 'active' : ''}" onclick="togglePeerGroup('${escapeJsString(peer.hash)}', '${group}', event)" style="padding: 2px 6px; border-radius: 4px; background: ${active ? info.color : '#2a3142'}; color: white; border: none; cursor: pointer; font-size: 0.7rem;" title="${escapeHtml(t(`peer_group_${group}`))}">${info.icon}</button>`;
                     }).join('') : '';
+                const permissionButtons = isDeliveryAspect() ? [
+                    { field: 'allow_telemetry', icon: '📊', label: 'Telemetria', active: !!peer.allow_telemetry },
+                    { field: 'allow_commands', icon: '⌨️', label: 'Comandi', active: !!peer.allow_commands }
+                ].map(p => `<button class="peer-perm-btn ${p.active ? 'active' : ''}" onclick="event.stopPropagation(); togglePeerPermission('${escapeJsString(peer.hash)}', '${p.field}')" style="padding: 3px 8px; border-radius: 4px; background: ${p.active ? '#4caf5020' : '#2a3142'}; color: ${p.active ? '#4caf50' : '#8a9bb5'}; border: 1px solid ${p.active ? '#4caf50' : '#3a4252'}; cursor: pointer; font-size: 0.7rem;" title="${p.active ? 'Nega' : 'Consenti'} ${p.label}">${p.icon} ${p.label}</button>`).join(' ') : '';
+
 
                 const propagationAction = isPropagationAspect
                     ? `<button type="button" class="peer-propagation-action ${isCurrentPropagation ? 'current' : ''}"
@@ -2705,6 +2743,7 @@
                                         ${groupButtons}
                                     </div>
                                 ` : ''}
+                                ${permissionButtons ? `<div class="peer-perm-tags" style="display:flex; gap:4px; margin-top:6px; flex-wrap:wrap;">${permissionButtons}</div>` : ''}
                                 <div class="peer-signal" style="font-size:0.7rem; margin-top:4px;">${signalString}</div>
                                 <div class="peer-time" style="font-size:0.6rem; color:#8a9bb5; margin-top:2px;">🕐 ${lastSeenStr}</div>
                             </div>

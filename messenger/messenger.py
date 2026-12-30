@@ -896,6 +896,7 @@ class Messenger:
             "preferred_audio": "c2_3200",
             "announce_aspects": list(DEFAULT_ANNOUNCE_ASPECTS),
             "stamp_cost": 0,
+            "announce_interval": 1800,
             "try_propagation_on_fail": True,
             # 🔴 OPZIONI POSIZIONE
             "location_source": "fixed",  # "fixed" o "gpsd"
