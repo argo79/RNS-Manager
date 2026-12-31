@@ -278,6 +278,17 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertIn('existing.status = msg.status', source)
         self.assertIn('existing.delivered_at = msg.delivered_at', source)
 
+    def test_messenger_unread_panel_and_global_note(self):
+        # La campanella apre i messaggi non letti (non le impostazioni) e il
+        # config avverte che le spunte globali annullano i pulsanti per-contatto.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertIn('unreadPanel', source)
+        self.assertIn('toggleUnreadPanel', source)
+        self.assertIn('renderUnreadPanel', source)
+        self.assertIn('openUnreadPeer', source)
+        self.assertIn('openNotificationSettingsFromPanel', source)
+        self.assertIn('globalPermissionNote', source)
+
     def test_messenger_peer_permission_ui(self):
         # Icone compatte, filtro permessi e riprova su failed.
         source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')

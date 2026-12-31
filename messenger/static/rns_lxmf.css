@@ -2747,3 +2747,94 @@ body {
     background: #1f3b2a;
     color: #eaf3ff;
 }
+
+/* Pannello messaggi non letti (campanella) */
+.unread-panel {
+    position: fixed;
+    top: 64px;
+    right: 18px;
+    width: 320px;
+    max-height: 60vh;
+    overflow-y: auto;
+    background: #121722;
+    border: 1px solid #2a3142;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px #0008;
+    z-index: 10050;
+    padding: 8px;
+}
+.unread-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #e6edf7;
+    margin-bottom: 6px;
+}
+.unread-panel-close {
+    background: transparent;
+    border: none;
+    color: #8a9bb5;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+.unread-panel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.unread-empty {
+    font-size: 0.75rem;
+    color: #8a9bb5;
+    padding: 8px;
+    text-align: center;
+}
+.unread-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    background: #1a1f2e;
+    border: 1px solid #2a3142;
+    border-radius: 6px;
+    color: #e6edf7;
+    cursor: pointer;
+    font-size: 0.78rem;
+    text-align: left;
+}
+.unread-row:hover {
+    background: #222a3b;
+}
+.unread-row-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.unread-row-count {
+    background: #4c9aff;
+    color: #fff;
+    border-radius: 10px;
+    padding: 1px 7px;
+    font-size: 0.68rem;
+}
+.unread-panel-foot {
+    margin-top: 8px;
+    border-top: 1px solid #2a3142;
+    padding-top: 6px;
+}
+.unread-panel-settings {
+    width: 100%;
+    padding: 6px;
+    background: #1a1f2e;
+    border: 1px solid #2a3142;
+    border-radius: 6px;
+    color: #8a9bb5;
+    cursor: pointer;
+    font-size: 0.72rem;
+}
+.unread-panel-settings:hover {
+    background: #2a3142;
+    color: #e6edf7;
+}

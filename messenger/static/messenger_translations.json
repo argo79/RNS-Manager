@@ -262,7 +262,8 @@
     "peer_contacts_filter_title": "Mostra o nascondi i contatti LXMF",
     "peer_announce_initial": "📢 0 annunci",
     "peer_count_label": "peer",
-    "config_current_propagation": "✅ Nodo attuale: {hash}"
+    "config_current_propagation": "✅ Nodo attuale: {hash}",
+    "unread_panel_title": "🔔 Messaggi non letti"
   },
   "en": {
     "app_title": "RNS Messenger",
@@ -527,7 +528,8 @@
     "peer_contacts_filter_title": "Show or hide LXMF contacts",
     "peer_announce_initial": "📢 0 announcements",
     "peer_count_label": "peers",
-    "config_current_propagation": "✅ Current node: {hash}"
+    "config_current_propagation": "✅ Current node: {hash}",
+    "unread_panel_title": "🔔 Unread messages"
   },
   "fr": {
     "app_title": "RNS Messenger",
@@ -792,7 +794,8 @@
     "peer_contacts_filter_title": "Afficher ou masquer les contacts LXMF",
     "peer_announce_initial": "📢 0 annonces",
     "peer_count_label": "peers",
-    "config_current_propagation": "✅ Nœud actuel : {hash}"
+    "config_current_propagation": "✅ Nœud actuel : {hash}",
+    "unread_panel_title": "🔔 Messages non lus"
   },
   "es": {
     "app_title": "RNS Messenger",
@@ -1057,7 +1060,8 @@
     "peer_contacts_filter_title": "Mostrar u ocultar LXMF contactos",
     "peer_announce_initial": "📢 0 anuncios",
     "peer_count_label": "peers",
-    "config_current_propagation": "✅ Nodo actual: {hash}"
+    "config_current_propagation": "✅ Nodo actual: {hash}",
+    "unread_panel_title": "🔔 Mensajes no leídos"
   },
   "de": {
     "app_title": "RNS Messenger",
@@ -1322,7 +1326,8 @@
     "peer_contacts_filter_title": "LXMF-Kontakte ein- oder ausblenden",
     "peer_announce_initial": "📢 0 Ankündigungen",
     "peer_count_label": "peers",
-    "config_current_propagation": "✅ Aktueller Knoten: {hash}"
+    "config_current_propagation": "✅ Aktueller Knoten: {hash}",
+    "unread_panel_title": "🔔 Ungelesene Nachrichten"
   },
   "pt": {
     "app_title": "RNS Messenger",
@@ -1587,7 +1592,8 @@
     "peer_contacts_filter_title": "Mostrar ou ocultar contatos LXMF",
     "peer_announce_initial": "📢 0 anúncios",
     "peer_count_label": "peers",
-    "config_current_propagation": "✅ Nó atual: {hash}"
+    "config_current_propagation": "✅ Nó atual: {hash}",
+    "unread_panel_title": "🔔 Mensagens não lidas"
   },
   "ru": {
     "app_title": "RNS Messenger",
@@ -1852,7 +1858,8 @@
     "peer_contacts_filter_title": "Показать или скрыть контакты LXMF",
     "peer_announce_initial": "📢 0 объявлений",
     "peer_count_label": "peers",
-    "config_current_propagation": "✅ Текущий узел: {hash}"
+    "config_current_propagation": "✅ Текущий узел: {hash}",
+    "unread_panel_title": "🔔 Непрочитанные сообщения"
   },
   "zh": {
     "app_title": "RNS Messenger",
@@ -2117,7 +2124,8 @@
     "peer_contacts_filter_title": "显示或隐藏 LXMF 联系人",
     "peer_announce_initial": "📢 0 条公告",
     "peer_count_label": "peers",
-    "config_current_propagation": "✅ 当前节点：{hash}"
+    "config_current_propagation": "✅ 当前节点：{hash}",
+    "unread_panel_title": "🔔 未读消息"
   },
   "ja": {
     "app_title": "RNS Messenger",
@@ -2382,7 +2390,8 @@
     "peer_contacts_filter_title": "LXMF 連絡先の表示または非表示",
     "peer_announce_initial": "📢 0 件のお知らせ",
     "peer_count_label": "peers",
-    "config_current_propagation": "✅ 現在のノード: {hash}"
+    "config_current_propagation": "✅ 現在のノード: {hash}",
+    "unread_panel_title": "🔔 未読メッセージ"
   },
   "ar": {
     "app_title": "RNS Messenger",
@@ -2647,7 +2656,8 @@
     "peer_contacts_filter_title": "إظهار أو إخفاء جهات اتصال LXMF",
     "peer_announce_initial": "📢 0 اعلانات",
     "peer_count_label": "peers",
-    "config_current_propagation": "✅ العقدة الحالية: {hash}"
+    "config_current_propagation": "✅ العقدة الحالية: {hash}",
+    "unread_panel_title": "🔔 رسائل غير مقروءة"
   },
   "hi": {
     "app_title": "RNS Messenger",
@@ -2912,7 +2922,8 @@
     "peer_contacts_filter_title": "LXMF संपर्क दिखाएँ या छिपाएँ",
     "peer_announce_initial": "📢 0 घोषणाएँ",
     "peer_count_label": "peers",
-    "config_current_propagation": "✅ वर्तमान नोड: {hash}"
+    "config_current_propagation": "✅ वर्तमान नोड: {hash}",
+    "unread_panel_title": "🔔 अपठित संदेश"
   },
   "bn": {
     "app_title": "RNS Messenger",
@@ -3177,7 +3188,8 @@
     "peer_contacts_filter_title": "LXMF পরিচিতি দেখান বা লুকান",
     "peer_announce_initial": "📢 0 ঘোষণা",
     "peer_count_label": "peers",
-    "config_current_propagation": "✅ বর্তমান নোড: {hash}"
+    "config_current_propagation": "✅ বর্তমান নোড: {hash}",
+    "unread_panel_title": "🔔 অপঠিত বার্তা"
   },
   "ur": {
     "app_title": "RNS Messenger",
@@ -3442,7 +3454,8 @@
     "peer_contacts_filter_title": "LXMF رابطے دکھائیں یا چھپائیں۔",
     "peer_announce_initial": "📢 0 اعلانات",
     "peer_count_label": "peers",
-    "config_current_propagation": "✅ موجودہ نوڈ: {hash}"
+    "config_current_propagation": "✅ موجودہ نوڈ: {hash}",
+    "unread_panel_title": "🔔 غیر پڑھے پیغامات"
   },
   "tr": {
     "app_title": "RNS Messenger",
@@ -3707,7 +3720,8 @@
     "peer_contacts_filter_title": "LXMF kişilerini göster veya gizle",
     "peer_announce_initial": "📢 0 duyuru",
     "peer_count_label": "peers",
-    "config_current_propagation": "✅ Geçerli düğüm: {hash}"
+    "config_current_propagation": "✅ Geçerli düğüm: {hash}",
+    "unread_panel_title": "🔔 Okunmamış mesajlar"
   },
   "pl": {
     "app_title": "RNS Messenger",
@@ -3972,6 +3986,7 @@
     "peer_contacts_filter_title": "Pokaż lub ukryj kontakty LXMF",
     "peer_announce_initial": "📢 0 ogłoszeń",
     "peer_count_label": "peers",
-    "config_current_propagation": "✅ Aktualny węzeł: {hash}"
+    "config_current_propagation": "✅ Aktualny węzeł: {hash}",
+    "unread_panel_title": "🔔 Nieprzeczytane wiadomości"
   }
 }

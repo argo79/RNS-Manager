@@ -52,6 +52,17 @@
         </div>
     </div>
 
+    <div id="unreadPanel" class="unread-panel" style="display:none;" onclick="event.stopPropagation()">
+        <div class="unread-panel-head">
+            <strong>🔔 Messaggi non letti</strong>
+            <button type="button" class="unread-panel-close" onclick="closeUnreadPanel()">✕</button>
+        </div>
+        <div id="unreadPanelList" class="unread-panel-list"></div>
+        <div class="unread-panel-foot">
+            <button type="button" class="unread-panel-settings" onclick="openNotificationSettingsFromPanel()">⚙️ Impostazioni notifiche</button>
+        </div>
+    </div>
+
     <div id="rnsStatusModal" class="rns-status-modal" style="display:none;" onclick="closeRnsStatus(event)">
         <div class="rns-status-card" onclick="event.stopPropagation()">
             <div class="rns-status-head">
@@ -100,7 +111,7 @@
                         <option value="pl">🇵🇱 Polski</option>
                     </select>
                     <button id="rnsStatusBtn" class="lxmf-header-btn" onclick="openRnsStatus()" title="Stato RNS" data-i18n-title="rns_status_open_title" data-i18n="rns_status_button">📶 STATO RNS</button>
-                    <button id="notificationSettingsBtn" class="lxmf-header-btn" onclick="openNotificationSettings()" title="Notifiche" data-i18n-title="notification_settings_title">🔔<span id="notificationBellBadge" class="notification-bell-badge" style="display:none;">0</span></button>
+                    <button id="notificationSettingsBtn" class="lxmf-header-btn" onclick="toggleUnreadPanel(event)" title="Messaggi non letti" data-i18n-title="unread_panel_title">🔔<span id="notificationBellBadge" class="notification-bell-badge" style="display:none;">0</span></button>
                     <button id="announceButton" class="lxmf-header-btn" onclick="announceIdentity()" style="background:#4c9aff; color:#fff;" title="Invia un annuncio della mia identità" data-i18n-title="header_announce_title" data-i18n="header_announce">📢 ANNOUNCIA</button>
                     <button id="changeIdentityBtn" class="lxmf-header-btn" onclick="showIdentityPanel()" title="Cambia identità" data-i18n-title="header_change_identity_title" data-i18n="header_change_identity">🔄 CAMBIA IDENTITÀ</button>
                     <button id="exitButton" class="lxmf-header-btn exit" onclick="exitApp()" title="Arresta il server e chiudi" data-i18n-title="header_exit_title" data-i18n="header_exit">⏻ ESCI</button>
@@ -405,6 +416,9 @@
 
                             <div class="config-section checkbox">
                                 <label><input type="checkbox" id="allowRemoteCommands"> <span data-i18n="config_allow_commands">🎮 Consenti comandi remoti</span></label>
+                            </div>
+                            <div id="globalPermissionNote" style="font-size:0.7rem; color:#ffaa00; margin:2px 0 6px 0; line-height:1.35;">
+                                ⚠️ Queste spunte valgono per <b>tutti</b> i peer e <b>annullano</b> i pulsanti 📊/⌨️ dei singoli contatti. Lasciale <b>disattivate</b> per usare solo i permessi per-contatto.
                             </div>
 
                             <div id="telemetryDiagnostics" style="margin:10px 0; padding:8px; background:#1a1f2e; border-left:3px solid #ffaa00; border-radius:4px; font-size:0.75rem; color:#8a9bb5;" data-i18n="config_telemetry_loading">
@@ -845,6 +859,59 @@
             bind('notifVolume', 'volume', value => Number(value));
         }
 
+        function toggleUnreadPanel(event) {
+            if (event) event.stopPropagation();
+            const panel = document.getElementById('unreadPanel');
+            if (!panel) return;
+            if (panel.style.display === 'block') { panel.style.display = 'none'; return; }
+            renderUnreadPanel();
+            panel.style.display = 'block';
+        }
+
+        function closeUnreadPanel() {
+            const panel = document.getElementById('unreadPanel');
+            if (panel) panel.style.display = 'none';
+        }
+
+        function renderUnreadPanel() {
+            const list = document.getElementById('unreadPanelList');
+            if (!list) return;
+            const entries = Object.entries(unreadCounts).filter(([, n]) => Number(n) > 0);
+            if (!entries.length) {
+                list.innerHTML = '<div class="unread-empty">Nessun messaggio non letto</div>';
+                return;
+            }
+            const rows = entries.map(([key, count]) => {
+                const peer = (peers || []).find(p => p.hash === key || p.dest_hash === key)
+                    || (mapPeers || []).find(p => p.hash === key || p.dest_hash === key) || null;
+                const name = (peer && peer.name) || String(key).substring(0, 8);
+                const dest = (peer && (peer.dest_hash || peer.hash)) || key;
+                return { key, count: Number(count), name, dest };
+            }).sort((a, b) => b.count - a.count);
+            list.innerHTML = rows.map(r => `
+                <button type="button" class="unread-row" onclick="openUnreadPeer('${escapeJsString(r.dest)}', '${escapeJsString(r.key)}')">
+                    <span class="unread-row-name">${escapeHtml(r.name)}</span>
+                    <span class="unread-row-count">${r.count}</span>
+                </button>`).join('');
+        }
+
+        function openUnreadPeer(destHash, unreadKey) {
+            closeUnreadPanel();
+            const match = (peers || []).find(p =>
+                p.hash === unreadKey || p.dest_hash === unreadKey || p.hash === destHash || p.dest_hash === destHash)
+                || (mapPeers || []).find(p =>
+                p.hash === unreadKey || p.dest_hash === unreadKey || p.hash === destHash || p.dest_hash === destHash);
+            if (match && typeof selectPeer === 'function') {
+                selectPeer(match.hash, match.dest_hash || match.hash);
+            }
+            if (typeof markPeerRead === 'function') markPeerRead(unreadKey);
+        }
+
+        function openNotificationSettingsFromPanel() {
+            closeUnreadPanel();
+            openNotificationSettings();
+        }
+
         function openNotificationSettings() {
             const modal = document.getElementById('notificationSettingsModal');
             if (modal) modal.style.display = 'flex';
@@ -1072,6 +1139,8 @@
 
         function updateUnreadUi() {
             const total = totalUnreadCount();
+            const upanel = document.getElementById('unreadPanel');
+            if (upanel && upanel.style.display === 'block' && typeof renderUnreadPanel === 'function') renderUnreadPanel();
             const badge = document.getElementById('notificationBellBadge');
             if (badge) {
                 badge.textContent = String(total);
@@ -1318,6 +1387,7 @@
                 schedulePeerRefresh(0);
             });
             document.getElementById('locationSource').addEventListener('change', toggleLocationFields);
+            document.addEventListener('click', () => { closeUnreadPanel(); });
 
             // Fallback HTTP: copre annunci/messaggi persi se Socket.IO è bloccato.
             setInterval(() => {
