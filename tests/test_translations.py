@@ -49,6 +49,13 @@ class TranslationTests(unittest.TestCase):
         self.assertIn('/static/messenger_translations.json', self.source)
         self.assertIn('rns_messenger_language', self.source)
 
+    def test_global_permission_note_is_translated(self):
+        # L'avviso sui permessi globali deve passare dal sistema di traduzione
+        # (data-i18n) e non essere scritto solo in italiano.
+        self.assertIn('data-i18n="global_permission_note"', self.source)
+        for lang, values in self.data.items():
+            self.assertTrue(values.get('global_permission_note', '').strip(), lang)
+
 
 if __name__ == '__main__':
     unittest.main()
