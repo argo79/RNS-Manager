@@ -36,7 +36,7 @@
         
         async function loadTranslations(lang) {
             try {
-                const response = await fetch('/static/index_translations.json');
+                const response = await fetch('/static/index_translations.json?v={{ version }}');
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = await response.json();
                 translations = data[lang] || data.it;
@@ -248,6 +248,33 @@
                 .replace(/'/g, '&#39;');
         }
         
+        let lastUpdateResult = null;
+
+        function renderUpdateStatus() {
+            const status = document.getElementById('updateStatus');
+            if (!status || !lastUpdateResult) return;
+            const data = lastUpdateResult;
+            if (data.error) {
+                status.innerHTML = '';
+                status.textContent = t('about_update_error');
+                status.style.color = '#f66';
+                return;
+            }
+            if (data.update_available) {
+                status.innerHTML = '';
+                const link = document.createElement('a');
+                link.href = data.url || '#';
+                link.target = '_blank';
+                link.textContent = t('about_update_available', { latest: data.latest || '' });
+                status.appendChild(link);
+                status.style.color = '#4c4';
+            } else {
+                status.innerHTML = '';
+                status.textContent = t('about_up_to_date');
+                status.style.color = '#4c4';
+            }
+        }
+
         function translatePage() {
             document.title = t('title');
             document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -279,6 +306,7 @@
                 const key = el.getAttribute('data-i18n-title');
                 el.title = t(key);
             });
+            renderUpdateStatus();
         }
         
         function translateDynamicContent() {
@@ -682,57 +710,49 @@
     <!-- INFO MODAL: versione, crediti arg0net, donazioni, aggiornamenti -->
     <div id="info-modal">
         <div class="modal-overlay" onclick="closeInfoModal()"></div>
-        <div class="modal-content" style="width: min(520px, 92%);">
+        <div class="modal-content" style="width: min(500px, 92%);">
             <div class="modal-header">
                 <h3>ⓘ <span data-i18n="about_info_title">Informazioni e crediti</span></h3>
                 <button class="modal-close" onclick="closeInfoModal()" title="Chiudi" data-i18n-title="close">✕</button>
             </div>
             <div class="modal-body">
-                <div class="info-row">
-                    <span class="info-label" data-i18n="about_version">Versione</span>
-                    <span class="info-value">v{{ version }}</span>
+                <div class="about-hero">
+                    <span class="about-app-name">RNID Identity Manager</span>
+                    <span class="about-version-pill">v{{ version }}</span>
                 </div>
-                <div class="info-row">
-                    <span class="info-label" data-i18n="about_developed_by">Sviluppato da arg0net</span>
-                    <span class="info-value">
-                        <a href="{{ repo_url }}" target="_blank" style="color: #4c4;">GitHub</a>
-                        · <a href="mailto:{{ email }}" style="color: #4c4;">{{ email }}</a>
-                    </span>
+                <div class="about-credits">
+                    <span data-i18n="about_developed_by">Sviluppato da arg0net</span>
+                    · <span data-i18n="mon_mit_license">Licenza MIT</span>
                 </div>
-                <div style="margin: 4px 0 10px; color: #444; font-size: 11px;" data-i18n="mon_mit_license">{{ license }} License</div>
+                <div class="about-links">
+                    <a href="{{ repo_url }}" target="_blank">GitHub</a>
+                    <a href="mailto:{{ email }}">{{ email }}</a>
+                </div>
 
-                <div style="margin: 14px 0 8px; color: #FF6B00; font-size: 12px;" data-i18n="mon_support_dev">☕ Supporta lo sviluppo:</div>
+                <div class="about-section-title" data-i18n="mon_support_dev">☕ Supporta lo sviluppo:</div>
                 {% if donations %}
-                <div class="info-row">
-                    <span class="info-label" style="color: #00A9FF;">XRP</span>
-                    <span class="info-value" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <code style="background: #111; padding: 2px 6px; border-radius: 2px; color: #4c4; font-family: monospace; font-size: 11px;">{{ donations.get('XRP', '') }}</code>
-                        <button type="button" class="modal-btn" style="flex: 0; min-width: auto; padding: 4px 10px;" onclick="copyInfoAddress(this)" data-i18n="copy">📋 Copia</button>
-                    </span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label" style="color: #FF6600;">XMR</span>
-                    <span class="info-value" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <code style="background: #111; padding: 2px 6px; border-radius: 2px; color: #4c4; font-family: monospace; font-size: 11px;">{{ donations.get('XMR', '') }}</code>
-                        <button type="button" class="modal-btn" style="flex: 0; min-width: auto; padding: 4px 10px;" onclick="copyInfoAddress(this)" data-i18n="copy">📋 Copia</button>
-                    </span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label" style="color: #aaa;">ETH</span>
-                    <span class="info-value" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <code style="background: #111; padding: 2px 6px; border-radius: 2px; color: #4c4; font-family: monospace; font-size: 11px;">{{ donations.get('ETH', '') }}</code>
-                        <button type="button" class="modal-btn" style="flex: 0; min-width: auto; padding: 4px 10px;" onclick="copyInfoAddress(this)" data-i18n="copy">📋 Copia</button>
-                    </span>
+                <div class="donate-list">
+                    <div class="donate-row">
+                        <span class="donate-coin" style="color: #00A9FF;">XRP</span>
+                        <span class="donate-addr" title="{{ donations.get('XRP', '') }}">{{ donations.get('XRP', '') }}</span>
+                        <button type="button" class="donate-copy" onclick="copyInfoAddress(this)" title="Copia" data-i18n-title="copy">📋</button>
+                    </div>
+                    <div class="donate-row">
+                        <span class="donate-coin" style="color: #FF6600;">XMR</span>
+                        <span class="donate-addr" title="{{ donations.get('XMR', '') }}">{{ donations.get('XMR', '') }}</span>
+                        <button type="button" class="donate-copy" onclick="copyInfoAddress(this)" title="Copia" data-i18n-title="copy">📋</button>
+                    </div>
+                    <div class="donate-row">
+                        <span class="donate-coin" style="color: #aaa;">ETH</span>
+                        <span class="donate-addr" title="{{ donations.get('ETH', '') }}">{{ donations.get('ETH', '') }}</span>
+                        <button type="button" class="donate-copy" onclick="copyInfoAddress(this)" title="Copia" data-i18n-title="copy">📋</button>
+                    </div>
                 </div>
                 {% endif %}
 
-                <div class="modal-actions" style="margin: 16px 0 0;">
-                    <button type="button" id="checkUpdateBtn" class="modal-btn" onclick="checkForUpdates()" data-i18n="about_check_update">🔍 Controlla aggiornamenti</button>
-                </div>
-                <div id="updateStatus" style="margin-top: 8px; font-size: 11px; color: #888;"></div>
-
-                <div class="modal-actions" style="margin: 16px 0 0;">
-                    <button type="button" class="modal-btn" onclick="closeInfoModal()" data-i18n="close">Chiudi</button>
+                <div class="about-update-row">
+                    <button type="button" id="checkUpdateBtn" class="about-update-btn" onclick="checkForUpdates()" data-i18n="about_check_update">🔍 Controlla aggiornamenti</button>
+                    <span id="updateStatus" class="about-status"></span>
                 </div>
             </div>
         </div>
@@ -1872,34 +1892,18 @@
             const status = document.getElementById('updateStatus');
             if (btn) btn.disabled = true;
             if (status) {
+                status.innerHTML = '';
                 status.textContent = t('about_checking_update');
                 status.style.color = '#888';
             }
             try {
                 const response = await fetch('/api/version?force=1');
                 const data = await response.json();
-                if (data.error) {
-                    if (status) { status.textContent = t('about_update_error'); status.style.color = '#f66'; }
-                    return;
-                }
-                if (data.update_available) {
-                    if (status) {
-                        status.innerHTML = '';
-                        const link = document.createElement('a');
-                        link.href = data.url || '#';
-                        link.target = '_blank';
-                        link.style.color = '#4c4';
-                        link.style.textDecoration = 'underline';
-                        link.textContent = t('about_update_available', { latest: data.latest || '' });
-                        status.appendChild(link);
-                        status.style.color = '#4c4';
-                    }
-                } else if (status) {
-                    status.textContent = t('about_up_to_date');
-                    status.style.color = '#4c4';
-                }
+                lastUpdateResult = data;
+                renderUpdateStatus();
             } catch (error) {
-                if (status) { status.textContent = t('about_update_error'); status.style.color = '#f66'; }
+                lastUpdateResult = { error: String(error) };
+                renderUpdateStatus();
             } finally {
                 if (btn) btn.disabled = false;
             }
@@ -1916,9 +1920,9 @@
         }
 
         function copyInfoAddress(btn) {
-            const row = btn ? btn.closest('.info-row') : null;
-            const code = row ? row.querySelector('code') : null;
-            const text = code ? code.textContent.trim() : '';
+            const row = btn ? btn.closest('.donate-row') : null;
+            const addr = row ? row.querySelector('.donate-addr') : null;
+            const text = addr ? addr.textContent.trim() : '';
             if (!text) return;
             const done = () => {
                 const old = btn.textContent;

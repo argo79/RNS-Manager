@@ -404,6 +404,13 @@ console.log('OK');
             self.assertIn('v{{ version }}', source, rel)
             self.assertIn('{{ email }}', source, rel)
             self.assertIn("donations.get('XRP'", source, rel)
+            # Stato aggiornamenti reattivo alla lingua (niente testo fisso)
+            self.assertIn('function renderUpdateStatus', source, rel)
+            self.assertIn('lastUpdateResult = data', source, rel)
+            self.assertIn('renderUpdateStatus();', source, rel)
+        # Cache-busting del JSON traduzioni nel Manager
+        index_source = (ROOT / 'manager/templates/index.html').read_text(encoding='utf-8')
+        self.assertIn('index_translations.json?v={{ version }}', index_source)
 
 
 if __name__ == '__main__':

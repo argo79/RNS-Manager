@@ -2838,3 +2838,28 @@ body {
     background: #2a3142;
     color: #e6edf7;
 }
+
+/* ============================================
+   ABOUT / INFO MODAL (tema rns-status-card)
+   ============================================ */
+.about-hero { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.about-app-name { font-size: 15px; font-weight: 600; color: #e6edf7; letter-spacing: 0.3px; }
+.about-version-pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #1a2a3a; color: #8ec2ff; border: 1px solid #2a3a55; }
+.about-credits { font-size: 12px; color: #9fb0c8; margin-bottom: 8px; }
+.about-credits strong { color: #e6edf7; font-weight: 600; }
+.about-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.about-links a { font-size: 11px; text-decoration: none; color: #4c9aff; border: 1px solid #2a3a55; padding: 3px 10px; border-radius: 999px; background: #141a26; }
+.about-links a:hover { background: #1c2740; color: #8ec2ff; }
+.about-section-title { margin: 12px 0 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 12px; color: #FFB366; }
+.donate-list { display: flex; flex-direction: column; gap: 6px; }
+.donate-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; background: rgba(0,0,0,0.28); }
+.donate-coin { font-size: 11px; font-weight: 700; min-width: 36px; flex-shrink: 0; }
+.donate-addr { flex: 1 1 auto; min-width: 0; font-family: monospace; font-size: 11px; color: #cfe0f5; word-break: break-all; line-height: 1.35; }
+.donate-copy { flex-shrink: 0; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #2a3a55; border-radius: 7px; background: #141a26; color: #9fb0c8; font-size: 14px; cursor: pointer; padding: 0; }
+.donate-copy:hover { background: #1c2740; color: #e6edf7; }
+.about-update-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); }
+.about-update-btn { font-size: 11px; padding: 6px 12px; border-radius: 7px; border: 1px solid #2a3a55; background: #141a26; color: #8ec2ff; font-family: inherit; cursor: pointer; }
+.about-update-btn:hover { background: #1c2740; }
+.about-update-btn:disabled { opacity: 0.6; cursor: default; }
+.about-status { font-size: 11px; color: #9fb0c8; }
+.about-status a { color: #7fe0a0; text-decoration: underline; }

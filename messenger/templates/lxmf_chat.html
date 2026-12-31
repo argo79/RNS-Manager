@@ -80,44 +80,50 @@
     </div>
 
     <div id="infoModal" class="rns-status-modal" style="display:none;" onclick="closeInfoModal(event)">
-        <div class="rns-status-card" onclick="event.stopPropagation()" style="width: min(520px, calc(100vw - 24px));">
+        <div class="rns-status-card" onclick="event.stopPropagation()" style="width: min(500px, calc(100vw - 24px));">
             <div class="rns-status-head">
                 <h3>ⓘ <span data-i18n="about_info_title">Informazioni e crediti</span></h3>
                 <button type="button" class="rns-status-close" onclick="closeInfoModal()" title="Chiudi" data-i18n-title="close">✕</button>
             </div>
-            <div class="rns-status-body" style="gap: 10px;">
-                <div style="font-size: 12px; color: #e6edf7;">
-                    <span data-i18n="about_version">Versione</span>: <strong>v{{ version }}</strong>
+            <div class="rns-status-body" style="overflow-y: auto;">
+                <div class="about-hero">
+                    <span class="about-app-name">RNS Messenger</span>
+                    <span class="about-version-pill">v{{ version }}</span>
+                </div>
+                <div class="about-credits">
+                    <span data-i18n="about_developed_by">Sviluppato da arg0net</span>
                     · <span data-i18n="about_mit_license">Licenza MIT</span>
                 </div>
-                <div style="font-size: 12px; color: #e6edf7;">
-                    <span data-i18n="about_developed_by">Sviluppato da arg0net</span> ·
-                    <a href="{{ repo_url }}" target="_blank" rel="noopener" style="color: #4c9aff;">GitHub</a> ·
-                    <a href="mailto:{{ email }}" style="color: #4c9aff;">{{ email }}</a>
+                <div class="about-links">
+                    <a href="{{ repo_url }}" target="_blank" rel="noopener">GitHub</a>
+                    <a href="mailto:{{ email }}">{{ email }}</a>
                 </div>
-                <div style="font-size: 12px; color: #FF6B00;" data-i18n="about_support_dev">☕ Supporta lo sviluppo:</div>
+
+                <div class="about-section-title" data-i18n="about_support_dev">☕ Supporta lo sviluppo:</div>
                 {% if donations %}
-                <div class="info-donation" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px;">
-                    <span style="font-weight: bold; color: #00A9FF;">XRP</span>
-                    <code style="background: #111; padding: 2px 6px; border-radius: 2px; color: #4c4; font-family: monospace; font-size: 11px;">{{ donations.get('XRP', '') }}</code>
-                    <button type="button" class="rns-status-refresh" onclick="copyInfoAddress(this)" data-i18n="copy">📋 Copia</button>
-                </div>
-                <div class="info-donation" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px;">
-                    <span style="font-weight: bold; color: #FF6600;">XMR</span>
-                    <code style="background: #111; padding: 2px 6px; border-radius: 2px; color: #4c4; font-family: monospace; font-size: 11px;">{{ donations.get('XMR', '') }}</code>
-                    <button type="button" class="rns-status-refresh" onclick="copyInfoAddress(this)" data-i18n="copy">📋 Copia</button>
-                </div>
-                <div class="info-donation" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px;">
-                    <span style="font-weight: bold; color: #aaa;">ETH</span>
-                    <code style="background: #111; padding: 2px 6px; border-radius: 2px; color: #4c4; font-family: monospace; font-size: 11px;">{{ donations.get('ETH', '') }}</code>
-                    <button type="button" class="rns-status-refresh" onclick="copyInfoAddress(this)" data-i18n="copy">📋 Copia</button>
+                <div class="donate-list">
+                    <div class="donate-row">
+                        <span class="donate-coin" style="color: #00A9FF;">XRP</span>
+                        <span class="donate-addr" title="{{ donations.get('XRP', '') }}">{{ donations.get('XRP', '') }}</span>
+                        <button type="button" class="donate-copy" onclick="copyInfoAddress(this)" title="Copia" data-i18n-title="copy">📋</button>
+                    </div>
+                    <div class="donate-row">
+                        <span class="donate-coin" style="color: #FF6600;">XMR</span>
+                        <span class="donate-addr" title="{{ donations.get('XMR', '') }}">{{ donations.get('XMR', '') }}</span>
+                        <button type="button" class="donate-copy" onclick="copyInfoAddress(this)" title="Copia" data-i18n-title="copy">📋</button>
+                    </div>
+                    <div class="donate-row">
+                        <span class="donate-coin" style="color: #aaa;">ETH</span>
+                        <span class="donate-addr" title="{{ donations.get('ETH', '') }}">{{ donations.get('ETH', '') }}</span>
+                        <button type="button" class="donate-copy" onclick="copyInfoAddress(this)" title="Copia" data-i18n-title="copy">📋</button>
+                    </div>
                 </div>
                 {% endif %}
-            </div>
-            <div class="rns-status-actions" style="flex-wrap: wrap; align-items: center; gap: 8px;">
-                <button type="button" id="checkUpdateBtn" class="rns-status-refresh" onclick="checkForUpdates()" data-i18n="about_check_update">🔍 Controlla aggiornamenti</button>
-                <span id="updateStatus" style="font-size: 11px; color: #8a9bb5;"></span>
-                <button type="button" class="rns-status-done" onclick="closeInfoModal()" data-i18n="close">Chiudi</button>
+
+                <div class="about-update-row">
+                    <button type="button" id="checkUpdateBtn" class="about-update-btn" onclick="checkForUpdates()" data-i18n="about_check_update">🔍 Controlla aggiornamenti</button>
+                    <span id="updateStatus" class="about-status"></span>
+                </div>
             </div>
         </div>
     </div>
@@ -642,56 +648,66 @@
             return text;
         }
 
+        let lastUpdateResult = null;
+
+        function renderUpdateStatus() {
+            const status = document.getElementById('updateStatus');
+            if (!status || !lastUpdateResult) return;
+            const data = lastUpdateResult;
+            if (data.error) {
+                status.innerHTML = '';
+                status.textContent = t('update_error');
+                status.style.color = '#f66';
+                return;
+            }
+            if (data.update_available) {
+                status.innerHTML = '';
+                const link = document.createElement('a');
+                link.href = data.url || '#';
+                link.target = '_blank';
+                link.textContent = t('update_available', { latest: data.latest || '' });
+                status.appendChild(link);
+                status.style.color = '#7fe0a0';
+            } else {
+                status.innerHTML = '';
+                status.textContent = t('update_up_to_date');
+                status.style.color = '#4c4';
+            }
+        }
+
         async function checkForUpdates() {
             const btn = document.getElementById('checkUpdateBtn');
             const status = document.getElementById('updateStatus');
             if (btn) btn.disabled = true;
             if (status) {
+                status.innerHTML = '';
                 status.textContent = t('update_checking');
                 status.style.color = '#8a9bb5';
             }
             try {
                 const response = await fetch('/api/version?force=1');
                 const data = await response.json();
-                if (data.error) {
-                    if (status) { status.textContent = t('update_error'); status.style.color = '#f66'; }
-                    if (typeof showInAppToast === 'function') {
+                lastUpdateResult = data;
+                renderUpdateStatus();
+                if (typeof showInAppToast === 'function') {
+                    if (data.error) {
                         showInAppToast({ title: t('update_error'), body: '', kind: 'message', timeout: 5000 });
-                    }
-                    return;
-                }
-                if (data.update_available) {
-                    const title = t('update_available', { latest: data.latest || '' });
-                    if (status) {
-                        status.innerHTML = '';
-                        const link = document.createElement('a');
-                        link.href = data.url || '#';
-                        link.target = '_blank';
-                        link.style.color = '#4c9aff';
-                        link.style.textDecoration = 'underline';
-                        link.textContent = title;
-                        status.appendChild(link);
-                        status.style.color = '#4c9aff';
-                    }
-                    if (typeof showInAppToast === 'function') {
+                    } else if (data.update_available) {
                         showInAppToast({
-                            title: title,
+                            title: t('update_available', { latest: data.latest || '' }),
                             body: t('update_open_release'),
                             kind: 'message',
                             id: 'update-available',
                             timeout: 15000,
                             onClick: function () { if (data.url) window.open(data.url, '_blank'); },
                         });
-                    }
-                } else if (status) {
-                    status.textContent = t('update_up_to_date');
-                    status.style.color = '#4c4';
-                    if (typeof showInAppToast === 'function') {
+                    } else {
                         showInAppToast({ title: t('update_up_to_date'), body: '', kind: 'message', timeout: 4000 });
                     }
                 }
             } catch (error) {
-                if (status) { status.textContent = t('update_error'); status.style.color = '#f66'; }
+                lastUpdateResult = { error: String(error) };
+                renderUpdateStatus();
             } finally {
                 if (btn) btn.disabled = false;
             }
@@ -716,6 +732,7 @@
                 const text = t(el.getAttribute('data-i18n-title'));
                 if (text !== el.getAttribute('data-i18n-title')) el.title = text;
             });
+            renderUpdateStatus();
         }
 
         function translateDynamicContent() {
@@ -1054,9 +1071,9 @@
         }
 
         function copyInfoAddress(btn) {
-            const row = btn ? btn.closest('.info-donation') : null;
-            const code = row ? row.querySelector('code') : null;
-            const text = code ? code.textContent.trim() : '';
+            const row = btn ? btn.closest('.donate-row') : null;
+            const addr = row ? row.querySelector('.donate-addr') : null;
+            const text = addr ? addr.textContent.trim() : '';
             if (!text) return;
             const done = () => {
                 const old = btn.textContent;
