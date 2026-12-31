@@ -225,6 +225,84 @@ class MessengerRouteTests(unittest.TestCase):
         self.assertTrue(ok.get_json().get('success'))
         self.assertIn(('retry', ok_hash), dummy.calls)
 
+    def test_attachment_image_original_name_and_download(self):
+        # /api/attachment usa il nome originale dell'immagine nel
+        # Content-Disposition e ?download=1 forza la disposizione attachment.
+        import json as _json
+        import shutil as _shutil
+        import tempfile as _tempfile
+        tmpdir = _tempfile.mkdtemp(prefix='att_img_')
+        db_path = os.path.join(tmpdir, 'peers.db')
+        conn = sqlite3.connect(db_path)
+        c = conn.cursor()
+        c.execute('CREATE TABLE messages (hash TEXT PRIMARY KEY, attachments TEXT)')
+        att = [{'type': 'image', 'format': 'jpg', 'size': 4, 'bytes': 'ffd8ffe0', 'name': 'foto_mia.jpg'}]
+        msg_hash = 'a' * 64
+        c.execute('INSERT INTO messages (hash, attachments) VALUES (?,?)', (msg_hash, _json.dumps(att)))
+        conn.commit()
+        conn.close()
+        dummy = DummyMessenger()
+        dummy.peers_db = db_path
+        dummy.db_lock = threading.Lock()
+        chat.messenger = dummy
+        try:
+            inline = self.client.get(f'/api/attachment/{msg_hash}', headers={'Host': 'localhost'})
+            self.assertEqual(inline.status_code, 200)
+            cd = inline.headers.get('Content-Disposition', '')
+            self.assertIn('inline', cd)
+            self.assertIn('foto_mia.jpg', cd)
+            dl = self.client.get(f'/api/attachment/{msg_hash}?download=1', headers={'Host': 'localhost'})
+            self.assertEqual(dl.status_code, 200)
+            cd2 = dl.headers.get('Content-Disposition', '')
+            self.assertIn('attachment', cd2)
+            self.assertIn('foto_mia.jpg', cd2)
+        finally:
+            chat.messenger = None
+            _shutil.rmtree(tmpdir, ignore_errors=True)
+
+    def test_enable_webkit_media_permissions_patches_gtk(self):
+        # La finestra nativa WebKitGTK deve autorizzare getUserMedia collegando
+        # il segnale permission-request del webview (microfono per il vocale).
+        if not sys.platform.startswith('linux'):
+            self.skipTest('solo Linux')
+        fake_gtk = types.ModuleType('webview.platforms.gtk')
+
+        class FakeRequest:
+            def __init__(self):
+                self.allowed = False
+
+            def allow(self):
+                self.allowed = True
+
+        class FakeWebView:
+            def __init__(self):
+                self.handlers = {}
+
+            def connect(self, name, cb):
+                self.handlers[name] = cb
+
+        class FakeBrowserView:
+            def __init__(self, window):
+                self.webview = FakeWebView()
+
+        fake_gtk.BrowserView = FakeBrowserView
+        fake_pkg = types.ModuleType('webview')
+        fake_platforms = types.ModuleType('webview.platforms')
+        fake_pkg.platforms = fake_platforms
+        fake_platforms.gtk = fake_gtk
+        with mock.patch.dict(sys.modules, {
+            'webview': fake_pkg,
+            'webview.platforms': fake_platforms,
+            'webview.platforms.gtk': fake_gtk,
+        }):
+            chat._enable_webkit_media_permissions()
+            bv = FakeBrowserView(None)
+            self.assertIn('permission-request', bv.webview.handlers)
+            req = FakeRequest()
+            handled = bv.webview.handlers['permission-request'](bv.webview, req)
+            self.assertTrue(req.allowed)
+            self.assertTrue(handled)
+
     def test_web_hardening(self):
         self.assertEqual(self.client.get('/', headers={'Host': 'evil.example'}).status_code, 403)
         response = self.client.get('/', headers={'Host': 'localhost'})

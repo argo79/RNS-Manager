@@ -87,7 +87,7 @@ except Exception as e:
 try:
     from version import APP_VERSION
 except ImportError:
-    APP_VERSION = "1.4.0"
+    APP_VERSION = "1.4.1"
 
 # 🔴 COSTANTI LXMF
 FIELD_TELEMETRY = 0x02
@@ -577,7 +577,8 @@ def message_callback(msg):
                         'type': 'image',
                         'format': att_data.get('type', 'jpg'),
                         'size': att_data.get('size', 0),
-                        'data': att_data.get('bytes')
+                        'data': att_data.get('bytes'),
+                        'name': att_data.get('name')
                     })
                 elif att_type == 'audio':
                     serializable_attachments.append({
@@ -1297,7 +1298,8 @@ def get_conversation(dest_hash):
                             msg_attachments.append({
                                 'type': 'image',
                                 'format': att['format'],
-                                'size': att['size']
+                                'size': att['size'],
+                                'name': att.get('name')
                             })
                         elif att['type'] == 'audio':
                             msg_attachments.append({
@@ -1393,6 +1395,7 @@ def send_message():
             return jsonify({'success': False, 'error': 'Destinazione non valida'}), 400
         
         image_path = None
+        image_name = None
         audio_path = None
         file_paths = None
         file_type = request.form.get('type', 'file')
@@ -1416,6 +1419,7 @@ def send_message():
             
             if file_type == 'image':
                 image_path = temp_path
+                image_name = original_filename
             elif file_type == 'audio':
                 audio_path = temp_path
             else:
@@ -1453,6 +1457,7 @@ def send_message():
         result = messenger.send(
             dest, content, title=title,
             image_path=image_path,
+            image_name=image_name,
             audio_path=audio_path,
             file_attachments=file_paths,
             callbacks=callbacks
@@ -2408,7 +2413,8 @@ def get_attachment(hash):
                     img_format = str(att.get('format') or 'jpg').lower()
                     if img_format in IMAGE_FORMAT_MIME:
                         mime_type = IMAGE_FORMAT_MIME[img_format]
-                        filename = f"image.{img_format}"
+                        name_hint = att.get('name')
+                        filename = (secure_filename(str(name_hint)) if name_hint else '') or f"image.{img_format}"
                         is_inline = True
                     else:
                         mime_type = 'application/octet-stream'
@@ -2435,7 +2441,8 @@ def get_attachment(hash):
                     img_format = str(att_data.get('format') or 'jpg').lower()
                     if img_format in IMAGE_FORMAT_MIME:
                         mime_type = IMAGE_FORMAT_MIME[img_format]
-                        filename = f"image.{img_format}"
+                        name_hint = att_data.get('name')
+                        filename = (secure_filename(str(name_hint)) if name_hint else '') or f"image.{img_format}"
                         is_inline = True
                     else:
                         mime_type = 'application/octet-stream'
@@ -2455,7 +2462,8 @@ def get_attachment(hash):
             return jsonify({'error': 'Formato attachment non supportato'}), 400
         
         from flask import Response
-        disposition = "inline" if is_inline else "attachment"
+        force_download = str(request.args.get('download') or '').lower() in ('1', 'true', 'yes')
+        disposition = "attachment" if (force_download or not is_inline) else "inline"
         safe_filename = secure_filename(filename) or 'attachment.bin'
         return Response(
             file_bytes,
@@ -2720,6 +2728,45 @@ def configure_webkit_env(env=None):
     return target
 
 
+def _enable_webkit_media_permissions():
+    """Autorizza getUsermedia (microfono/camera) nella finestra WebKitGTK.
+
+    pywebview (backend GTK) non collega il segnale ``permission-request`` di
+    WebKit2: senza handler WebKit nega di default le richieste getUserMedia,
+    causando "Impossibile accedere al microfono" nella registrazione vocale.
+    Qui agganciamo il segnale e autorizziamo le richieste di permesso.
+    """
+    if not sys.platform.startswith('linux'):
+        return
+    try:
+        import webview.platforms.gtk as _gtk_platform
+    except Exception as exc:
+        print(f"[!] Patch permessi WebKit non applicata: {exc}")
+        return
+    if getattr(_gtk_platform, '_rns_media_patch_applied', False):
+        return
+    original_init = _gtk_platform.BrowserView.__init__
+
+    def _patched_init(self, window):
+        original_init(self, window)
+        try:
+            def _on_permission_request(webview_obj, request):
+                try:
+                    if hasattr(request, 'allow'):
+                        request.allow()
+                except Exception as exc:
+                    print(f"[!] permission-request: {exc}")
+                return True
+
+            self.webview.connect('permission-request', _on_permission_request)
+            print("[+] Permessi WebKit (microfono/camera) abilitati")
+        except Exception as exc:
+            print(f"[!] permission-request non collegabile: {exc}")
+
+    _gtk_platform.BrowserView.__init__ = _patched_init
+    _gtk_platform._rns_media_patch_applied = True
+
+
 def launch_native_window(url, title="RNS Messenger", width=1320, height=880):
     """Apre l'interfaccia in una finestra nativa usando pywebview."""
     configure_webkit_env()
@@ -2728,6 +2775,7 @@ def launch_native_window(url, title="RNS Messenger", width=1320, height=880):
     except Exception as exc:
         print(f"[!] pywebview non disponibile: {exc}")
         return False
+    _enable_webkit_media_permissions()
     try:
         webview.create_window(title, url, width=width, height=height)
         webview.start()

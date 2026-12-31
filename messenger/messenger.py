@@ -109,6 +109,22 @@ def guess_image_format(data):
     else:
         return "Unknown"
 
+
+def resolve_image_name(image_path=None, image_name=None, image_type="jpg"):
+    """Nome file da trasmettere per un'immagine (3o elemento opzionale di FIELD_IMAGE).
+
+    Usa il nome originale se fornito, altrimenti il basename del file; fallback
+    ``image.<tipo>``. Limitato a 96 caratteri.
+    """
+    if image_name:
+        name = os.path.basename(str(image_name))
+    elif image_path:
+        name = os.path.basename(image_path)
+    else:
+        name = ''
+    return (name or f"image.{image_type}")[:96]
+
+
 # 🔴 FUNZIONE DI DEBUG PER VISUALIZZARE PACCHETTI
 def debug_packet(packet_data, direction, description="", decrypted_data=None, is_telemetry=False):
     """Visualizza un pacchetto in formato hex e ascii"""
@@ -1519,8 +1535,12 @@ class Messenger:
         fields_dict = {}
         if lxmf_message.fields:
             for ftype, fvalue in lxmf_message.fields.items():
-                if ftype == FIELD_IMAGE and isinstance(fvalue, (list, tuple)) and len(fvalue) == 2:
-                    fields_dict['image'] = {'type': fvalue[0], 'bytes': fvalue[1]}
+                if ftype == FIELD_IMAGE and isinstance(fvalue, (list, tuple)) and len(fvalue) >= 2:
+                    fields_dict['image'] = {
+                        'type': fvalue[0],
+                        'bytes': fvalue[1],
+                        'name': (fvalue[2] if len(fvalue) >= 3 and fvalue[2] else None),
+                    }
                 elif ftype == FIELD_AUDIO and isinstance(fvalue, (list, tuple)) and len(fvalue) == 2:
                     fields_dict['audio'] = {'mode': fvalue[0], 'bytes': fvalue[1]}
                 elif ftype == FIELD_FILE_ATTACHMENTS and isinstance(fvalue, list):
@@ -1634,12 +1654,13 @@ class Messenger:
                     # IMMAGINI
                     if FIELD_IMAGE in message.fields:
                         img = message.fields[FIELD_IMAGE]
-                        if isinstance(img, (list, tuple)) and len(img) == 2:
+                        if isinstance(img, (list, tuple)) and len(img) >= 2:
                             attachments_list.append({
                                 'type': 'image',
                                 'format': img[0],  # stringa
                                 'size': len(img[1]),
-                                'bytes': img[1].hex()  # SALVA I BYTES!
+                                'bytes': img[1].hex(),  # SALVA I BYTES!
+                                'name': (img[2] if len(img) >= 3 and img[2] else None)
                             })
                             print(f"📸 Salvata immagine: {img[0]}, {len(img[1])} bytes")
                     
@@ -1949,7 +1970,7 @@ class Messenger:
             # GESTIONE IMMAGINE RICEVUTA - SECONDO STANDARD LXMF
             if FIELD_IMAGE in message.fields:
                 img_data = message.fields[FIELD_IMAGE]
-                if isinstance(img_data, (list, tuple)) and len(img_data) == 2:
+                if isinstance(img_data, (list, tuple)) and len(img_data) >= 2:
                     image_type = img_data[0]
                     image_bytes = img_data[1]
                     if isinstance(image_bytes, bytes):
@@ -1957,7 +1978,8 @@ class Messenger:
                         attachments.append(("image", {
                             'type': image_type,
                             'bytes': image_bytes.hex(),
-                            'size': len(image_bytes)
+                            'size': len(image_bytes),
+                            'name': (img_data[2] if len(img_data) >= 3 and img_data[2] else None)
                         }))
 
             if FIELD_AUDIO in message.fields:
@@ -2563,7 +2585,8 @@ class Messenger:
 
     def send(self, dest_hash, content, title="", callbacks=None,
                  image_path=None, audio_path=None,
-                 file_attachments=None, telemetry=None, fields=None):
+                 file_attachments=None, telemetry=None, fields=None,
+                 image_name=None):
             try:
                 dest_hash_bytes = bytes.fromhex(dest_hash)
                 dest_identity = RNS.Identity.recall(dest_hash_bytes)
@@ -2622,8 +2645,10 @@ class Messenger:
                         else:
                             image_type = 'img'  # fallback generico
                     
-                    # 🔴 FORMATO ORIGINALE: [tipo_stringa, bytes] - SENZA CONVERSIONI!
-                    fields_dict[FIELD_IMAGE] = [image_type, img_bytes]
+                    # 🔴 FORMATO ORIGINALE: [tipo_stringa, bytes, nome_originale] - SENZA CONVERSIONI!
+                    # Il nome e' un 3o elemento opzionale: i client esistenti leggono [0]/[1].
+                    img_name = resolve_image_name(image_path, image_name, image_type)
+                    fields_dict[FIELD_IMAGE] = [image_type, img_bytes, img_name]
                     print(f"📸 Immagine aggiunta: {image_type}, {len(img_bytes)} bytes (formato originale)")
 
                 # 🔴 AUDIO - AGGIUNGI TITOLO DEFAULT SE NECESSARIO
@@ -3080,6 +3105,7 @@ class Messenger:
         dest_hash, content, title, attachments_json = row
 
         image_path = None
+        image_name = None
         audio_path = None
         file_attachments = []
         temp_files = []
@@ -3097,6 +3123,7 @@ class Messenger:
                     temp_files.append(tmp)
                     if typ == 'image':
                         image_path = tmp
+                        image_name = att.get('name')
                     elif typ == 'audio':
                         audio_path = tmp
                     elif typ == 'file':
@@ -3107,6 +3134,7 @@ class Messenger:
                 content or '',
                 title=title or '',
                 image_path=image_path,
+                image_name=image_name,
                 audio_path=audio_path,
                 file_attachments=file_attachments or None,
                 callbacks=callbacks,

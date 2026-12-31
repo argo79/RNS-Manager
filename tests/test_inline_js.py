@@ -352,6 +352,26 @@ console.log('OK');
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('OK', result.stdout)
 
+    def test_messenger_attachment_download_original_name(self):
+        # Immagini/audio/file scaricabili col nome originale; ?download=1 forza
+        # la disposizione attachment lato backend.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertIn("const dlUrl = `/api/attachment/${msg.hash}?download=1`;", source)
+        self.assertIn("const imgName = attData.name || `image.${attData.format || 'jpg'}`;", source)
+        self.assertIn('download="${escapeHtml(imgName)}"', source)
+        self.assertIn('title="Salva"', source)
+        backend = (ROOT / 'messenger/lxmf_chat.py').read_text(encoding='utf-8')
+        self.assertIn("force_download = str(request.args.get('download')", backend)
+        self.assertIn("name_hint = att.get('name')", backend)
+
+    def test_messenger_mic_permission_patch(self):
+        # La finestra nativa WebKitGTK deve autorizzare il microfono (getUserMedia)
+        # collegando il segnale permission-request prima di avviare la finestra.
+        backend = (ROOT / 'messenger/lxmf_chat.py').read_text(encoding='utf-8')
+        self.assertIn('def _enable_webkit_media_permissions()', backend)
+        self.assertIn("self.webview.connect('permission-request'", backend)
+        self.assertIn('request.allow()', backend)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -222,6 +222,71 @@ class MessengerCoreTests(unittest.TestCase):
         self.assertEqual(c.fetchone()[0], 3)
         conn.close()
 
+    def test_resolve_image_name(self):
+        # Nome originale se fornito (upload), altrimenti basename/tipo.
+        self.assertEqual(M.resolve_image_name('/tmp/x.jpg', 'FOTO.jpg', 'jpg'), 'FOTO.jpg')
+        self.assertEqual(M.resolve_image_name('/tmp/x.jpg', 'dir/FOTO.jpg', 'jpg'), 'FOTO.jpg')
+        self.assertEqual(M.resolve_image_name('/tmp/x.jpg', None, 'jpg'), 'x.jpg')
+        self.assertEqual(M.resolve_image_name(None, None, 'png'), 'image.png')
+        self.assertEqual(len(M.resolve_image_name(None, 'a' * 200 + '.jpg', 'jpg')), 96)
+
+    def test_save_message_preserves_image_name(self):
+        # Il nome originale dell'immagine viaggia come 3o elemento opzionale del
+        # campo FIELD_IMAGE ([tipo, bytes, nome]) e va salvato nel DB.
+        import json
+        msg_hash = b'\x0a' * 32
+        message = types.SimpleNamespace(
+            hash=msg_hash,
+            source_hash=b'\x0b' * 32,
+            destination_hash=b'\x0c' * 32,
+            content=b'',
+            title=b'',
+            timestamp=time.time(),
+            method=0x01,
+            packed=b'\x00',
+            fields={M.FIELD_IMAGE: ['jpg', b'\xff\xd8\xff\xe0', 'foto_mia.jpg']},
+        )
+        with mock.patch.object(M.RNS.Transport, 'hops_to', return_value=1):
+            self.msg._save_message(message, incoming=True)
+        conn = sqlite3.connect(self.msg.peers_db)
+        c = conn.cursor()
+        c.execute('SELECT attachments FROM messages WHERE hash = ?', (msg_hash.hex(),))
+        row = c.fetchone()
+        conn.close()
+        self.assertTrue(row and row[0])
+        atts = json.loads(row[0])
+        img = [a for a in atts if a.get('type') == 'image'][0]
+        self.assertEqual(img['format'], 'jpg')
+        self.assertEqual(img['name'], 'foto_mia.jpg')
+
+    def test_save_message_image_without_name_is_backcompat(self):
+        # I client che inviano il formato classico [tipo, bytes] restano validi:
+        # l'immagine e' salvata ma senza nome (None -> fallback image.<ext>).
+        import json
+        msg_hash = b'\x0d' * 32
+        message = types.SimpleNamespace(
+            hash=msg_hash,
+            source_hash=b'\x0e' * 32,
+            destination_hash=b'\x0f' * 32,
+            content=b'',
+            title=b'',
+            timestamp=time.time(),
+            method=0x01,
+            packed=b'\x00',
+            fields={M.FIELD_IMAGE: ['png', b'\x89PNG\r\n\x1a\n']},
+        )
+        with mock.patch.object(M.RNS.Transport, 'hops_to', return_value=1):
+            self.msg._save_message(message, incoming=True)
+        conn = sqlite3.connect(self.msg.peers_db)
+        c = conn.cursor()
+        c.execute('SELECT attachments FROM messages WHERE hash = ?', (msg_hash.hex(),))
+        row = c.fetchone()
+        conn.close()
+        atts = json.loads(row[0])
+        img = [a for a in atts if a.get('type') == 'image'][0]
+        self.assertEqual(img['format'], 'png')
+        self.assertIsNone(img.get('name'))
+
     def test_lxst_contacts_share_favorite_and_groups(self):
         self.assertTrue(self.msg.set_peer_favorite(self.ids[0], True))
         found, groups = self.msg.set_peer_groups(self.ids[0], ['home', 'work'])
