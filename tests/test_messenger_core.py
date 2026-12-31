@@ -192,6 +192,36 @@ class MessengerCoreTests(unittest.TestCase):
         self.assertEqual(status, 'failed')
         self.assertIsNotNone(failed_at)
 
+    def test_save_message_hops_outgoing_uses_destination(self):
+        # In uscita gli hop vanno calcolati verso il destinatario, non verso
+        # la propria sorgente (che darebbe sempre 128 = sconosciuto).
+        msg_hash = b'\x07' * 32
+        message = types.SimpleNamespace(
+            hash=msg_hash,
+            source_hash=b'\x08' * 32,
+            destination_hash=b'\x09' * 32,
+            content=b'hi',
+            title=b'',
+            timestamp=time.time(),
+            method=0x01,
+            packed=b'\x00',
+            fields=None,
+        )
+        captured = {}
+
+        def fake_hops_to(h):
+            captured['target'] = h
+            return 3
+
+        with mock.patch.object(M.RNS.Transport, 'hops_to', side_effect=fake_hops_to):
+            self.msg._save_message(message, incoming=False)
+        self.assertEqual(captured.get('target'), b'\x09' * 32)
+        conn = sqlite3.connect(self.msg.peers_db)
+        c = conn.cursor()
+        c.execute('SELECT hops FROM messages WHERE hash = ?', (msg_hash.hex(),))
+        self.assertEqual(c.fetchone()[0], 3)
+        conn.close()
+
     def test_lxst_contacts_share_favorite_and_groups(self):
         self.assertTrue(self.msg.set_peer_favorite(self.ids[0], True))
         found, groups = self.msg.set_peer_groups(self.ids[0], ['home', 'work'])

@@ -1611,11 +1611,12 @@ class Messenger:
                 conn = sqlite3.connect(self.peers_db, timeout=10)
                 c = conn.cursor()
                 
-                # Calcola hops
+                # Calcola hops (in uscita verso il destinatario, in arrivo dal mittente)
                 hops = None
-                if message.source_hash:
+                hop_target = message.source_hash if incoming else message.destination_hash
+                if hop_target:
                     try:
-                        hops = RNS.Transport.hops_to(message.source_hash)
+                        hops = RNS.Transport.hops_to(hop_target)
                     except:
                         pass
                 

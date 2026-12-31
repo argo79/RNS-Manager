@@ -278,6 +278,14 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertIn('existing.status = msg.status', source)
         self.assertIn('existing.delivered_at = msg.delivered_at', source)
 
+    def test_messenger_notification_permission_ux(self):
+        # Spuntando "Notifiche browser" senza permesso si chiede il permesso;
+        # il pulsante "Abilita notifiche" riflette lo stato.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertIn("Notification.permission !== 'granted'", source)
+        self.assertIn('notificationSettings.desktop = desktopEl.checked', source)
+        self.assertIn('permBtn.style.display', source)
+
     def test_messenger_unread_panel_and_global_note(self):
         # La campanella apre i messaggi non letti (non le impostazioni) e il
         # config avverte che le spunte globali annullano i pulsanti per-contatto.

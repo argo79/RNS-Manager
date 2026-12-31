@@ -841,6 +841,12 @@
             if (vibration) vibration.checked = !!notificationSettings.vibration;
             if (volume) volume.value = String(notificationSettings.volume);
             if (status) status.textContent = notificationPermissionText();
+            const permBtn = document.getElementById('notificationPermissionBtn');
+            if (permBtn) {
+                const perm = notificationSupported() ? Notification.permission : 'unsupported';
+                permBtn.style.display = (perm === 'granted' || perm === 'unsupported') ? 'none' : 'inline-block';
+                permBtn.disabled = (perm === 'denied');
+            }
         }
 
         function bindNotificationSettings() {
@@ -852,7 +858,16 @@
                     syncNotificationSettingsUI();
                 });
             };
-            bind('notifDesktop', 'desktop');
+            const desktopEl = document.getElementById('notifDesktop');
+            if (desktopEl) desktopEl.addEventListener('change', () => {
+                notificationSettings.desktop = desktopEl.checked;
+                saveNotificationSettings();
+                if (desktopEl.checked && notificationSupported() && Notification.permission !== 'granted') {
+                    requestNotificationPermission();
+                    return;
+                }
+                syncNotificationSettingsUI();
+            });
             bind('notifMessageSound', 'messageSound');
             bind('notifCallSound', 'callSound');
             bind('notifVibration', 'vibration');
@@ -2794,7 +2809,7 @@
                 if (peer.q !== null && peer.q !== undefined) signalParts.push(`📶 Q:${peer.q}%`);
                 if (peer.rssi !== null && peer.rssi !== undefined) signalParts.push(`📡 ${peer.rssi}dBm`);
                 if (peer.snr !== null && peer.snr !== undefined) signalParts.push(`🔊 ${peer.snr}dB`);
-                if (peer.hops !== undefined) signalParts.push(`🔄 Hops:${peer.hops}`);
+                if (peer.hops !== undefined) signalParts.push(`🔄 Hops:${peer.hops >= 128 ? 'n/d' : peer.hops}`);
 
                 const signalString = signalParts.length > 0 ? signalParts.join(' ') : t('no_radio_data');
                 const lastSeenStr = peer.last_seen ? new Date(peer.last_seen * 1000).toLocaleString() : 'Mai';
@@ -3367,7 +3382,7 @@
                 const date = msg.time ? new Date(msg.time).toLocaleDateString() : '?';
 
                 let radioDetails = [];
-                if (msg.hops !== undefined && msg.hops !== null) radioDetails.push(`🔄 Hops:${msg.hops}`);
+                if (msg.hops !== undefined && msg.hops !== null) radioDetails.push(`🔄 Hops:${msg.hops >= 128 ? 'n/d' : msg.hops}`);
                 if (msg.q !== undefined && msg.q !== null) radioDetails.push(`📶 Q:${msg.q}%`);
                 if (msg.rssi !== undefined && msg.rssi !== null) radioDetails.push(`📡 RSSI:${msg.rssi}dBm`);
                 if (msg.snr !== undefined && msg.snr !== null) radioDetails.push(`🔊 SNR:${msg.snr}dB`);
