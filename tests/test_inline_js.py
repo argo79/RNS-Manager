@@ -385,6 +385,26 @@ console.log('OK');
         self.assertIn('def detect_image_format(data):', core)
         self.assertIn('image_type=image_type,', core)
 
+    def test_info_modal_replace_footer(self):
+        # I crediti/versione/donazioni non stanno piu' in un footer sempre
+        # visibile: c'e' un pulsante info nell'header che apre una modale.
+        templates = {
+            'manager/templates/index.html': 'id="info-modal"',
+            'manager/templates/monitor.html': 'id="info-modal"',
+            'messenger/templates/lxmf_chat.html': 'id="infoModal"',
+        }
+        for rel, modal_marker in templates.items():
+            source = (ROOT / rel).read_text(encoding='utf-8')
+            self.assertNotIn('<footer', source, rel)
+            self.assertNotIn('appFooter', source, rel)
+            self.assertIn('openInfoModal', source, rel)
+            self.assertIn('copyInfoAddress', source, rel)
+            self.assertIn(modal_marker, source, rel)
+            self.assertIn('about_info_title', source, rel)
+            self.assertIn('v{{ version }}', source, rel)
+            self.assertIn('{{ email }}', source, rel)
+            self.assertIn("donations.get('XRP'", source, rel)
+
 
 if __name__ == '__main__':
     unittest.main()

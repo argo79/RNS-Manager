@@ -79,11 +79,57 @@
         </div>
     </div>
 
+    <div id="infoModal" class="rns-status-modal" style="display:none;" onclick="closeInfoModal(event)">
+        <div class="rns-status-card" onclick="event.stopPropagation()" style="width: min(520px, calc(100vw - 24px));">
+            <div class="rns-status-head">
+                <h3>ⓘ <span data-i18n="about_info_title">Informazioni e crediti</span></h3>
+                <button type="button" class="rns-status-close" onclick="closeInfoModal()" title="Chiudi" data-i18n-title="close">✕</button>
+            </div>
+            <div class="rns-status-body" style="gap: 10px;">
+                <div style="font-size: 12px; color: #e6edf7;">
+                    <span data-i18n="about_version">Versione</span>: <strong>v{{ version }}</strong>
+                    · <span data-i18n="about_mit_license">Licenza MIT</span>
+                </div>
+                <div style="font-size: 12px; color: #e6edf7;">
+                    <span data-i18n="about_developed_by">Sviluppato da arg0net</span> ·
+                    <a href="{{ repo_url }}" target="_blank" rel="noopener" style="color: #4c9aff;">GitHub</a> ·
+                    <a href="mailto:{{ email }}" style="color: #4c9aff;">{{ email }}</a>
+                </div>
+                <div style="font-size: 12px; color: #FF6B00;" data-i18n="about_support_dev">☕ Supporta lo sviluppo:</div>
+                {% if donations %}
+                <div class="info-donation" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px;">
+                    <span style="font-weight: bold; color: #00A9FF;">XRP</span>
+                    <code style="background: #111; padding: 2px 6px; border-radius: 2px; color: #4c4; font-family: monospace; font-size: 11px;">{{ donations.get('XRP', '') }}</code>
+                    <button type="button" class="rns-status-refresh" onclick="copyInfoAddress(this)" data-i18n="copy">📋 Copia</button>
+                </div>
+                <div class="info-donation" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px;">
+                    <span style="font-weight: bold; color: #FF6600;">XMR</span>
+                    <code style="background: #111; padding: 2px 6px; border-radius: 2px; color: #4c4; font-family: monospace; font-size: 11px;">{{ donations.get('XMR', '') }}</code>
+                    <button type="button" class="rns-status-refresh" onclick="copyInfoAddress(this)" data-i18n="copy">📋 Copia</button>
+                </div>
+                <div class="info-donation" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px;">
+                    <span style="font-weight: bold; color: #aaa;">ETH</span>
+                    <code style="background: #111; padding: 2px 6px; border-radius: 2px; color: #4c4; font-family: monospace; font-size: 11px;">{{ donations.get('ETH', '') }}</code>
+                    <button type="button" class="rns-status-refresh" onclick="copyInfoAddress(this)" data-i18n="copy">📋 Copia</button>
+                </div>
+                {% endif %}
+            </div>
+            <div class="rns-status-actions" style="flex-wrap: wrap; align-items: center; gap: 8px;">
+                <button type="button" id="checkUpdateBtn" class="rns-status-refresh" onclick="checkForUpdates()" data-i18n="about_check_update">🔍 Controlla aggiornamenti</button>
+                <span id="updateStatus" style="font-size: 11px; color: #8a9bb5;"></span>
+                <button type="button" class="rns-status-done" onclick="closeInfoModal()" data-i18n="close">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
     <div class="lxmf-chat">
         <!-- HEADER - STATO IDENTITÀ -->
         <div class="lxmf-header">
             <div class="header-left">
-                <h1 data-i18n="header_title">📨 RNS MESSENGER</h1>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <h1 data-i18n="header_title">📨 RNS MESSENGER</h1>
+                    <button type="button" class="lxmf-header-btn" onclick="openInfoModal()" title="Informazioni e crediti" data-i18n-title="about_info_title" style="padding: 4px 8px;">ⓘ</button>
+                </div>
                 <span style="font-size: 10px; color: #8a9bb5; letter-spacing: 0.5px;">v{{ version }}</span>
             </div>
             <div class="identity-info">
@@ -510,46 +556,6 @@
                 </div>
             </div>
         </div>
-        <!-- FOOTER: versione, crediti arg0net, donazioni, verifica aggiornamenti -->
-        <footer id="appFooter" style="flex-shrink: 0; padding: 6px 12px; border-top: 1px solid var(--border, #2a3142); text-align: center; font-size: 10px; color: #8a9bb5; background: var(--panel, #1a1f2e);">
-            <div style="margin-bottom: 3px;">
-                <span style="color: #8a9bb5;" data-i18n="about_developed_by">Sviluppato da arg0net</span>
-                <span style="margin: 0 6px; color: #3b4a63;">·</span>
-                <a href="{{ repo_url }}" target="_blank" rel="noopener" style="color: #4c9aff; text-decoration: none;">GitHub</a>
-                <span style="margin: 0 6px; color: #3b4a63;">·</span>
-                <span style="color: #8a9bb5;">v{{ version }}</span>
-                <span style="margin: 0 6px; color: #3b4a63;">·</span>
-                <span style="color: #8a9bb5;" data-i18n="about_mit_license">Licenza MIT</span>
-            </div>
-            <div style="margin-bottom: 3px;">
-                <span style="color: #8a9bb5;" data-i18n="about_contact">Contatti</span>:
-                <a href="mailto:{{ email }}" style="color: #4c9aff; text-decoration: none;">{{ email }}</a>
-                <span style="margin: 0 6px; color: #3b4a63;">·</span>
-                <a href="{{ repo_url }}" target="_blank" rel="noopener" style="color: #4c9aff; text-decoration: none;">argo79/RNS-Manager</a>
-                <span style="margin: 0 6px; color: #3b4a63;">·</span>
-                <button type="button" id="checkUpdateBtn" onclick="checkForUpdates()"
-                        style="background: transparent; color: #4c9aff; border: 1px solid #3b4a63; padding: 2px 8px; border-radius: 3px; font-family: inherit; font-size: 10px; cursor: pointer;"
-                        data-i18n="about_check_update">🔍 Controlla aggiornamenti</button>
-                <span id="updateStatus" style="margin-left: 6px; color: #8a9bb5;"></span>
-            </div>
-            <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px;">
-                <span style="color: #FF6B00;" data-i18n="about_support_dev">☕ Supporta lo sviluppo:</span>
-                {% if donations %}
-                <span style="display: inline-flex; align-items: center; gap: 4px;">
-                    <span style="font-weight: bold; color: #00A9FF;">XRP</span>
-                    <code style="background: #111; padding: 1px 6px; border-radius: 2px; font-size: 10px; color: #4c4; font-family: monospace;">{{ donations.get('XRP', '') }}</code>
-                </span>
-                <span style="display: inline-flex; align-items: center; gap: 4px;">
-                    <span style="font-weight: bold; color: #FF6600;">XMR</span>
-                    <code style="background: #111; padding: 1px 6px; border-radius: 2px; font-size: 10px; color: #4c4; font-family: monospace;">{{ donations.get('XMR', '') }}</code>
-                </span>
-                <span style="display: inline-flex; align-items: center; gap: 4px;">
-                    <span style="font-weight: bold; color: #3C3C3D;">ETH</span>
-                    <code style="background: #111; padding: 1px 6px; border-radius: 2px; font-size: 10px; color: #4c4; font-family: monospace;">{{ donations.get('ETH', '') }}</code>
-                </span>
-                {% endif %}
-            </div>
-        </footer>
     </div>
 
     <!-- Socket.IO (locale, nessun CDN) -->
@@ -1033,6 +1039,48 @@
             if (event) event.stopPropagation();
             const modal = document.getElementById('notificationSettingsModal');
             if (modal) modal.style.display = 'none';
+        }
+
+        function openInfoModal() {
+            const modal = document.getElementById('infoModal');
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function closeInfoModal(event) {
+            const modal = document.getElementById('infoModal');
+            if (!modal) return;
+            if (event && event.target && event.target !== modal) return;
+            modal.style.display = 'none';
+        }
+
+        function copyInfoAddress(btn) {
+            const row = btn ? btn.closest('.info-donation') : null;
+            const code = row ? row.querySelector('code') : null;
+            const text = code ? code.textContent.trim() : '';
+            if (!text) return;
+            const done = () => {
+                const old = btn.textContent;
+                btn.textContent = '✅';
+                setTimeout(() => { btn.textContent = old; }, 1200);
+            };
+            const fallback = () => {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.top = '-1000px';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    done();
+                } catch (e) { /* ignora */ }
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(fallback);
+            } else {
+                fallback();
+            }
         }
 
         function openRnsStatus() {

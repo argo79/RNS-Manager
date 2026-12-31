@@ -307,7 +307,10 @@
     "update_up_to_date": "Sei aggiornato (v{version})",
     "update_available": "Nuova versione v{latest} disponibile",
     "update_error": "Impossibile verificare gli aggiornamenti",
-    "update_open_release": "Clicca per aprire la pagina di download"
+    "update_open_release": "Clicca per aprire la pagina di download",
+    "about_info_title": "Informazioni e crediti",
+    "about_version": "Versione",
+    "copy": "📋 Copia"
   },
   "en": {
     "app_title": "RNS Messenger",
@@ -617,7 +620,10 @@
     "update_up_to_date": "You are up to date (v{version})",
     "update_available": "New version v{latest} available",
     "update_error": "Unable to check for updates",
-    "update_open_release": "Click to open the download page"
+    "update_open_release": "Click to open the download page",
+    "about_info_title": "Info & credits",
+    "about_version": "Version",
+    "copy": "📋 Copy"
   },
   "fr": {
     "app_title": "RNS Messenger",
@@ -927,7 +933,10 @@
     "update_up_to_date": "Vous êtes à jour (v{version})",
     "update_available": "Nouvelle version v{latest} disponible",
     "update_error": "Impossible de vérifier les mises à jour",
-    "update_open_release": "Cliquez pour ouvrir la page de téléchargement"
+    "update_open_release": "Cliquez pour ouvrir la page de téléchargement",
+    "about_info_title": "Infos et crédits",
+    "about_version": "Version",
+    "copy": "📋 Copier"
   },
   "es": {
     "app_title": "RNS Messenger",
@@ -1237,7 +1246,10 @@
     "update_up_to_date": "Estás actualizado (v{version})",
     "update_available": "Nueva versión v{latest} disponible",
     "update_error": "No se pueden comprobar las actualizaciones",
-    "update_open_release": "Haz clic para abrir la página de descarga"
+    "update_open_release": "Haz clic para abrir la página de descarga",
+    "about_info_title": "Información y créditos",
+    "about_version": "Versión",
+    "copy": "📋 Copiar"
   },
   "de": {
     "app_title": "RNS Messenger",
@@ -1547,7 +1559,10 @@
     "update_up_to_date": "Du bist auf dem neuesten Stand (v{version})",
     "update_available": "Neue Version v{latest} verfügbar",
     "update_error": "Updates konnten nicht geprüft werden",
-    "update_open_release": "Klicke, um die Download-Seite zu öffnen"
+    "update_open_release": "Klicke, um die Download-Seite zu öffnen",
+    "about_info_title": "Info & Credits",
+    "about_version": "Version",
+    "copy": "📋 Kopieren"
   },
   "pt": {
     "app_title": "RNS Messenger",
@@ -1857,7 +1872,10 @@
     "update_up_to_date": "Você está atualizado (v{version})",
     "update_available": "Nova versão v{latest} disponível",
     "update_error": "Não foi possível verificar atualizações",
-    "update_open_release": "Clique para abrir a página de download"
+    "update_open_release": "Clique para abrir a página de download",
+    "about_info_title": "Informações e créditos",
+    "about_version": "Versão",
+    "copy": "📋 Copiar"
   },
   "ru": {
     "app_title": "RNS Messenger",
@@ -2167,7 +2185,10 @@
     "update_up_to_date": "У вас последняя версия (v{version})",
     "update_available": "Доступна новая версия v{latest}",
     "update_error": "Не удалось проверить обновления",
-    "update_open_release": "Нажмите, чтобы открыть страницу загрузки"
+    "update_open_release": "Нажмите, чтобы открыть страницу загрузки",
+    "about_info_title": "Информация и авторы",
+    "about_version": "Версия",
+    "copy": "📋 Копировать"
   },
   "zh": {
     "app_title": "RNS Messenger",
@@ -2477,7 +2498,10 @@
     "update_up_to_date": "已是最新版本 (v{version})",
     "update_available": "新版本 v{latest} 可用",
     "update_error": "无法检查更新",
-    "update_open_release": "点击打开下载页面"
+    "update_open_release": "点击打开下载页面",
+    "about_info_title": "信息与致谢",
+    "about_version": "版本",
+    "copy": "📋 复制"
   },
   "ja": {
     "app_title": "RNS Messenger",
@@ -2787,7 +2811,10 @@
     "update_up_to_date": "最新です (v{version})",
     "update_available": "新しいバージョン v{latest} が利用可能",
     "update_error": "アップデートを確認できません",
-    "update_open_release": "クリックしてダウンロードページを開く"
+    "update_open_release": "クリックしてダウンロードページを開く",
+    "about_info_title": "情報とクレジット",
+    "about_version": "バージョン",
+    "copy": "📋 コピー"
   },
   "ar": {
     "app_title": "RNS Messenger",
@@ -3097,7 +3124,10 @@
     "update_up_to_date": "أنت محدَّث (v{version})",
     "update_available": "إصدار جديد v{latest} متاح",
     "update_error": "تعذر التحقق من التحديثات",
-    "update_open_release": "انقر لفتح صفحة التنزيل"
+    "update_open_release": "انقر لفتح صفحة التنزيل",
+    "about_info_title": "معلومات وشكر",
+    "about_version": "إصدار",
+    "copy": "📋 نسخ"
   },
   "hi": {
     "app_title": "RNS Messenger",
@@ -3407,7 +3437,10 @@
     "update_up_to_date": "आप अप टू डेट हैं (v{version})",
     "update_available": "नया संस्करण v{latest} उपलब्ध है",
     "update_error": "अपडेट जांचने में असमर्थ",
-    "update_open_release": "डाउनलोड पृष्ठ खोलने के लिए क्लिक करें"
+    "update_open_release": "डाउनलोड पृष्ठ खोलने के लिए क्लिक करें",
+    "about_info_title": "जानकारी और श्रेय",
+    "about_version": "संस्करण",
+    "copy": "📋 कॉपी करें"
   },
   "bn": {
     "app_title": "RNS Messenger",
@@ -3717,7 +3750,10 @@
     "update_up_to_date": "আপনি আপ টু ডেট (v{version})",
     "update_available": "নতুন সংস্করণ v{latest} উপলব্ধ",
     "update_error": "আপডেট পরীক্ষা করা যায়নি",
-    "update_open_release": "ডাউনলোড পৃষ্ঠা খুলতে ক্লিক করুন"
+    "update_open_release": "ডাউনলোড পৃষ্ঠা খুলতে ক্লিক করুন",
+    "about_info_title": "তথ্য ও কৃতিত্ব",
+    "about_version": "সংস্করণ",
+    "copy": "📋 কপি করুন"
   },
   "ur": {
     "app_title": "RNS Messenger",
@@ -4027,7 +4063,10 @@
     "update_up_to_date": "آپ اپ ٹو ڈیٹ ہیں (v{version})",
     "update_available": "نیا ورژن v{latest} دستیاب ہے",
     "update_error": "اپ ڈیٹس چیک نہیں ہو سکیں",
-    "update_open_release": "ڈاؤن لوڈ صفحہ کھولنے کے لیے کلک کریں"
+    "update_open_release": "ڈاؤن لوڈ صفحہ کھولنے کے لیے کلک کریں",
+    "about_info_title": "معلومات اور کریڈٹس",
+    "about_version": "ورژن",
+    "copy": "📋 کاپی کریں"
   },
   "tr": {
     "app_title": "RNS Messenger",
@@ -4337,7 +4376,10 @@
     "update_up_to_date": "Güncelsiniz (v{version})",
     "update_available": "Yeni sürüm v{latest} mevcut",
     "update_error": "Güncellemeler kontrol edilemedi",
-    "update_open_release": "İndirme sayfasını açmak için tıklayın"
+    "update_open_release": "İndirme sayfasını açmak için tıklayın",
+    "about_info_title": "Bilgi ve emeği geçenler",
+    "about_version": "Sürüm",
+    "copy": "📋 Kopyala"
   },
   "pl": {
     "app_title": "RNS Messenger",
@@ -4647,6 +4689,9 @@
     "update_up_to_date": "Masz najnowszą wersję (v{version})",
     "update_available": "Dostępna jest nowa wersja v{latest}",
     "update_error": "Nie można sprawdzić aktualizacji",
-    "update_open_release": "Kliknij, aby otworzyć stronę pobierania"
+    "update_open_release": "Kliknij, aby otworzyć stronę pobierania",
+    "about_info_title": "Informacje i podziękowania",
+    "about_version": "Wersja",
+    "copy": "📋 Kopiuj"
   }
 }

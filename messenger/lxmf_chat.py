@@ -90,7 +90,7 @@ try:
         APP_VERSION, APP_AUTHOR, APP_EMAIL, APP_URL, APP_LICENSE, DONATION_ADDRESSES
     )
 except ImportError:
-    APP_VERSION = "1.4.5"
+    APP_VERSION = "1.4.6"
     APP_AUTHOR = "argo79"
     APP_EMAIL = "arg0netds@gmail.com"
     APP_URL = "https://github.com/argo79/RNS-Manager"

@@ -261,7 +261,10 @@
         "about_checking_update": "Controllo aggiornamenti...",
         "about_up_to_date": "Sei aggiornato (v{version})",
         "about_update_available": "Nuova versione v{latest} disponibile",
-        "about_update_error": "Impossibile verificare gli aggiornamenti"
+        "about_update_error": "Impossibile verificare gli aggiornamenti",
+        "about_info_title": "Informazioni e crediti",
+        "about_version": "Versione",
+        "close": "Chiudi"
     },
     "en": {
         "title": "RNID Identity Manager {version}",
@@ -525,7 +528,10 @@
         "about_checking_update": "Checking for updates...",
         "about_up_to_date": "You are up to date (v{version})",
         "about_update_available": "New version v{latest} available",
-        "about_update_error": "Unable to check for updates"
+        "about_update_error": "Unable to check for updates",
+        "about_info_title": "Info & credits",
+        "about_version": "Version",
+        "close": "Close"
     },
     "fr": {
         "title": "RNID Identity Manager {version}",
@@ -789,7 +795,10 @@
         "about_checking_update": "Vérification des mises à jour...",
         "about_up_to_date": "Vous êtes à jour (v{version})",
         "about_update_available": "Nouvelle version v{latest} disponible",
-        "about_update_error": "Impossible de vérifier les mises à jour"
+        "about_update_error": "Impossible de vérifier les mises à jour",
+        "about_info_title": "Infos et crédits",
+        "about_version": "Version",
+        "close": "Fermer"
     },
     "es": {
         "title": "RNID Identity Manager {version}",
@@ -1053,7 +1062,10 @@
         "about_checking_update": "Buscando actualizaciones...",
         "about_up_to_date": "Estás actualizado (v{version})",
         "about_update_available": "Nueva versión v{latest} disponible",
-        "about_update_error": "No se pueden comprobar las actualizaciones"
+        "about_update_error": "No se pueden comprobar las actualizaciones",
+        "about_info_title": "Información y créditos",
+        "about_version": "Versión",
+        "close": "Cerrar"
     },
     "de": {
         "title": "RNID Identity Manager {version}",
@@ -1317,7 +1329,10 @@
         "about_checking_update": "Suche nach Updates...",
         "about_up_to_date": "Du bist auf dem neuesten Stand (v{version})",
         "about_update_available": "Neue Version v{latest} verfügbar",
-        "about_update_error": "Updates konnten nicht geprüft werden"
+        "about_update_error": "Updates konnten nicht geprüft werden",
+        "about_info_title": "Info & Credits",
+        "about_version": "Version",
+        "close": "Schließen"
     },
     "pt": {
         "title": "RNID Identity Manager {version}",
@@ -1581,7 +1596,10 @@
         "about_checking_update": "Verificando atualizações...",
         "about_up_to_date": "Você está atualizado (v{version})",
         "about_update_available": "Nova versão v{latest} disponível",
-        "about_update_error": "Não foi possível verificar atualizações"
+        "about_update_error": "Não foi possível verificar atualizações",
+        "about_info_title": "Informações e créditos",
+        "about_version": "Versão",
+        "close": "Fechar"
     },
     "ru": {
         "title": "RNID Identity Manager {version}",
@@ -1845,7 +1863,10 @@
         "about_checking_update": "Проверка обновлений...",
         "about_up_to_date": "У вас последняя версия (v{version})",
         "about_update_available": "Доступна новая версия v{latest}",
-        "about_update_error": "Не удалось проверить обновления"
+        "about_update_error": "Не удалось проверить обновления",
+        "about_info_title": "Информация и авторы",
+        "about_version": "Версия",
+        "close": "Закрыть"
     },
     "zh": {
         "title": "RNID Identity Manager {version}",
@@ -2109,7 +2130,10 @@
         "about_checking_update": "正在检查更新...",
         "about_up_to_date": "已是最新版本 (v{version})",
         "about_update_available": "新版本 v{latest} 可用",
-        "about_update_error": "无法检查更新"
+        "about_update_error": "无法检查更新",
+        "about_info_title": "信息与致谢",
+        "about_version": "版本",
+        "close": "关闭"
     },
     "ja": {
         "title": "RNID Identity Manager {version}",
@@ -2373,7 +2397,10 @@
         "about_checking_update": "アップデートを確認中...",
         "about_up_to_date": "最新です (v{version})",
         "about_update_available": "新しいバージョン v{latest} が利用可能",
-        "about_update_error": "アップデートを確認できません"
+        "about_update_error": "アップデートを確認できません",
+        "about_info_title": "情報とクレジット",
+        "about_version": "バージョン",
+        "close": "閉じる"
     },
     "ar": {
         "title": "RNID Identity Manager {version}",
@@ -2637,7 +2664,10 @@
         "about_checking_update": "جارٍ التحقق من التحديثات...",
         "about_up_to_date": "أنت محدَّث (v{version})",
         "about_update_available": "إصدار جديد v{latest} متاح",
-        "about_update_error": "تعذر التحقق من التحديثات"
+        "about_update_error": "تعذر التحقق من التحديثات",
+        "about_info_title": "معلومات وشكر",
+        "about_version": "إصدار",
+        "close": "إغلاق"
     },
     "hi": {
         "title": "RNID Identity Manager {version}",
@@ -2901,7 +2931,10 @@
         "about_checking_update": "अपडेट जांच रहे हैं...",
         "about_up_to_date": "आप अप टू डेट हैं (v{version})",
         "about_update_available": "नया संस्करण v{latest} उपलब्ध है",
-        "about_update_error": "अपडेट जांचने में असमर्थ"
+        "about_update_error": "अपडेट जांचने में असमर्थ",
+        "about_info_title": "जानकारी और श्रेय",
+        "about_version": "संस्करण",
+        "close": "बंद करें"
     },
     "bn": {
         "title": "RNID Identity Manager {version}",
@@ -3165,7 +3198,10 @@
         "about_checking_update": "আপডেট পরীক্ষা করা হচ্ছে...",
         "about_up_to_date": "আপনি আপ টু ডেট (v{version})",
         "about_update_available": "নতুন সংস্করণ v{latest} উপলব্ধ",
-        "about_update_error": "আপডেট পরীক্ষা করা যায়নি"
+        "about_update_error": "আপডেট পরীক্ষা করা যায়নি",
+        "about_info_title": "তথ্য ও কৃতিত্ব",
+        "about_version": "সংস্করণ",
+        "close": "বন্ধ করুন"
     },
     "ur": {
         "title": "RNID Identity Manager {version}",
@@ -3429,7 +3465,10 @@
         "about_checking_update": "اپ ڈیٹس چیک ہو رہی ہیں...",
         "about_up_to_date": "آپ اپ ٹو ڈیٹ ہیں (v{version})",
         "about_update_available": "نیا ورژن v{latest} دستیاب ہے",
-        "about_update_error": "اپ ڈیٹس چیک نہیں ہو سکیں"
+        "about_update_error": "اپ ڈیٹس چیک نہیں ہو سکیں",
+        "about_info_title": "معلومات اور کریڈٹس",
+        "about_version": "ورژن",
+        "close": "بند کریں"
     },
     "tr": {
         "title": "RNID Identity Manager {version}",
@@ -3693,7 +3732,10 @@
         "about_checking_update": "Güncellemeler kontrol ediliyor...",
         "about_up_to_date": "Güncelsiniz (v{version})",
         "about_update_available": "Yeni sürüm v{latest} mevcut",
-        "about_update_error": "Güncellemeler kontrol edilemedi"
+        "about_update_error": "Güncellemeler kontrol edilemedi",
+        "about_info_title": "Bilgi ve emeği geçenler",
+        "about_version": "Sürüm",
+        "close": "Kapat"
     },
     "pl": {
         "title": "RNID Identity Manager {version}",
@@ -3957,6 +3999,9 @@
         "about_checking_update": "Sprawdzanie aktualizacji...",
         "about_up_to_date": "Masz najnowszą wersję (v{version})",
         "about_update_available": "Dostępna jest nowa wersja v{latest}",
-        "about_update_error": "Nie można sprawdzić aktualizacji"
+        "about_update_error": "Nie można sprawdzić aktualizacji",
+        "about_info_title": "Informacje i podziękowania",
+        "about_version": "Wersja",
+        "close": "Zamknij"
     }
 }
