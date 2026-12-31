@@ -28,7 +28,7 @@ if sys.platform == 'win32':
 try:
     from version import APP_VERSION
 except ImportError:
-    APP_VERSION = "1.4.3"
+    APP_VERSION = "1.4.4"
 
 STATS_CACHE_TTL = float(os.environ.get('RNS_STATS_CACHE_TTL', '5'))
 

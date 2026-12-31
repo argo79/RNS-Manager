@@ -54,7 +54,7 @@
 
     <div id="unreadPanel" class="unread-panel" style="display:none;" onclick="event.stopPropagation()">
         <div class="unread-panel-head">
-            <strong>🔔 Messaggi non letti</strong>
+            <strong data-i18n="unread_panel_header">🔔 Messaggi non letti</strong>
             <button type="button" class="unread-panel-close" onclick="closeUnreadPanel()">✕</button>
         </div>
         <div id="unreadPanelList" class="unread-panel-list"></div>
@@ -1674,7 +1674,7 @@
 
             socket.on('sync_complete', (data) => {
                 console.log('🔄 Sincronizzazione completata:', data);
-                showTransferStats(`Sincronizzati ${data.new} messaggi`);
+                showTransferStats(t('peer_sync_done', { count: data.new }));
                 schedulePeerRefresh(0);
             });
 
@@ -1834,9 +1834,9 @@
                 const response = await fetch('/api/announce', { method: 'POST' });
                 const data = await response.json();
                 if (data.success) {
-                    showTransferStats('📢 Annuncio inviato');
+                    showTransferStats(t('announce_sent'));
                 } else {
-                    showTransferStats(`⚠️ ${data.error || 'Annuncio fallito'}`);
+                    showTransferStats(`⚠️ ${data.error || t('announce_failed')}`);
                 }
             } catch (error) {
                 console.error('Errore annuncio:', error);
@@ -2251,14 +2251,14 @@
                 const input = document.getElementById('propagationNode');
                 if (input) input.value = currentPropagationNode || '';
                 updatePropagationStatus();
-                showTransferStats(data.label || '📡 Propagation aggiornato');
+                showTransferStats(t(data.propagation_node ? 'propagation_node_set' : 'propagation_node_removed'));
                 if (currentPeerAspect === 'lxmf.propagation') {
                     schedulePeerDisplay(100);
                 }
                 return true;
             } catch (error) {
                 console.error('Errore propagation:', error);
-                alert(`Errore propagation: ${error.message}`);
+                alert(`${t('common_error')}: ${error.message}`);
                 return false;
             }
         }
@@ -2393,9 +2393,9 @@
                         currentPeer.group = currentPeer.groups[0] || null;
                     }
                     displayPeers();
-                    showTransferStats('👥 Gruppi aggiornati');
+                    showTransferStats(t('group_updated'));
                 } else {
-                    showTransferStats(`⚠️ ${data.error || 'Errore gruppi'}`);
+                    showTransferStats(`⚠️ ${data.error || t('group_error')}`);
                 }
             } catch (error) {
                 console.error('Errore aggiornamento gruppo:', error);
@@ -2532,9 +2532,9 @@
                     currentGroupFilter = null;
                     resetPeerWindow();
                     displayPeers();
-                    showTransferStats('🧹 Gruppi resettati');
+                    showTransferStats(t('group_reset_done'));
                 } else {
-                    showTransferStats(`⚠️ ${data.error || 'Reset gruppi fallito'}`);
+                    showTransferStats(`⚠️ ${data.error || t('group_reset_failed')}`);
                 }
             } catch (error) {
                 console.error('Errore reset gruppi:', error);
@@ -2809,14 +2809,14 @@
                 if (peer.q !== null && peer.q !== undefined) signalParts.push(`📶 Q:${peer.q}%`);
                 if (peer.rssi !== null && peer.rssi !== undefined) signalParts.push(`📡 ${peer.rssi}dBm`);
                 if (peer.snr !== null && peer.snr !== undefined) signalParts.push(`🔊 ${peer.snr}dB`);
-                if (peer.hops !== undefined) signalParts.push(`🔄 Hops:${peer.hops >= 128 ? 'n/d' : peer.hops}`);
+                if (peer.hops !== undefined) signalParts.push(`🔄 ${t('peer_hops')}:${peer.hops >= 128 ? t('short_na') : peer.hops}`);
 
                 const signalString = signalParts.length > 0 ? signalParts.join(' ') : t('no_radio_data');
-                const lastSeenStr = peer.last_seen ? new Date(peer.last_seen * 1000).toLocaleString() : 'Mai';
+                const lastSeenStr = peer.last_seen ? new Date(peer.last_seen * 1000).toLocaleString() : t('peer_age_never');
 
                 const groups = Array.isArray(peer.groups) ? peer.groups : (peer.group ? [peer.group] : []);
                 const interfaceLabel = announceInfo
-                    ? `${announceInfo.type || 'Interfaccia'}${announceInfo.name ? ' · ' + announceInfo.name : ''}`
+                    ? `${announceInfo.type || t('peer_interface_default')}${announceInfo.name ? ' · ' + announceInfo.name : ''}`
                     : '';
                 const interfaceEndpoint = announceInfo && announceInfo.reachable_on
                     ? `${announceInfo.reachable_on}${announceInfo.port ? ':' + announceInfo.port : ''}`
@@ -2843,16 +2843,16 @@
                         return `<button class="peer-group-btn ${active ? 'active' : ''}" onclick="togglePeerGroup('${escapeJsString(peer.hash)}', '${group}', event)" style="padding: 2px 6px; border-radius: 4px; background: ${active ? info.color : '#2a3142'}; color: white; border: none; cursor: pointer; font-size: 0.7rem;" title="${escapeHtml(t(`peer_group_${group}`))}">${info.icon}</button>`;
                     }).join('') : '';
                 const permissionButtons = isDeliveryAspect() ? [
-                    { field: 'allow_telemetry', icon: '📊', label: 'Telemetria', active: !!peer.allow_telemetry },
-                    { field: 'allow_commands', icon: '⌨️', label: 'Comandi', active: !!peer.allow_commands }
-                ].map(p => `<button class="peer-perm-btn ${p.active ? 'active' : ''}" onclick="event.stopPropagation(); togglePeerPermission('${escapeJsString(peer.hash)}', '${p.field}')" style="padding: 3px 8px; border-radius: 4px; background: ${p.active ? '#4caf5020' : '#2a3142'}; color: ${p.active ? '#4caf50' : '#8a9bb5'}; border: 1px solid ${p.active ? '#4caf50' : '#3a4252'}; cursor: pointer; font-size: 0.7rem;" title="${p.active ? 'Nega' : 'Consenti'} ${p.label}">${p.icon} ${p.label}</button>`).join(' ') : '';
+                    { field: 'allow_telemetry', icon: '📊', labelKey: 'peer_perm_telemetry', active: !!peer.allow_telemetry },
+                    { field: 'allow_commands', icon: '⌨️', labelKey: 'peer_perm_commands', active: !!peer.allow_commands }
+                ].map(p => `<button class="peer-perm-btn ${p.active ? 'active' : ''}" onclick="event.stopPropagation(); togglePeerPermission('${escapeJsString(peer.hash)}', '${p.field}')" style="padding: 3px 8px; border-radius: 4px; background: ${p.active ? '#4caf5020' : '#2a3142'}; color: ${p.active ? '#4caf50' : '#8a9bb5'}; border: 1px solid ${p.active ? '#4caf50' : '#3a4252'}; cursor: pointer; font-size: 0.7rem;" title="${escapeHtml(t(p.active ? 'peer_perm_deny' : 'peer_perm_allow', { label: t(p.labelKey) }))}">${p.icon} ${escapeHtml(t(p.labelKey))}</button>`).join(' ') : '';
 
 
                 const propagationAction = isPropagationAspect
                     ? `<button type="button" class="peer-propagation-action ${isCurrentPropagation ? 'current' : ''}"
                         onclick="event.stopPropagation(); setPropagationFromPeer('${escapeJsString(destHash || '')}', '${escapeJsString(displayName)}')"
                         ${isCurrentPropagation ? 'disabled' : ''}>
-                        ${isCurrentPropagation ? '✅ NODO PROPAGATION ATTUALE' : '📡 USA COME NODO PROPAGATION'}
+                        ${isCurrentPropagation ? t('peer_propagation_current') : t('peer_propagation_use')}
                        </button>`
                     : '';
 
@@ -2866,22 +2866,22 @@
                                 ${iconHtml}
                             </div>
                             <span class="peer-name" style="flex: 1;">${safeDisplayName}</span>
-                            ${unreadCounts[peer.hash] ? `<span class="unread-badge" title="Messaggi non letti">${unreadCounts[peer.hash]}</span>` : ''}
+                            ${unreadCounts[peer.hash] ? `<span class="unread-badge" title="${escapeHtml(t('peer_unread_badge_title'))}">${unreadCounts[peer.hash]}</span>` : ''}
                             ${showGroups ? `<span class="star-icon ${peer.favorite ? 'active' : ''}" onclick="event.stopPropagation(); toggleFavorite('${peer.hash}')">★</span>` : ''}
-                            ${isDeliveryAspect() ? `<span class="peer-perm-mini ${peer.allow_telemetry ? 'active' : ''}" title="Telemetria ${peer.allow_telemetry ? 'attiva' : 'inattiva'} (clic per cambiare)" onclick="event.stopPropagation(); togglePeerPermission('${escapeJsString(peer.hash)}', 'allow_telemetry')">📊</span><span class="peer-perm-mini ${peer.allow_commands ? 'active' : ''}" title="Comandi ${peer.allow_commands ? 'attivi' : 'inattivi'} (clic per cambiare)" onclick="event.stopPropagation(); togglePeerPermission('${escapeJsString(peer.hash)}', 'allow_commands')">⌨️</span>` : ''}
-                            <span class="peer-expand-icon" title="${isExpanded ? 'Comprimi contatto' : 'Espandi contatto'}">${isExpanded ? '▾' : '▸'}</span>
+                            ${isDeliveryAspect() ? `<span class="peer-perm-mini ${peer.allow_telemetry ? 'active' : ''}" title="${escapeHtml(t(peer.allow_telemetry ? 'peer_perm_telemetry_on' : 'peer_perm_telemetry_off'))}" onclick="event.stopPropagation(); togglePeerPermission('${escapeJsString(peer.hash)}', 'allow_telemetry')">📊</span><span class="peer-perm-mini ${peer.allow_commands ? 'active' : ''}" title="${escapeHtml(t(peer.allow_commands ? 'peer_perm_commands_on' : 'peer_perm_commands_off'))}" onclick="event.stopPropagation(); togglePeerPermission('${escapeJsString(peer.hash)}', 'allow_commands')">⌨️</span>` : ''}
+                            <span class="peer-expand-icon" title="${escapeHtml(isExpanded ? t('peer_collapse') : t('peer_expand'))}">${isExpanded ? '▾' : '▸'}</span>
                         </div>
                         <div class="peer-compact-meta">
-                            <span class="peer-short-hash" title="Identity Hash breve">🆔 ${escapeHtml(identityHashFull.substring(0, 8))}</span>
+                            <span class="peer-short-hash" title="${escapeHtml(t('peer_hash_short_title'))}">🆔 ${escapeHtml(identityHashFull.substring(0, 8))}</span>
                             <span class="peer-compact-age" data-last-seen="${peer.last_seen !== undefined && peer.last_seen !== null ? peer.last_seen : ''}" title="${escapeHtml(lastSeenTitle)}">🕐 ${escapeHtml(ageLabel)}</span>
                             <span class="peer-compact-hops" title="${escapeHtml(hopsTitle)}">🔄 ${escapeHtml(hopsLabel)}</span>
                             ${showGroups ? `<span class="peer-compact-groups">${compactGroupIcons}</span>` : ''}
                         </div>
                         ${isExpanded ? `
                             <div class="peer-details">
-                                <div class="peer-hash-full" title="Identity Hash — clicca per copiare" onclick="event.stopPropagation(); copyHash('${escapeJsString(identityHashFull)}')">🆔 ${escapeHtml(identityHashFull)}</div>
+                                <div class="peer-hash-full" title="${escapeHtml(t('hash_copy_title', { label: 'Identity Hash' }))}" onclick="event.stopPropagation(); copyHash('${escapeJsString(identityHashFull)}')">🆔 ${escapeHtml(identityHashFull)}</div>
                                 ${deliveryHashFull ?
-                                    `<div class="peer-hash-full" title="${isDeliveryAspect() ? 'Delivery Hash' : 'Destination Hash'} — clicca per copiare" onclick="event.stopPropagation(); copyHash('${escapeJsString(deliveryHashFull)}')">📨 ${escapeHtml(deliveryHashFull)}</div>` :
+                                    `<div class="peer-hash-full" title="${escapeHtml(t('hash_copy_title', { label: isDeliveryAspect() ? 'Delivery Hash' : 'Destination Hash' }))}" onclick="event.stopPropagation(); copyHash('${escapeJsString(deliveryHashFull)}')">📨 ${escapeHtml(deliveryHashFull)}</div>` :
                                     `<div class="peer-hash-full" style="color: #666;">${t('peer_no_delivery')}</div>`
                                 }
                                 ${announceInfo ? `
@@ -3049,7 +3049,7 @@
             try {
                 const response = await fetch('/api/peers/import', { method: 'POST' });
                 const data = await response.json();
-                showTransferStats(`📥 Importati ${data.count} peer`);
+                showTransferStats(t('peer_import_done', { count: data.count }));
                 loadPeers();
             } catch (error) {
                 console.error('Errore import peer:', error);
@@ -3382,7 +3382,7 @@
                 const date = msg.time ? new Date(msg.time).toLocaleDateString() : '?';
 
                 let radioDetails = [];
-                if (msg.hops !== undefined && msg.hops !== null) radioDetails.push(`🔄 Hops:${msg.hops >= 128 ? 'n/d' : msg.hops}`);
+                if (msg.hops !== undefined && msg.hops !== null) radioDetails.push(`🔄 ${t('peer_hops')}:${msg.hops >= 128 ? t('short_na') : msg.hops}`);
                 if (msg.q !== undefined && msg.q !== null) radioDetails.push(`📶 Q:${msg.q}%`);
                 if (msg.rssi !== undefined && msg.rssi !== null) radioDetails.push(`📡 RSSI:${msg.rssi}dBm`);
                 if (msg.snr !== undefined && msg.snr !== null) radioDetails.push(`🔊 SNR:${msg.snr}dB`);
@@ -3404,7 +3404,7 @@
                             if (cmdType === 1) {
                                 const timestamp = Array.isArray(cmdData) ? cmdData[0] : '?';
                                 const isCollector = Array.isArray(cmdData) ? cmdData[1] : false;
-                                commandsHtml += `<div class="command-content">📡 Richiesta telemetria (timestamp: ${timestamp}, collector: ${isCollector})</div>`;
+                                commandsHtml += `<div class="command-content">${t('command_telemetry_request', { timestamp, collector: isCollector })}</div>`;
                             }
                             else if (cmdType === 2) {
                                 commandsHtml += `<div class="command-content">${t('command_ping')}</div>`;
@@ -4179,7 +4179,7 @@
 
             try {
                 const targetName = peer.name || String(peer.hash || '').substring(0, 8);
-                showTransferStats(`📡 Richiesta telemetria a ${escapeHtml(targetName)}...`);
+                showTransferStats(t('telemetry_request_sending', { name: targetName }));
                 const response = await fetch('/api/telemetry/request', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -4187,14 +4187,14 @@
                 });
                 const data = await response.json();
                 if (data.success) {
-                    showTransferStats(`✅ Richiesta telemetria inviata`);
+                    showTransferStats(t('telemetry_request_sent'));
                     loadTelemetryDiagnostics();
                 } else {
-                    showTransferStats(`❌ Errore: ${data.error}`);
+                    showTransferStats(`${t('common_error')}: ${data.error}`);
                 }
             } catch (error) {
                 console.error('Errore richiesta telemetria:', error);
-                showTransferStats('❌ Errore richiesta telemetria');
+                showTransferStats(t('telemetry_request_error'));
             }
         }
 
@@ -5207,7 +5207,7 @@
             if (!info) return '';
             const schema = INTERFACE_CONFIG_SCHEMAS[info.type];
             if (!schema) {
-                return `<div class="interface-config-status">${escapeHtml(t('interface_config_unsupported', { type: info.type || 'Interfaccia' }))}</div>`;
+                return `<div class="interface-config-status">${escapeHtml(t('interface_config_unsupported', { type: info.type || t('peer_interface_default') }))}</div>`;
             }
             const entry = findConfiguredReticulumInterface(peer);
             if (entry) {
@@ -5381,18 +5381,18 @@
                 </div>`;
             }
             if (info) {
-                popup += `<span class="rnode-popup-type">${escapeHtml(typeMeta ? typeMeta.label : (info.type || 'Interfaccia'))}</span>`;
+                popup += `<span class="rnode-popup-type">${escapeHtml(typeMeta ? typeMeta.label : (info.type || t('peer_interface_default')))}</span>`;
                 popup += interfacePopupRows(info, loc, hops);
                 popup += interfaceConfigHtml(peer, info);
             } else if (loc && loc.latitude !== null && loc.latitude !== undefined &&
                        loc.longitude !== null && loc.longitude !== undefined) {
-                popup += `🔄 Hops: ${escapeHtml(String(hops))}<br>`;
+                popup += `🔄 ${escapeHtml(t('peer_hops'))}: ${escapeHtml(String(hops))}<br>`;
                 popup += `📍 Lat: ${Number(loc.latitude).toFixed(6)} · Lon: ${Number(loc.longitude).toFixed(6)}`;
                 if (loc.altitude !== null && loc.altitude !== undefined) {
                     popup += `<br>⛰️ Alt: ${Number(loc.altitude).toFixed(1)} m`;
                 }
             }
-            popup += `<div class="rnode-popup-kind">${isInterface ? 'Interfaccia' : 'Contatto LXMF'}</div></div>`;
+            popup += `<div class="rnode-popup-kind">${isInterface ? t('peer_interface_default') : t('kind_lxmf_contact')}</div></div>`;
             return popup;
         }
 
@@ -5659,7 +5659,7 @@
                     if (entry.rssi) popupHtml += `<br>📡 RSSI: ${entry.rssi}dBm`;
                     if (entry.snr) popupHtml += `<br>🔊 SNR: ${entry.snr}dB`;
                     if (entry.q) popupHtml += `<br>📶 Q: ${entry.q}%`;
-                    if (entry.hops) popupHtml += `<br>🔄 Hops: ${entry.hops}`;
+                    if (entry.hops) popupHtml += `<br>🔄 ${t('peer_hops')}: ${entry.hops}`;
 
                     marker.bindPopup(`<div style="color: #000;">${popupHtml}</div>`, { autoPan: false });
                 }
@@ -6010,7 +6010,7 @@
             if (entry.q !== undefined && entry.q !== null) radioParts.push(`📶 Q:${entry.q}%`);
             if (entry.rssi !== undefined && entry.rssi !== null) radioParts.push(`📡 RSSI:${entry.rssi}dBm`);
             if (entry.snr !== undefined && entry.snr !== null) radioParts.push(`🔊 SNR:${entry.snr}dB`);
-            if (entry.hops !== undefined && entry.hops !== null) radioParts.push(`🔄 Hops:${entry.hops}`);
+            if (entry.hops !== undefined && entry.hops !== null) radioParts.push(`🔄 ${t('peer_hops')}:${entry.hops}`);
 
             const radioString = radioParts.length > 0 ? radioParts.join(' • ') : t('no_radio_data');
 

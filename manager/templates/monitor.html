@@ -85,33 +85,50 @@
         <header>
             <div>
                 <h1>RETICULUM MONITOR {{ version }}</h1>
-                <div class="header-subtitle">Monitoraggio annunci e identità Reticulum</div>
+                <div class="header-subtitle" data-i18n="mon_subtitle">Monitoraggio annunci e identità Reticulum</div>
             </div>
-            <div style="display: flex; gap: 10px;">
-                <a href="/" class="back-button">← TORNA A IDENTITY MANAGER</a>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <select id="monitorLanguageSelector" onchange="changeLanguage(this.value)" style="background:#1a1a1a; color:var(--fg); border:1px solid #333; padding:6px 8px; border-radius:4px;">
+                    <option value="it">🇮🇹 Italiano</option>
+                    <option value="en">🇬🇧 English</option>
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="de">🇩🇪 Deutsch</option>
+                    <option value="pt">🇵🇹 Português</option>
+                    <option value="ru">🇷🇺 Русский</option>
+                    <option value="zh">🇨🇳 中文</option>
+                    <option value="ja">🇯🇵 日本語</option>
+                    <option value="ar">🇸🇦 العربية</option>
+                    <option value="hi">🇮🇳 हिन्दी</option>
+                    <option value="bn">🇧🇩 বাংলা</option>
+                    <option value="ur">🇵🇰 اردو</option>
+                    <option value="tr">🇹🇷 Türkçe</option>
+                    <option value="pl">🇵🇱 Polski</option>
+                </select>
+                <a href="/" class="back-button" data-i18n="mon_back_to_manager">← TORNA A IDENTITY MANAGER</a>
             </div>
         </header>
 
         <div style="margin: 20px 0; display: flex; gap: 20px; align-items: center;">
             <div class="stats">
                 <span id="status" class="status offline"></span>
-                <span id="total-announces">0</span> annunci · <span id="unique-sources">0</span> identità uniche · <span id="cache-size-indicator">0</span> in cache
+                <span id="total-announces">0</span> <span data-i18n="mon_stat_announces">annunci</span> · <span id="unique-sources">0</span> <span data-i18n="mon_stat_unique_identities">identità uniche</span> · <span id="cache-size-indicator">0</span> <span data-i18n="mon_stat_in_cache">in cache</span>
             </div>
             <div style="flex:1;"></div>
             <div class="cache-controls" style="display: flex; gap: 10px; align-items: center;">
-                <span style="color:var(--dim); font-size:11px;">💾 cache:</span>
+                <span style="color:var(--dim); font-size:11px;" data-i18n="mon_cache_label">💾 cache:</span>
                 <select id="cache-source-select" style="background:#1a1a1a; color:var(--fg); border:1px solid #333; padding:4px 8px; border-radius:4px;">
-                        <option value="memory">📱 memoria (ultimi 1000)</option>
-                        <option value="cache" selected>💾 disco (ultimi 7 giorni)</option>
+                        <option value="memory" data-i18n="mon_cache_memory">📱 memoria (ultimi 1000)</option>
+                        <option value="cache" selected data-i18n="mon_cache_disk">💾 disco (ultimi 7 giorni)</option>
                 </select>
-                <button class="btn" id="reset-all-btn" style="background:#550000; color:#ffaa00; font-size:11px; padding:4px 8px;">🔄 RESET TOTALE</button>
+                <button class="btn" id="reset-all-btn" style="background:#550000; color:#ffaa00; font-size:11px; padding:4px 8px;" data-i18n="mon_reset_all">🔄 RESET TOTALE</button>
             </div>
         </div>
 
         <div class="tabs-main">
-            <div class="tab-main active" data-view="live">📡 live</div>
-            <div class="tab-main" data-view="identities">🆔 identità</div>
-            <div class="tab-main" data-view="stats">📊 statistiche</div>
+            <div class="tab-main active" data-view="live" data-i18n="mon_tab_live">📡 live</div>
+            <div class="tab-main" data-view="identities" data-i18n="mon_tab_identities">🆔 identità</div>
+            <div class="tab-main" data-view="stats" data-i18n="mon_tab_stats">📊 statistiche</div>
         </div>
 
         <div id="view-live" class="view active">
@@ -123,7 +140,7 @@
             
             <div class="filters">
                 <div class="filter-group">
-                    <label>mostra</label>
+                    <label data-i18n="mon_show">mostra</label>
                     <select id="limit-select">
                         <option value="50">50</option>
                         <option value="100" selected>100</option>
@@ -131,34 +148,34 @@
                     </select>
                 </div>
                 <div class="filter-group">
-                    <label>cerca</label>
-                    <input type="text" id="search-input" placeholder="hash/aspect/dati" style="width: 180px;">
-                    <button class="clear-search-btn" onclick="document.getElementById('search-input').value=''; state.search=''; state.page=1; loadHistory();" title="Pulisci ricerca">✕</button>
+                    <label data-i18n="mon_search">cerca</label>
+                    <input type="text" id="search-input" placeholder="hash/aspect/dati" data-i18n-placeholder="mon_search_placeholder" style="width: 180px;">
+                    <button class="clear-search-btn" onclick="document.getElementById('search-input').value=''; state.search=''; state.page=1; loadHistory();" title="Pulisci ricerca" data-i18n-title="mon_clear_search">✕</button>
                 </div>
             </div>
 
             <table class="table" id="announce-table">
                 <thead>
                     <tr>
-                        <th style="width:5%" onclick="setSort('time')">⏱ tempo<span id="sort-indicator-time" class="sort-indicator"></span></th>
-                        <th style="width:14%" onclick="setSort('identity')">🆔 identità <span id="sort-indicator-identity" class="sort-indicator"></span></th>
-                        <th style="width:14%" onclick="setSort('dest')">🎯 destinazione <span id="sort-indicator-dest" class="sort-indicator"></span></th>
+                        <th style="width:5%" onclick="setSort('time')">⏱ <span data-i18n="mon_col_time">tempo</span><span id="sort-indicator-time" class="sort-indicator"></span></th>
+                        <th style="width:14%" onclick="setSort('identity')">🆔 <span data-i18n="mon_col_identity">identità</span> <span id="sort-indicator-identity" class="sort-indicator"></span></th>
+                        <th style="width:14%" onclick="setSort('dest')">🎯 <span data-i18n="mon_col_dest">destinazione</span> <span id="sort-indicator-dest" class="sort-indicator"></span></th>
                         <th style="width:15%" onclick="setSort('aspect')">🏷 aspect <span id="sort-indicator-aspect" class="sort-indicator"></span></th>
                         <th style="width:5%" onclick="setSort('hops')">📶 hops<span id="sort-indicator-hops" class="sort-indicator"></span></th>
                         <th style="width:5%" onclick="setSort('rssi')">📡 RSSI<span id="sort-indicator-rssi" class="sort-indicator"></span></th>
                         <th style="width:5%" onclick="setSort('snr')">📊 SNR<span id="sort-indicator-snr" class="sort-indicator"></span></th>
                         <th style="width:5%" onclick="setSort('q')">⚡ Q<span id="sort-indicator-q" class="sort-indicator"></span></th>
                         <th style="width:8%" onclick="setSort('iface')">🌐 iface <span id="sort-indicator-iface" class="sort-indicator"></span></th>
-                        <th style="width:15%" onclick="setSort('data')">💬 dati <span id="sort-indicator-data" class="sort-indicator"></span></th>
+                        <th style="width:15%" onclick="setSort('data')">💬 <span data-i18n="mon_col_data">dati</span> <span id="sort-indicator-data" class="sort-indicator"></span></th>
                     </tr>
                 </thead>
                 <tbody id="announce-body">
-                    <tr><td colspan="10" style="text-align:center; padding:40px; color:var(--dim);">⏳ in attesa di annunci...</td></tr>
+                    <tr><td colspan="10" style="text-align:center; padding:40px; color:var(--dim);" data-i18n="mon_waiting_announces">⏳ in attesa di annunci...</td></tr>
                 </tbody>
             </table>
 
             <div class="pagination">
-                <div><span id="showing-start">0</span>-<span id="showing-end">0</span> di <span id="total-items">0</span></div>
+                <div><span id="showing-start">0</span>-<span id="showing-end">0</span> <span data-i18n="mon_of">di</span> <span id="total-items">0</span></div>
                 <div style="display:flex; gap:8px;">
                     <button class="btn" id="prev-page">←</button>
                     <span id="page-info" style="padding:4px 0;">pagina 1</span>
@@ -170,7 +187,7 @@
         <div id="view-identities" class="view">
             <div class="identity-sort-bar">
                 <div class="sort-controls">
-                    <span style="color:var(--dim);">ordina per:</span>
+                    <span style="color:var(--dim);" data-i18n="mon_sort_by">ordina per:</span>
                     <select id="identity-sort-select" class="sort-select">
                         <option value="count_desc">📊 annunci (↓)</option>
                         <option value="count_asc">📊 annunci (↑)</option>
@@ -187,8 +204,8 @@
                     </select>
                 </div>
                 <div class="search-identity" style="display: flex; gap: 5px;">
-                    <input type="text" id="identity-search-input" class="identity-search-input" placeholder="🔍 cerca identità...">
-                    <button class="clear-search-btn" onclick="document.getElementById('identity-search-input').value=''; state.identitySearch=''; renderIdentities();" title="Pulisci ricerca">✕</button>
+                    <input type="text" id="identity-search-input" class="identity-search-input" placeholder="🔍 cerca identità..." data-i18n-placeholder="mon_identity_search_placeholder">
+                    <button class="clear-search-btn" onclick="document.getElementById('identity-search-input').value=''; state.identitySearch=''; renderIdentities();" title="Pulisci ricerca" data-i18n-title="mon_clear_search">✕</button>
                 </div>
                 <span style="flex:1; text-align:right; color:var(--dim);" id="identity-count">0 identità</span>
             </div>
@@ -199,26 +216,26 @@
             <div class="grid-2">
                 <div class="stat-card">
                     <div class="stat-number" id="stat-total">0</div>
-                    <div class="stat-label">annunci totali</div>
+                    <div class="stat-label" data-i18n="mon_stat_card_announces">annunci totali</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-number" id="stat-identities">0</div>
-                    <div class="stat-label">identità</div>
+                    <div class="stat-label" data-i18n="mon_stat_card_identities">identità</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-number" id="stat-rate">0</div>
-                    <div class="stat-label">frequenza media</div>
+                    <div class="stat-label" data-i18n="mon_stat_card_rate">frequenza media</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-number" id="stat-period">0</div>
-                    <div class="stat-label">periodo medio</div>
+                    <div class="stat-label" data-i18n="mon_stat_card_period">periodo medio</div>
                 </div>
             </div>
             
-            <h3 style="font-size:12px; margin:20px 0 10px; font-weight:normal; color:var(--dim);">top aspect</h3>
+            <h3 style="font-size:12px; margin:20px 0 10px; font-weight:normal; color:var(--dim);" data-i18n="mon_top_aspects">top aspect</h3>
             <div id="stats-aspects" class="grid-2" style="grid-template-columns:repeat(auto-fill, minmax(180px,1fr));"></div>
             
-            <h3 style="font-size:12px; margin:20px 0 10px; font-weight:normal; color:var(--dim);">top identità</h3>
+            <h3 style="font-size:12px; margin:20px 0 10px; font-weight:normal; color:var(--dim);" data-i18n="mon_top_identities">top identità</h3>
             <div id="stats-identities" class="grid-2" style="grid-template-columns:repeat(auto-fill, minmax(300px,1fr));"></div>
         </div>
             <!-- FOOTER QUI! DENTRO IL CONTAINER, DOPO TUTTO -->
@@ -231,11 +248,11 @@
                     <span style="color: #333; margin: 0 6px;">·</span>
                     <span style="color: #444;">v{{ version }}</span>
                     <span style="color: #333; margin: 0 6px;">·</span>
-                    <span style="color: #444;">Licenza MIT</span>
+                    <span style="color: #444;" data-i18n="mon_mit_license">Licenza MIT</span>
                 </div>
                 
                 <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 15px; font-size: 11px;">
-                    <span style="color: #FF6B00;">☕ Supporta lo sviluppo:</span>
+                    <span style="color: #FF6B00;" data-i18n="mon_support_dev">☕ Supporta lo sviluppo:</span>
                     
                     <span style="display: inline-flex; align-items: center; gap: 4px;">
                         <span style="font-weight: bold; color: #00A9FF;">XRP</span>
@@ -256,6 +273,111 @@
     </div>
 
     <script>
+        // ============================================
+        // === i18n (MULTILINGUA) ===
+        // ============================================
+        const SUPPORTED_LANGS = ['it','en','fr','es','de','pt','ru','zh','ja','ar','hi','bn','ur','tr','pl'];
+        const RTL_LANGS = ['ar','ur'];
+        const TRANSLATIONS_URL = '/static/index_translations.json?v={{ version }}';
+        let translations = {};
+        let italianTranslations = {};
+        let currentLang = 'it';
+
+        function storageGet(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function storageSet(key, value) {
+            try { localStorage.setItem(key, value); } catch (e) {}
+        }
+        function detectBrowserLanguage() {
+            try {
+                const bl = (navigator.language || navigator.userLanguage || 'it').split('-')[0].toLowerCase();
+                return SUPPORTED_LANGS.includes(bl) ? bl : 'it';
+            } catch (e) { return 'it'; }
+        }
+        function initialLanguage() {
+            const saved = storageGet('rns_language');
+            return SUPPORTED_LANGS.includes(saved) ? saved : detectBrowserLanguage();
+        }
+        async function loadTranslations(lang) {
+            const requested = SUPPORTED_LANGS.includes(lang) ? lang : 'it';
+            try {
+                const response = await fetch(TRANSLATIONS_URL);
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const data = await response.json();
+                italianTranslations = data.it || {};
+                translations = Object.assign({}, italianTranslations, data[requested] || {});
+                currentLang = requested;
+                storageSet('rns_language', requested);
+                document.documentElement.lang = requested;
+                document.documentElement.dir = RTL_LANGS.includes(requested) ? 'rtl' : 'ltr';
+                const sel = document.getElementById('monitorLanguageSelector');
+                if (sel) sel.value = requested;
+                translatePage();
+                translateDynamicContent();
+                return true;
+            } catch (e) {
+                console.error('Errore caricamento traduzioni:', e);
+                return false;
+            }
+        }
+        function t(key, params = {}) {
+            let text = translations[key];
+            if (text === undefined || text === null) text = italianTranslations[key];
+            if (text === undefined || text === null) {
+                console.warn('Traduzione mancante: ' + key);
+                return key;
+            }
+            Object.keys(params).forEach(p => {
+                text = text.replace(new RegExp('\\{' + p + '\\}', 'g'), escapeHtml(String(params[p])));
+            });
+            return text;
+        }
+        function translatePage() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                const text = t(key);
+                if (text === key) return;
+                if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.placeholder = text;
+                else el.textContent = text;
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                const text = t(key);
+                if (text !== key) el.placeholder = text;
+            });
+            document.querySelectorAll('[data-i18n-title]').forEach(el => {
+                const key = el.getAttribute('data-i18n-title');
+                const text = t(key);
+                if (text !== key) el.title = text;
+            });
+        }
+        function translateDynamicContent() {
+            if (typeof applyCurrentSortAndRender === 'function') applyCurrentSortAndRender();
+            if (typeof renderIdentities === 'function') renderIdentities();
+            if (typeof renderStats === 'function') renderStats();
+            updateSortOptionLabels();
+        }
+        function updateSortOptionLabels() {
+            const map = {
+                count_desc: ['📊', 'mon_sort_announces', '(↓)'],
+                count_asc: ['📊', 'mon_sort_announces', '(↑)'],
+                rate_desc: ['⚡', 'mon_sort_rate', '(↓)'],
+                rate_asc: ['⚡', 'mon_sort_rate', '(↑)'],
+                period_asc: ['⏱️', 'mon_sort_period', '(↑)'],
+                period_desc: ['⏱️', 'mon_sort_period', '(↓)'],
+                last_desc: ['⏱', 'mon_sort_last', '(↓)'],
+                last_asc: ['⏱', 'mon_sort_last', '(↑)']
+            };
+            document.querySelectorAll('#identity-sort-select option').forEach(opt => {
+                const cfg = map[opt.value];
+                if (cfg) opt.textContent = cfg[0] + ' ' + t(cfg[1]) + ' ' + cfg[2];
+            });
+        }
+        async function changeLanguage(lang) {
+            await loadTranslations(lang);
+        }
+
         // ============================================
         // === CONFIGURAZIONE ===
         // ============================================
@@ -355,7 +477,7 @@
             console.log(`   source length: ${source?.length || 0}`);
             
             if (!source || source.length === 0) {
-                document.getElementById('announce-body').innerHTML = '<tr><td colspan="10" style="text-align:center; padding:40px; color:var(--dim);">— nessun annuncio —</td></tr>';
+                document.getElementById('announce-body').innerHTML = `<tr><td colspan="10" style="text-align:center; padding:40px; color:var(--dim);">${t('mon_no_announces')}</td></tr>`;
                 updatePagination(0);
                 return;
             }
@@ -463,7 +585,7 @@
                 html += createAnnounceRow(a);
             });
             
-            document.getElementById('announce-body').innerHTML = html || '<tr><td colspan="10" style="text-align:center; padding:40px; color:var(--dim);">— nessun annuncio —</td></tr>';
+            document.getElementById('announce-body').innerHTML = html || `<tr><td colspan="10" style="text-align:center; padding:40px; color:var(--dim);">${t('mon_no_announces')}</td></tr>`;
             
             // Aggiorna paginazione con il totale filtrato
             updatePagination(filtered.length);
@@ -640,7 +762,7 @@
         // ============================================
 
         function getNumericHops(hopText) {
-            if (hopText === '🏠 locale') return 0;
+            if (hopText === t('mon_local')) return 0;
             if (hopText === '?') return 999;
             const num = parseInt(hopText);
             return isNaN(num) ? 999 : num;
@@ -650,7 +772,7 @@
             const tbody = document.getElementById('announce-body');
             const rows = Array.from(tbody.querySelectorAll('tr'));
             
-            if (rows.length === 0 || rows[0].innerHTML.includes('nessun annuncio')) return;
+            if (rows.length === 0 || rows[0].innerHTML.includes(t('mon_no_announces'))) return;
             
             const [field, direction] = state.sort.split('_');
             const dir = direction === 'desc' ? -1 : 1;
@@ -826,7 +948,7 @@
         }
 
         function copyTextToClipboard(text) {
-            if (!text) return Promise.reject(new Error('Nessun testo'));
+            if (!text) return Promise.reject(new Error(t('mon_no_text')));
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 return navigator.clipboard.writeText(text).catch(() => copyTextFallback(text));
             }
@@ -842,7 +964,7 @@
                 const btn = document.getElementById('modal-copy-btn');
                 if (btn) {
                     const old = btn.textContent;
-                    btn.textContent = '✅ Copiato';
+                    btn.textContent = t('mon_copied');
                     setTimeout(() => { btn.textContent = old; }, 1500);
                 }
             }).catch(err => console.error('Copia fallita:', err));
@@ -905,15 +1027,15 @@
                                     .replace(/&/g, '&amp;')
                                     .replace(/</g, '&lt;')
                                     .replace(/>/g, '&gt;');
-                                outputDiv.innerHTML = output || '✅ Comando eseguito';
+                                outputDiv.innerHTML = output || t('mon_command_done');
                             }
                         } else {
-                            outputDiv.innerHTML = `❌ Errore: ${escapeHtml(data.error || 'Comando fallito')}`;
+                            outputDiv.innerHTML = `${t('error')}: ${escapeHtml(data.error || t('mon_command_failed'))}`;
                             outputDiv.style.color = '#ff6666';
                         }
                     })
                     .catch(err => {
-                        outputDiv.innerHTML = `❌ Errore: ${escapeHtml(err.message)}`;
+                        outputDiv.innerHTML = `${t('error')}: ${escapeHtml(err.message)}`;
                         outputDiv.style.color = '#ff6666';
                     });
             } else if (command === 'probe') {
@@ -939,14 +1061,14 @@
                                 .replace(/&/g, '&amp;')
                                 .replace(/</g, '&lt;')
                                 .replace(/>/g, '&gt;');
-                            outputDiv.innerHTML = output || '✅ Probe inviato';
+                            outputDiv.innerHTML = output || t('mon_probe_sent');
                         } else {
-                            outputDiv.innerHTML = `❌ Errore: ${escapeHtml(data.error)}`;
+                            outputDiv.innerHTML = `${t('error')}: ${escapeHtml(data.error)}`;
                             outputDiv.style.color = '#ff6666';
                         }
                     })
                     .catch(err => {
-                        outputDiv.innerHTML = `❌ Errore: ${escapeHtml(err.message)}`;
+                        outputDiv.innerHTML = `${t('error')}: ${escapeHtml(err.message)}`;
                         outputDiv.style.color = '#ff6666';
                     });
             } else if (command === 'blackhole') {
@@ -969,13 +1091,13 @@
                                 .replace(/&/g, '&amp;')
                                 .replace(/</g, '&lt;')
                                 .replace(/>/g, '&gt;');
-                            outputDiv.innerHTML = output || '✅ Nessun blackhole trovato';
+                            outputDiv.innerHTML = output || t('mon_no_blackhole');
                         } else {
-                            outputDiv.innerHTML = `❌ Errore: ${escapeHtml(data.error)}`;
+                            outputDiv.innerHTML = `${t('error')}: ${escapeHtml(data.error)}`;
                         }
                     })
                     .catch(err => {
-                        outputDiv.innerHTML = `❌ Errore: ${escapeHtml(err.message)}`;
+                        outputDiv.innerHTML = `${t('error')}: ${escapeHtml(err.message)}`;
                     });
             }
         }
@@ -1002,13 +1124,13 @@
                     <div class="modal-overlay" onclick="hideAspectModal()"></div>
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h3>🏷 Dettagli Aspect</h3>
+                            <h3>${t('mon_modal_title')}</h3>
                             <button class="modal-close" onclick="hideAspectModal()">✕</button>
                         </div>
                         <div class="modal-body">
                             <div class="modal-info">
                                 <div class="info-row">
-                                    <span class="info-label">Identità:</span>
+                                    <span class="info-label">${t('mon_modal_identity')}</span>
                                     <span class="info-value identity-hash" id="modal-identity-hash"></span>
                                 </div>
                                 <div class="info-row">
@@ -1016,13 +1138,13 @@
                                     <span class="info-value" id="modal-aspect"></span>
                                 </div>
                                 <div class="info-row">
-                                    <span class="info-label">Hash Aspect:</span>
+                                    <span class="info-label">${t('mon_modal_aspect_hash')}</span>
                                     <span class="info-value monospace" id="modal-aspect-hash"></span>
                                 </div>
                             </div>
                             <div class="modal-actions" id="modal-actions"></div>
                             <div style="display:flex; justify-content:flex-end;">
-                                <button class="copy-output-btn" id="modal-copy-btn" onclick="copyModalOutput()">📋 Copia output</button>
+                                <button class="copy-output-btn" id="modal-copy-btn" onclick="copyModalOutput()">${t('mon_copy_output')}</button>
                             </div>
                             <div class="modal-output" id="modal-output"></div>
                         </div>
@@ -1244,7 +1366,7 @@
             let hopsDisplay = a.hops !== undefined && a.hops !== null ? a.hops : '?';
             let hopsClass = '';
             if (a.hops === 0) {
-                hopsDisplay = '🏠 locale';
+                hopsDisplay = t('mon_local');
                 hopsClass = 'badge-local';
             } else if (a.hops === 1) {
                 hopsClass = 'badge-hop1';
@@ -1276,7 +1398,7 @@
             if (a.aspect && a.aspect !== 'unknown' && a.aspect !== 'identity_hash') {
                 row += `<td><span class="badge">${escapeHtml(a.aspect)}</span></td>`;
             } else {
-                row += `<td><span class="unknown">sconosciuto</span></td>`;
+                row += `<td><span class="unknown">${t('mon_unknown')}</span></td>`;
             }
             
             row += `<td style="text-align:center;"><span class="${hopsClass}">${hopsDisplay}</span></td>`;
@@ -1558,7 +1680,7 @@
             }
             
             const sorted = filteredIdentities.sort(getIdentitySortFunction());
-            document.getElementById('identity-count').textContent = `${sorted.length} identità${searchTerm ? ' (filtrate)' : ''}`;
+            document.getElementById('identity-count').textContent = `${searchTerm ? t('mon_identities_count_filtered', { count: sorted.length }) : t('mon_identities_count', { count: sorted.length })}`;
             
             sorted.slice(0, 100).forEach(id => {
                 const now = Date.now() / 1000;
@@ -1576,7 +1698,7 @@
                     periodSeconds = 1 / rateHz;
                     periodFormatted = formatPeriod(periodSeconds);
                 } else if (!active && id.count > 0) {
-                    rateFormatted = '💤 inattivo';
+                    rateFormatted = t('mon_inactive');
                     periodFormatted = '—';
                 }
                 
@@ -1588,13 +1710,13 @@
                 html += `<div class="identity-header ${isExpanded ? 'expanded' : ''}" onclick="toggleIdentity('${escapeJsString(id.hash)}', this)">`;
                 html += `<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">`;
                 html += `<span class="identity-hash" title="${escapeHtml(id.hash)}">${escapeHtml(id.hash.slice(0,32))}</span>`;
-                html += `<span style="color:var(--fg);">${id.count} annunci</span>`;
+                html += `<span style="color:var(--fg);">${t('mon_announces_count', { count: id.count })}</span>`;
                 
                 if (active) {
-                    html += `<span style="color:#ffff88; font-size:10px;" title="frequenza: ${rateFormatted}">⚡ ${rateFormatted}</span>`;
-                    html += `<span style="color:#88ffff; font-size:10px;" title="periodo: ogni ${periodFormatted}">⏱️ ${periodFormatted}</span>`;
+                    html += `<span style="color:#ffff88; font-size:10px;" title="${escapeHtml(t('mon_identity_freq_title', { rate: rateFormatted }))}">⚡ ${rateFormatted}</span>`;
+                    html += `<span style="color:#88ffff; font-size:10px;" title="${escapeHtml(t('mon_identity_period_title', { period: periodFormatted }))}">⏱️ ${periodFormatted}</span>`;
                 } else {
-                    html += `<span class="inactive" style="font-size:10px;">💤 ${lastActiveAgo} min fa</span>`;
+                    html += `<span class="inactive" style="font-size:10px;">💤 ${t('mon_minutes_ago', { count: lastActiveAgo })}</span>`;
                 }
                 
                 if (lastData) {
@@ -1602,7 +1724,7 @@
                 }
                 html += `</div>`;
                 const aspectCount = id.aspects.size || id.aspectCount || 0;
-                html += `<span style="color:var(--dim);">${aspectCount} aspect</span>`;
+                html += `<span style="color:var(--dim);">${t('mon_aspects_count', { count: aspectCount })}</span>`;
                 html += `</div>`;
                 
                 // ASPECT LIST CON FREQUENZE E PERIODI DETTAGLIATI
@@ -1624,7 +1746,7 @@
                     
                     const destShort = data.dest ? `${data.dest.slice(0,32)}` : '-';
                     const aspData = escapeHtml(decodeUTF8(data.data));
-                    const aspLastActiveAgo = aspActive ? '' : `💤 ${Math.round((now - data.last) / 60)} min`;
+                    const aspLastActiveAgo = aspActive ? '' : t('mon_minutes_inactive', { count: Math.round((now - data.last) / 60) });
                     
                     html += `<div class="aspect-item">`;
                     html += `<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">`;
@@ -1639,11 +1761,11 @@
                     
                     // DETTAGLI CON FREQUENZA E PERIODO PER OGNI ASPECT
                     html += `<div style="display: flex; gap: 15px; align-items: center; margin-top: 4px;">`;
-                    html += `<span style="color:var(--fg); font-size:11px;">${data.count} ann.</span>`;
+                    html += `<span style="color:var(--fg); font-size:11px;">${t('mon_ann_short', { count: data.count })}</span>`;
                     
                     if (aspActive && aspRateHz > 0) {
-                        html += `<span style="color:#ffff88; font-size:11px;" title="frequenza aspect">⚡ ${aspRateFormatted}</span>`;
-                        html += `<span style="color:#88ffff; font-size:11px;" title="periodo aspect">⏱️ ${aspPeriodFormatted}</span>`;
+                        html += `<span style="color:#ffff88; font-size:11px;" title="${escapeHtml(t('mon_aspect_freq_title'))}">⚡ ${aspRateFormatted}</span>`;
+                        html += `<span style="color:#88ffff; font-size:11px;" title="${escapeHtml(t('mon_aspect_period_title'))}">⏱️ ${aspPeriodFormatted}</span>`;
                     } else if (!aspActive && data.count > 0) {
                         html += `<span style="color:#ff8888; font-size:11px;">${aspLastActiveAgo}</span>`;
                     }
@@ -1655,7 +1777,7 @@
                 html += `</div></div>`;
             });
             
-            container.innerHTML = html || '<div style="color:var(--dim); text-align:center; padding:40px;">nessuna identità</div>';
+            container.innerHTML = html || `<div style="color:var(--dim); text-align:center; padding:40px;">${t('mon_no_identities')}</div>`;
         }
 
         function toggleIdentity(identityHash, element) {
@@ -1682,7 +1804,7 @@
 
             document.getElementById('stat-total').textContent = total;
             const uniqueIdentities = sqlite.unique_identities !== undefined ? sqlite.unique_identities : identityRows.length;
-            document.getElementById('stat-identities').textContent = `${uniqueIdentities} (${activeIdentities} attive)`;
+            document.getElementById('stat-identities').textContent = `${t('mon_identities_active', { total: uniqueIdentities, active: activeIdentities })}`;
 
             const firstSeen = (sqlite.time_range && sqlite.time_range.first) || 0;
             const lastSeen = (sqlite.time_range && sqlite.time_range.last) || 0;
@@ -1711,13 +1833,13 @@
                     aspHtml += `</div>`;
                     if (rate > 0) {
                         aspHtml += `<div style="display:flex; justify-content:space-between; margin-top:4px; font-size:11px;">`;
-                        aspHtml += `<span style="color:#ffff88;" title="frequenza">⚡ ${formatRate(rate)}</span>`;
-                        aspHtml += `<span style="color:#88ffff;" title="periodo">⏱️ ${formatPeriod(1/rate)}</span>`;
+                        aspHtml += `<span style="color:#ffff88;" title="${escapeHtml(t('mon_freq_title'))}">⚡ ${formatRate(rate)}</span>`;
+                        aspHtml += `<span style="color:#88ffff;" title="${escapeHtml(t('mon_period_title'))}">⏱️ ${formatPeriod(1/rate)}</span>`;
                         aspHtml += `</div>`;
                     }
                     aspHtml += `</div>`;
                 });
-            document.getElementById('stats-aspects').innerHTML = aspHtml || '<div style="color:var(--dim);">nessun dato</div>';
+            document.getElementById('stats-aspects').innerHTML = aspHtml || `<div style="color:var(--dim);">${t('mon_no_data')}</div>`;
 
             let idHtml = '';
             identityRows
@@ -1734,13 +1856,13 @@
                     const fullHash = String(id.identity_hash || '');
                     idHtml += `<div class="stat-card">`;
                     idHtml += `<div class="stats-id-row">`;
-                    idHtml += `<span class="stats-identity-hash" title="${escapeHtml(fullHash)} — clicca per aprire nelle identità" onclick="showIdentityInTab('${escapeJsString(fullHash)}')">${escapeHtml(fullHash)}</span>`;
+                    idHtml += `<span class="stats-identity-hash" title="${escapeHtml(t('mon_open_in_identities_title', { hash: fullHash }))}" onclick="showIdentityInTab('${escapeJsString(fullHash)}')">${escapeHtml(fullHash)}</span>`;
                     if (lastData) idHtml += `<span style="color:#88ff88; font-size:9px;">${lastData.slice(0,16)}</span>`;
                     idHtml += `</div>`;
                     idHtml += `<div style="display:flex; justify-content:space-between; align-items:center;">`;
                     idHtml += `<span style="color:var(--dim);">${id.count} ann.</span>`;
                     if (active && idRateHz > 0) {
-                        idHtml += `<span style="color:#ffff88;" title="frequenza">⚡ ${formatRate(idRateHz)}</span>`;
+                        idHtml += `<span style="color:#ffff88;" title="${escapeHtml(t('mon_freq_title'))}">⚡ ${formatRate(idRateHz)}</span>`;
                     } else if (id.count > 0) {
                         idHtml += `<span class="inactive" style="color:#ff8888; font-size:11px;">💤 ${lastActiveAgo} min</span>`;
                     }
@@ -1748,12 +1870,12 @@
                     idHtml += `<div style="display:flex; justify-content:space-between; margin-top:4px; font-size:11px;">`;
                     idHtml += `<span>${id.aspect_count || 0} aspect</span>`;
                     if (active && idRateHz > 0) {
-                        idHtml += `<span style="color:#88ffff;" title="periodo">⏱️ ${formatPeriod(1/idRateHz)}</span>`;
+                        idHtml += `<span style="color:#88ffff;" title="${escapeHtml(t('mon_period_title'))}">⏱️ ${formatPeriod(1/idRateHz)}</span>`;
                     }
                     idHtml += `</div>`;
                     idHtml += `</div>`;
                 });
-            document.getElementById('stats-identities').innerHTML = idHtml || '<div style="color:var(--dim);">nessun dato</div>';
+            document.getElementById('stats-identities').innerHTML = idHtml || `<div style="color:var(--dim);">${t('mon_no_data')}</div>`;
         }
 
         function renderStats() {
@@ -1773,7 +1895,7 @@
                 document.getElementById('stat-total').textContent = total;
                 
                 const activeIdentities = [...state.identities.values()].filter(id => isActive(id.last)).length;
-                document.getElementById('stat-identities').textContent = `${state.identities.size} (${activeIdentities} attive)`;
+                document.getElementById('stat-identities').textContent = `${t('mon_identities_active', { total: state.identities.size, active: activeIdentities })}`;
                 
                 // Calcola frequenza globale su TUTTI i dati
                 let firstSeenGlobal = now;
@@ -1817,8 +1939,8 @@
                             aspHtml += `<span style="color:var(--dim);">${cnt} ann.</span>`;
                             aspHtml += `</div>`;
                             aspHtml += `<div style="display:flex; justify-content:space-between; margin-top:4px; font-size:11px;">`;
-                            aspHtml += `<span style="color:#ffff88;" title="frequenza">⚡ ${formatRate(rate)}</span>`;
-                            aspHtml += `<span style="color:#88ffff;" title="periodo">⏱️ ${formatPeriod(1/rate)}</span>`;
+                            aspHtml += `<span style="color:#ffff88;" title="${escapeHtml(t('mon_freq_title'))}">⚡ ${formatRate(rate)}</span>`;
+                            aspHtml += `<span style="color:#88ffff;" title="${escapeHtml(t('mon_period_title'))}">⏱️ ${formatPeriod(1/rate)}</span>`;
                             aspHtml += `</div>`;
                             aspHtml += `</div>`;
                         });
@@ -1837,7 +1959,7 @@
                             aspHtml += `</div>`;
                         });
                 }
-                document.getElementById('stats-aspects').innerHTML = aspHtml || '<div style="color:var(--dim);">nessun dato</div>';
+                document.getElementById('stats-aspects').innerHTML = aspHtml || `<div style="color:var(--dim);">${t('mon_no_data')}</div>`;
                 
                 // TOP IDENTITÀ CON FREQUENZE
                 let idHtml = '';
@@ -1855,7 +1977,7 @@
                         const fullHash = String(id.hash || '');
                         idHtml += `<div class="stat-card">`;
                         idHtml += `<div class="stats-id-row">`;
-                        idHtml += `<span class="stats-identity-hash" title="${escapeHtml(fullHash)} — clicca per aprire nelle identità" onclick="showIdentityInTab('${escapeJsString(fullHash)}')">${escapeHtml(fullHash)}</span>`;
+                        idHtml += `<span class="stats-identity-hash" title="${escapeHtml(t('mon_open_in_identities_title', { hash: fullHash }))}" onclick="showIdentityInTab('${escapeJsString(fullHash)}')">${escapeHtml(fullHash)}</span>`;
                         if (lastData) idHtml += `<span style="color:#88ff88; font-size:9px;">${lastData.slice(0,16)}</span>`;
                         idHtml += `</div>`;
                         
@@ -1863,7 +1985,7 @@
                         idHtml += `<span style="color:var(--dim);">${id.count} ann.</span>`;
                         
                         if (active && idRateHz > 0) {
-                            idHtml += `<span style="color:#ffff88;" title="frequenza">⚡ ${formatRate(idRateHz)}</span>`;
+                            idHtml += `<span style="color:#ffff88;" title="${escapeHtml(t('mon_freq_title'))}">⚡ ${formatRate(idRateHz)}</span>`;
                         } else if (!active && id.count > 0) {
                             idHtml += `<span class="inactive" style="color:#ff8888; font-size:11px;">💤 ${lastActiveAgo} min</span>`;
                         } else {
@@ -1875,12 +1997,12 @@
                         idHtml += `<span>${id.aspects.size} aspect</span>`;
                         
                         if (active && idRateHz > 0) {
-                            idHtml += `<span style="color:#88ffff;" title="periodo">⏱️ ${formatPeriod(idPeriod)}</span>`;
+                            idHtml += `<span style="color:#88ffff;" title="${escapeHtml(t('mon_period_title'))}">⏱️ ${formatPeriod(idPeriod)}</span>`;
                         }
                         idHtml += `</div>`;
                         idHtml += `</div>`;
                     });
-                document.getElementById('stats-identities').innerHTML = idHtml || '<div style="color:var(--dim);">nessun dato</div>';
+                document.getElementById('stats-identities').innerHTML = idHtml || `<div style="color:var(--dim);">${t('mon_no_data')}</div>`;
                 
                 return;
             }
@@ -1903,7 +2025,7 @@
             const globalPeriod = globalRateHz > 0 ? 1 / globalRateHz : 0;
             
             document.getElementById('stat-total').textContent = totalAnnounces;
-            document.getElementById('stat-identities').textContent = `${state.identities.size} (${activeIdentities} attive)`;
+            document.getElementById('stat-identities').textContent = `${t('mon_identities_active', { total: state.identities.size, active: activeIdentities })}`;
             document.getElementById('stat-rate').textContent = formatRate(globalRateHz);
             document.getElementById('stat-period').textContent = formatPeriod(globalPeriod);
             
@@ -1929,13 +2051,13 @@
                     aspHtml += `<span style="color:var(--dim);">${cnt} ann.</span>`;
                     aspHtml += `</div>`;
                     aspHtml += `<div style="display:flex; justify-content:space-between; margin-top:4px; font-size:11px;">`;
-                    aspHtml += `<span style="color:#ffff88;" title="frequenza">⚡ ${formatRate(rate)}</span>`;
-                    aspHtml += `<span style="color:#88ffff;" title="periodo">⏱️ ${formatPeriod(1/rate)}</span>`;
+                    aspHtml += `<span style="color:#ffff88;" title="${escapeHtml(t('mon_freq_title'))}">⚡ ${formatRate(rate)}</span>`;
+                    aspHtml += `<span style="color:#88ffff;" title="${escapeHtml(t('mon_period_title'))}">⏱️ ${formatPeriod(1/rate)}</span>`;
                     aspHtml += `</div>`;
                     aspHtml += `</div>`;
                 });
             }
-            document.getElementById('stats-aspects').innerHTML = aspHtml || '<div style="color:var(--dim);">nessun dato</div>';
+            document.getElementById('stats-aspects').innerHTML = aspHtml || `<div style="color:var(--dim);">${t('mon_no_data')}</div>`;
             
             // TOP IDENTITÀ CON FREQUENZE
             let idHtml = '';
@@ -1953,7 +2075,7 @@
                     const fullHash = String(id.hash || '');
                     idHtml += `<div class="stat-card">`;
                     idHtml += `<div class="stats-id-row">`;
-                    idHtml += `<span class="stats-identity-hash" title="${escapeHtml(fullHash)} — clicca per aprire nelle identità" onclick="showIdentityInTab('${escapeJsString(fullHash)}')">${escapeHtml(fullHash)}</span>`;
+                    idHtml += `<span class="stats-identity-hash" title="${escapeHtml(t('mon_open_in_identities_title', { hash: fullHash }))}" onclick="showIdentityInTab('${escapeJsString(fullHash)}')">${escapeHtml(fullHash)}</span>`;
                     if (lastData) idHtml += `<span style="color:#88ff88; font-size:9px;">${lastData.slice(0,16)}</span>`;
                     idHtml += `</div>`;
                     
@@ -1961,7 +2083,7 @@
                     idHtml += `<span style="color:var(--dim);">${id.count} ann.</span>`;
                     
                     if (active && idRateHz > 0) {
-                        idHtml += `<span style="color:#ffff88;" title="frequenza">⚡ ${formatRate(idRateHz)}</span>`;
+                        idHtml += `<span style="color:#ffff88;" title="${escapeHtml(t('mon_freq_title'))}">⚡ ${formatRate(idRateHz)}</span>`;
                     } else if (!active && id.count > 0) {
                         idHtml += `<span class="inactive" style="color:#ff8888; font-size:11px;">💤 ${lastActiveAgo} min</span>`;
                     } else {
@@ -1971,15 +2093,15 @@
                     
                     idHtml += `<div style="display:flex; justify-content:space-between; margin-top:4px; font-size:11px;">`;
                     const aspectCount = id.aspects.size || id.aspectCount || 0;
-                    idHtml += `<span>${aspectCount} aspect</span>`;
+                    idHtml += `<span>${t('mon_aspects_count', { count: aspectCount })}</span>`;
                     
                     if (active && idRateHz > 0) {
-                        idHtml += `<span style="color:#88ffff;" title="periodo">⏱️ ${formatPeriod(idPeriod)}</span>`;
+                        idHtml += `<span style="color:#88ffff;" title="${escapeHtml(t('mon_period_title'))}">⏱️ ${formatPeriod(idPeriod)}</span>`;
                     }
                     idHtml += `</div>`;
                     idHtml += `</div>`;
                 });
-            document.getElementById('stats-identities').innerHTML = idHtml || '<div style="color:var(--dim);">nessun dato</div>';
+            document.getElementById('stats-identities').innerHTML = idHtml || `<div style="color:var(--dim);">${t('mon_no_data')}</div>`;
         }
 
         // ============================================
@@ -1994,7 +2116,7 @@
             document.getElementById('total-items').textContent = total;
             document.getElementById('showing-start').textContent = total ? start : 0;
             document.getElementById('showing-end').textContent = total ? end : 0;
-            document.getElementById('page-info').textContent = `pagina ${state.page}/${pages}`;
+            document.getElementById('page-info').textContent = t('mon_page_info', { page: state.page, pages: pages });
             
             document.getElementById('prev-page').disabled = state.page <= 1;
             document.getElementById('next-page').disabled = state.page >= pages;
@@ -2064,7 +2186,7 @@
             } catch (err) {
                 console.error('❌ Errore fetch:', err);
                 document.getElementById('announce-body').innerHTML =
-                    '<tr><td colspan="10" style="text-align:center; padding:40px; color:#ff8888;">❌ Errore di caricamento</td></tr>';
+                    `<tr><td colspan="10" style="text-align:center; padding:40px; color:#ff8888;">${t('mon_load_error')}</td></tr>`;
             }
         }
 
@@ -2107,7 +2229,7 @@
                             
                             resolve(window._allAnnounces);
                         } else {
-                            reject(new Error('Caricamento fallito'));
+                            reject(new Error(t('mon_loading_failed')));
                         }
                     })
                     .catch(err => {
@@ -2343,8 +2465,8 @@
                         <div class="modal-body">
                             <p id="confirm-message" style="font-size:12px; color:var(--fg); line-height:1.5; margin:0 0 16px 0;"></p>
                             <div class="modal-actions" style="margin:0;">
-                                <button class="modal-btn" onclick="hideConfirmDialog()">Annulla</button>
-                                <button class="modal-btn" id="confirm-ok-btn" style="background:#550000; color:#ffaa00; border-color:#aa0000;">Conferma</button>
+                                <button class="modal-btn" onclick="hideConfirmDialog()">${t('mon_cancel')}</button>
+                                <button class="modal-btn" id="confirm-ok-btn" style="background:#550000; color:#ffaa00; border-color:#aa0000;">${t('mon_confirm')}</button>
                             </div>
                         </div>
                     </div>
@@ -2368,8 +2490,8 @@
 
         function resetAll() {
             showConfirmDialog(
-                '💥 RESET TOTALE',
-                'Cancellare TUTTI i dati (cache, storico, identità)?',
+                t('mon_reset_confirm_title'),
+                t('mon_reset_confirm_message'),
                 performReset
             );
         }
@@ -2439,15 +2561,15 @@
             document.getElementById('cache-size-indicator').textContent = '0';
 
             document.getElementById('stat-total').textContent = '0';
-            document.getElementById('stat-identities').textContent = '0 (0 attive)';
+            document.getElementById('stat-identities').textContent = t('mon_identities_active', { total: 0, active: 0 });
             document.getElementById('stat-rate').textContent = '—';
             document.getElementById('stat-period').textContent = '—';
 
             document.getElementById('announce-body').innerHTML =
-                '<tr><td colspan="10" style="text-align:center; padding:40px; color:var(--dim);">— nessun annuncio —</td></tr>';
+                `<tr><td colspan="10" style="text-align:center; padding:40px; color:var(--dim);">${t('mon_no_announces')}</td></tr>`;
 
             document.getElementById('identity-container').innerHTML =
-                '<div style="color:var(--dim); text-align:center; padding:40px;">nessuna identità</div>';
+                `<div style="color:var(--dim); text-align:center; padding:40px;">${t('mon_no_identities')}</div>`;
 
             document.getElementById('stats-aspects').innerHTML = '';
             document.getElementById('stats-identities').innerHTML = '';
@@ -2598,6 +2720,7 @@
                 saveIdentitiesToStorage();
             });
 
+            loadTranslations(initialLanguage());
             loadIdentitiesFromStorage();
             initAspectTabs();
             initMainTabs();

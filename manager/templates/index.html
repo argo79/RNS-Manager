@@ -975,7 +975,7 @@
                 suggestedName = `imported_${timestamp}`;
             }
             let cleanData = data.replace(/\s+/g, '');
-            showOutput(`📥 Importazione in ${format.toUpperCase()}...`, 'warning');
+            showOutput(t('importing_format', { format: format.toUpperCase() }), 'warning');
             try {
                 const response = await fetch('/api/identities/import/data', {
                     method: 'POST',
@@ -994,7 +994,7 @@
                     const typeLabel = result.type === 'private' ? 'PRIVATA' : 'PUBBLICA';
                     document.getElementById('importData').value = '';
                     nameInput.value = '';
-                    showOutput(`✅ Identità ${typeLabel} importata come ${importedName} (${shortHash}...)`, 'success');
+                    showOutput(t('identity_imported_named', { type: typeLabel, name: importedName, hash: shortHash }), 'success');
                     loadIdentities();
                 } else {
                     showOutput('❌ ' + result.error, 'error');
@@ -1374,13 +1374,13 @@
                 }
                 const encryptCommand = `rnid -R -i "${rnsHash}" -e "${tempPath}" -f`;
                 document.getElementById('commandInput').value = encryptCommand;
-                showOutput(`🔒 Cifratura in corso...`, 'warning');
+                showOutput(t('encrypting'), 'warning');
                 const result1 = await executeCommand();
                 if (!result1.success) {
                     throw new Error('Cifratura fallita');
                 }
                 const rfeFile = tempPath + '.rfe';
-                showOutput(`📦 Spostamento file in ${outputPath}...`, 'warning');
+                showOutput(t('file_move_to', { path: outputPath }), 'warning');
                 const relocateRes = await fetch('/api/files/relocate', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -1390,7 +1390,7 @@
                 if (!relocateData.success) {
                     throw new Error('Spostamento fallito: ' + (relocateData.error || ''));
                 }
-                showOutput(`✅ File cifrato salvato in: ${outputPath}`, 'success');
+                showOutput(t('file_encrypted_saved', { path: outputPath }), 'success');
                 setTimeout(() => cleanupTempFile(tempPath), 10000);
             } catch (error) {
                 showOutput(t('error') + ': ' + error.message, 'error');
@@ -1433,14 +1433,14 @@
                 
                 const decryptCommand = `rnid -i ${cmdPath} -d "${tempPath}" -f`;
                 document.getElementById('commandInput').value = decryptCommand;
-                showOutput(`🔓 Decifratura in corso...`, 'warning');
+                showOutput(t('decrypting'), 'warning');
                 const result1 = await executeCommand();
                 if (!result1.success) {
                     throw new Error('Decifratura fallita');
                 }
                 
                 const baseName = tempPath.replace(/\.rfe$/, '');
-                showOutput(`📦 Spostamento file in ${outputPath}...`, 'warning');
+                showOutput(t('file_move_to', { path: outputPath }), 'warning');
                 const relocateRes = await fetch('/api/files/relocate', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -1450,7 +1450,7 @@
                 if (!relocateData.success) {
                     throw new Error('Spostamento fallito: ' + (relocateData.error || ''));
                 }
-                showOutput(`✅ File decifrato salvato in: ${outputPath}`, 'success');
+                showOutput(t('file_decrypted_saved', { path: outputPath }), 'success');
                 setTimeout(() => cleanupTempFile(tempPath), 10000);
             } catch (error) {
                 showOutput(t('error') + ': ' + error.message, 'error');
@@ -1471,7 +1471,7 @@
 
             document.getElementById('cryptoEncryptedResult').style.display = 'none';
             document.getElementById('cryptoDecryptedResult').style.display = 'none';
-            showOutput('🔒 Cifratura in corso...', 'warning');
+            showOutput(t('encrypting'), 'warning');
 
             try {
                 // Endpoint JSON: usa LOCAL_TMP assoluto lato server, nessuna shell
@@ -1486,15 +1486,15 @@
                 const data = await response.json();
 
                 if (!data.success) {
-                    showOutput('❌ Errore cifratura: ' + (data.error || 'errore sconosciuto'), 'error');
+                    showOutput(t('crypto_encrypt_error', { error: data.error || t('error_sconosciuto') }), 'error');
                     return;
                 }
 
                 document.getElementById('cryptoEncryptedOutput').value = data.encrypted;
                 document.getElementById('cryptoEncryptedResult').style.display = 'block';
-                showOutput(`✅ Testo cifrato (${data.encrypted.length} caratteri base64)`, 'success');
+                showOutput(t('crypto_encrypt_done', { count: data.encrypted.length }), 'success');
             } catch (error) {
-                showOutput('❌ Errore cifratura: ' + error.message, 'error');
+                showOutput(t('crypto_encrypt_error', { error: error.message }), 'error');
             }
         }
 
@@ -1511,13 +1511,13 @@
             }
 
             if (selectedIdentity.startsWith('public:')) {
-                showOutput('❌ Per DECIFRARE serve un\'identità PRIVATA!', 'error');
+                showOutput(t('crypto_decrypt_need_private'), 'error');
                 return;
             }
 
             document.getElementById('cryptoEncryptedResult').style.display = 'none';
             document.getElementById('cryptoDecryptedResult').style.display = 'none';
-            showOutput('🔓 Decifratura in corso...', 'warning');
+            showOutput(t('decrypting'), 'warning');
 
             try {
                 const response = await fetch('/api/identities/decrypt', {
@@ -1531,15 +1531,15 @@
                 const data = await response.json();
 
                 if (!data.success) {
-                    showOutput('❌ Errore decifratura: ' + (data.error || 'errore sconosciuto'), 'error');
+                    showOutput(t('crypto_decrypt_error', { error: data.error || t('error_sconosciuto') }), 'error');
                     return;
                 }
 
                 document.getElementById('cryptoDecryptedOutput').value = data.decrypted;
                 document.getElementById('cryptoDecryptedResult').style.display = 'block';
-                showOutput(`✅ Testo decifrato (${data.decrypted.length} caratteri)`, 'success');
+                showOutput(t('crypto_decrypt_done', { count: data.decrypted.length }), 'success');
             } catch (error) {
-                showOutput('❌ Errore decifratura: ' + error.message, 'error');
+                showOutput(t('crypto_decrypt_error', { error: error.message }), 'error');
             }
         }
 
@@ -1599,7 +1599,7 @@
                 const fileName = selectedSignFile.name;
                 
                 const originalInDownloads = downloadsDir + '/' + fileName;
-                showOutput(`📦 Copia file in ${originalInDownloads}...`, 'warning');
+                showOutput(t('file_copy_to', { path: originalInDownloads }), 'warning');
                 const copyRes = await fetch('/api/files/relocate', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -1612,14 +1612,14 @@
                 
                 const signCommand = `rnid -i "${selectedIdentity}" -s "${originalInDownloads}" -f`;
                 document.getElementById('commandInput').value = signCommand;
-                showOutput(`✍️ Firma in corso...`, 'warning');
+                showOutput(t('signing_progress'), 'warning');
                 const result2 = await executeCommand();
                 if (!result2.success) {
                     throw new Error('Firma fallita');
                 }
                 
                 const sigFile = originalInDownloads + '.rsg';
-                showOutput(`✅ File firmato salvato in: ${sigFile}`, 'success');
+                showOutput(t('file_signed_saved', { path: sigFile }), 'success');
                 setTimeout(() => cleanupTempFile(tempPath), 5000);
             } catch (error) {
                 showOutput(t('error') + ': ' + error.message, 'error');
@@ -1637,7 +1637,7 @@
             }
             const fileName = selectedSigFileForVerification.name;
             if (!fileName.toLowerCase().endsWith('.rsg')) {
-                showOutput(t('error') + `: Il file deve essere una firma (.rsg)!\nRicevuto: ${fileName}`, 'error');
+                showOutput(t('error') + ': ' + t('sign_file_wrong_type', { name: fileName }), 'error');
                 return;
             }
             showOutput(t('verifying', { hash: fileName }), 'warning');
@@ -1868,13 +1868,13 @@
             if (btn && !btn.dataset.confirm) {
                 btn.dataset.confirm = '1';
                 const original = btn.textContent;
-                btn.textContent = '⚠️ CLICCA DI NUOVO';
+                btn.textContent = t('click_again_confirm');
                 setTimeout(() => { btn.dataset.confirm = ''; btn.textContent = original; }, 5000);
                 return;
             }
             if (btn) btn.dataset.confirm = '';
             
-            showOutput('🛑 Arresto server in corso...', 'warning');
+            showOutput(t('server_stopping'), 'warning');
             
             try {
                 const response = await fetch('/api/shutdown', {
@@ -1883,7 +1883,7 @@
                 });
                 
                 const data = await response.json();
-                showOutput('✅ ' + data.message, 'success');
+                showOutput(t('server_stopping_ok'), 'success');
                 
                 // Dopo 2 secondi, prova a chiudere la finestra
                 setTimeout(() => {
@@ -1891,7 +1891,7 @@
                 }, 2000);
                 
             } catch (error) {
-                showOutput('❌ Errore: ' + error.message, 'error');
+                showOutput(t('error') + ': ' + error.message, 'error');
             }
         }
         
@@ -1909,7 +1909,7 @@
 <script>
     function copyToClipboard(text) {
         navigator.clipboard.writeText(text).then(() => {
-            showOutput('✅ Indirizzo copiato!', 'success');
+            showOutput(t('address_copied'), 'success');
         }).catch(() => {
             const textarea = document.createElement('textarea');
             textarea.value = text;
@@ -1917,7 +1917,7 @@
             textarea.select();
             document.execCommand('copy');
             document.body.removeChild(textarea);
-            showOutput('✅ Indirizzo copiato!', 'success');
+            showOutput(t('address_copied'), 'success');
         });
     }
 </script>

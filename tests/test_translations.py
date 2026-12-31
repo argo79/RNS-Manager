@@ -56,6 +56,26 @@ class TranslationTests(unittest.TestCase):
         for lang, values in self.data.items():
             self.assertTrue(values.get('global_permission_note', '').strip(), lang)
 
+    def test_peer_permission_tooltips_are_translated(self):
+        # I tooltip dei pulsanti telemetria/comandi sui contatti devono usare t()
+        # e non essere scritti a mano in italiano dentro displayPeers().
+        for key in (
+            'peer_perm_telemetry_on', 'peer_perm_telemetry_off',
+            'peer_perm_commands_on', 'peer_perm_commands_off',
+            'peer_perm_allow', 'peer_perm_deny',
+        ):
+            self.assertIn(f"'{key}'", self.source, key)
+            self.assertIn(key, self.data['it'])
+        self.assertNotIn('clic per cambiare)', self.source)
+        self.assertNotIn("title=\"Telemetria ${", self.source)
+        self.assertNotIn("title=\"Comandi ${", self.source)
+
+    def test_inline_t_keys_exist(self):
+        # Ogni chiave letterale passata a t('...') nel template deve esistere.
+        keys = set(re.findall(r"\bt\('([A-Za-z0-9_]+)'", self.source))
+        missing = sorted(key for key in keys if key not in self.data['it'])
+        self.assertEqual(missing, [])
+
 
 if __name__ == '__main__':
     unittest.main()
