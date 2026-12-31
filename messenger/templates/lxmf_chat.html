@@ -3497,6 +3497,11 @@
                             const imgUrl = `/api/attachment/${msg.hash}`;
                             const dlUrl = `/api/attachment/${msg.hash}?download=1`;
                             const imgName = attData.name || `image.${attData.format || 'jpg'}`;
+                            const imgFormat = String(attData.format || '').toLowerCase();
+                            const nonPreviewable = ['svg', 'heic', 'heif', 'tif', 'tiff'].includes(imgFormat);
+                            const previewHtml = nonPreviewable
+                                ? `<div style="color:#8a9bb5; font-size:0.8rem; padding:4px 0;">📄 Anteprima non disponibile — usa 📥 per scaricare</div>`
+                                : `<img src="${imgUrl}" loading="lazy" style="max-width: 100%; max-height: 200px; border-radius: 4px; cursor: pointer;" onclick="openModal('${imgUrl}', 'image')" onerror="attachmentPreviewFallback(this)">`;
                             attachmentsHtml += `
                                 <div style="width: 100%; margin: 5px 0; padding: 8px; background: #1a1f2e; border-radius: 8px; border-left: 3px solid #4c9aff;">
                                     <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
@@ -3505,7 +3510,7 @@
                                         <span style="color: #8a9bb5; font-size: 0.8rem;">(${(attData.size/1024).toFixed(1)} KB)</span>
                                         <a href="${dlUrl}" download="${escapeHtml(imgName)}" title="Salva" style="margin-left: auto; text-decoration: none; color: #4c9aff;">📥</a>
                                     </div>
-                                    <img src="${imgUrl}" loading="lazy" style="max-width: 100%; max-height: 200px; border-radius: 4px; cursor: pointer;" onclick="openModal('${imgUrl}', 'image')">
+                                    ${previewHtml}
                                 </div>
                             `;
                         }
@@ -3777,6 +3782,16 @@
         function safeHexColor(value, fallback) {
             const clean = String(value === undefined || value === null ? '' : value).replace(/^#/, '');
             return /^[0-9a-f]{6}$/i.test(clean) ? clean : fallback;
+        }
+
+        function attachmentPreviewFallback(imgEl) {
+            try {
+                imgEl.style.display = 'none';
+                const note = document.createElement('div');
+                note.style.cssText = 'color:#8a9bb5; font-size:0.8rem; padding:4px 0;';
+                note.textContent = '📄 Anteprima non disponibile — usa 📥 per scaricare';
+                imgEl.insertAdjacentElement('afterend', note);
+            } catch (e) {}
         }
 
         async function sendMessage() {

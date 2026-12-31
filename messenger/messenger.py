@@ -110,6 +110,63 @@ def guess_image_format(data):
         return "Unknown"
 
 
+# Estensioni -> tipo immagine normalizzato (compatibile LXMF/Sideband).
+IMAGE_EXTENSION_TYPES = {
+    '.jpg': 'jpg',
+    '.jpeg': 'jpg',
+    '.png': 'png',
+    '.gif': 'gif',
+    '.webp': 'webp',
+    '.bmp': 'bmp',
+    '.ico': 'ico',
+    '.tif': 'tif',
+    '.tiff': 'tif',
+    '.avif': 'avif',
+    '.heic': 'heic',
+    '.heif': 'heic',
+    '.svg': 'svg',
+}
+
+
+def detect_image_format(data):
+    """Rileva il formato immagine dai magic bytes (senza dipendenze esterne).
+
+    Restituisce un tipo normalizzato minuscolo: ``jpg``, ``png``, ``gif``,
+    ``webp``, ``bmp``, ``ico``, ``tif``, ``avif``, ``heic``, ``svg`` oppure
+    ``'img'`` se non riconosciuto.
+    """
+    if not data:
+        return 'img'
+    head = data[:32]
+    if head.startswith(b'\xff\xd8\xff'):
+        return 'jpg'
+    if head.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'png'
+    if head.startswith(b'GIF87a') or head.startswith(b'GIF89a'):
+        return 'gif'
+    if head.startswith(b'RIFF') and head[8:12] == b'WEBP':
+        return 'webp'
+    if head.startswith(b'BM'):
+        return 'bmp'
+    if head.startswith(b'\x00\x00\x01\x00') or head.startswith(b'\x00\x00\x02\x00'):
+        return 'ico'
+    if head.startswith(b'II*\x00') or head.startswith(b'MM\x00*'):
+        return 'tif'
+    if len(head) >= 12 and head[4:8] == b'ftyp':
+        brand = head[8:12]
+        if brand in (b'avif', b'avis'):
+            return 'avif'
+        if brand in (b'heic', b'heix', b'hevc', b'hevx', b'mif1', b'msf1'):
+            return 'heic'
+    stripped = head
+    if stripped.startswith(b'\xef\xbb\xbf'):
+        stripped = stripped[3:]
+    stripped = stripped.lstrip().lower()
+    if (stripped.startswith(b'<svg') or stripped.startswith(b'<?xml')) and b'<svg' in data[:512].lower():
+        return 'svg'
+    return 'img'
+
+
 def resolve_image_name(image_path=None, image_name=None, image_type="jpg"):
     """Nome file da trasmettere per un'immagine (3o elemento opzionale di FIELD_IMAGE).
 
@@ -2586,7 +2643,7 @@ class Messenger:
     def send(self, dest_hash, content, title="", callbacks=None,
                  image_path=None, audio_path=None,
                  file_attachments=None, telemetry=None, fields=None,
-                 image_name=None):
+                 image_name=None, image_type=None):
             try:
                 dest_hash_bytes = bytes.fromhex(dest_hash)
                 dest_identity = RNS.Identity.recall(dest_hash_bytes)
@@ -2620,30 +2677,16 @@ class Messenger:
                     with open(image_path, 'rb') as f:
                         img_bytes = f.read()
                     
-                    # Rileva il tipo dall'estensione o dal magic bytes
-                    ext = os.path.splitext(image_path)[1].lower()
-                    
-                    # Determina il tipo come STRINGA (formato originale Sideband)
-                    if ext in ['.jpg', '.jpeg']:
-                        image_type = 'jpg'
-                    elif ext == '.png':
-                        image_type = 'png'
-                    elif ext == '.gif':
-                        image_type = 'gif'
-                    elif ext == '.webp':
-                        image_type = 'webp'
-                    else:
-                        # Rileva dal magic bytes se l'estensione non è riconosciuta
-                        if img_bytes.startswith(b'\xff\xd8'):
-                            image_type = 'jpg'
-                        elif img_bytes.startswith(b'\x89PNG\r\n\x1a\n'):
-                            image_type = 'png'
-                        elif img_bytes.startswith(b'GIF87a') or img_bytes.startswith(b'GIF89a'):
-                            image_type = 'gif'
-                        elif img_bytes.startswith(b'RIFF') and img_bytes[8:12] == b'WEBP':
-                            image_type = 'webp'
-                        else:
-                            image_type = 'img'  # fallback generico
+                    # Tipo immagine: esplicito (es. retry), poi estensione, poi magic bytes.
+                    resolved_type = ''
+                    if image_type:
+                        resolved_type = str(image_type).lower().strip()
+                        if resolved_type == 'jpeg':
+                            resolved_type = 'jpg'
+                    if not resolved_type:
+                        ext = os.path.splitext(image_path)[1].lower()
+                        resolved_type = IMAGE_EXTENSION_TYPES.get(ext) or detect_image_format(img_bytes)
+                    image_type = resolved_type or 'img'
                     
                     # 🔴 FORMATO ORIGINALE: [tipo_stringa, bytes, nome_originale] - SENZA CONVERSIONI!
                     # Il nome e' un 3o elemento opzionale: i client esistenti leggono [0]/[1].
@@ -3106,24 +3149,43 @@ class Messenger:
 
         image_path = None
         image_name = None
+        image_type = None
         audio_path = None
         file_attachments = []
         temp_files = []
         try:
             if attachments_json:
-                for att in json.loads(attachments_json):
+                try:
+                    parsed_atts = json.loads(attachments_json)
+                except (TypeError, ValueError):
+                    parsed_atts = []
+                for att in parsed_atts:
+                    if not isinstance(att, dict):
+                        continue
                     typ = att.get('type')
                     raw_hex = att.get('bytes')
                     if not raw_hex:
                         continue
-                    blob = bytes.fromhex(raw_hex)
-                    fd, tmp = tempfile.mkstemp(prefix='rns_retry_')
+                    try:
+                        blob = bytes.fromhex(str(raw_hex))
+                    except (TypeError, ValueError):
+                        print(f"⚠️ Retry: allegato {typ} con bytes non validi, saltato")
+                        continue
+                    suffix = ''
+                    if typ == 'image':
+                        fmt = str(att.get('format') or '').lower().strip()
+                        if fmt and fmt != 'img':
+                            suffix = '.' + ('jpg' if fmt == 'jpeg' else fmt)
+                        elif att.get('name'):
+                            suffix = os.path.splitext(str(att.get('name')))[1].lower()
+                    fd, tmp = tempfile.mkstemp(prefix='rns_retry_', suffix=suffix)
                     with os.fdopen(fd, 'wb') as f:
                         f.write(blob)
                     temp_files.append(tmp)
                     if typ == 'image':
                         image_path = tmp
                         image_name = att.get('name')
+                        image_type = att.get('format')
                     elif typ == 'audio':
                         audio_path = tmp
                     elif typ == 'file':
@@ -3135,6 +3197,7 @@ class Messenger:
                 title=title or '',
                 image_path=image_path,
                 image_name=image_name,
+                image_type=image_type,
                 audio_path=audio_path,
                 file_attachments=file_attachments or None,
                 callbacks=callbacks,

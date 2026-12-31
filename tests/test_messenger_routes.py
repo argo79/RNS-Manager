@@ -260,6 +260,52 @@ class MessengerRouteTests(unittest.TestCase):
             chat.messenger = None
             _shutil.rmtree(tmpdir, ignore_errors=True)
 
+    def _make_attachment_db(self, atts, msg_hash):
+        import json as _json
+        import tempfile as _tempfile
+        tmpdir = _tempfile.mkdtemp(prefix='att_fmt_')
+        db_path = os.path.join(tmpdir, 'peers.db')
+        conn = sqlite3.connect(db_path)
+        c = conn.cursor()
+        c.execute('CREATE TABLE messages (hash TEXT PRIMARY KEY, attachments TEXT)')
+        c.execute('INSERT INTO messages (hash, attachments) VALUES (?,?)', (msg_hash, _json.dumps(atts)))
+        conn.commit()
+        conn.close()
+        dummy = DummyMessenger()
+        dummy.peers_db = db_path
+        dummy.db_lock = threading.Lock()
+        return tmpdir, dummy
+
+    def test_attachment_image_formats_and_sniffing(self):
+        # Nuovi formati anteprima-abili (bmp/ico/avif), SVG solo download e
+        # sniff dei bytes quando il formato salvato e' sconosciuto ('img').
+        import shutil as _shutil
+        cases = [
+            ({'type': 'image', 'format': 'bmp', 'size': 4, 'bytes': '424d0000', 'name': 'foto.bmp'},
+             'image/bmp', 'inline', 'foto.bmp'),
+            ({'type': 'image', 'format': 'ico', 'size': 4, 'bytes': '00000100', 'name': 'icon.ico'},
+             'image/x-icon', 'inline', 'icon.ico'),
+            ({'type': 'image', 'format': 'avif', 'size': 4, 'bytes': '00000018', 'name': 'x.avif'},
+             'image/avif', 'inline', 'x.avif'),
+            ({'type': 'image', 'format': 'svg', 'size': 4, 'bytes': '3c737667', 'name': 'v.svg'},
+             'image/svg+xml', 'attachment', 'v.svg'),
+            ({'type': 'image', 'format': 'img', 'size': 8, 'bytes': '89504e470d0a1a0a', 'name': 'sniff.png'},
+             'image/png', 'inline', 'sniff.png'),
+        ]
+        for att, mime, disp, fname in cases:
+            tmpdir, dummy = self._make_attachment_db([att], 'f' * 64)
+            chat.messenger = dummy
+            try:
+                resp = self.client.get(f"/api/attachment/{'f' * 64}", headers={'Host': 'localhost'})
+                self.assertEqual(resp.status_code, 200, att['format'])
+                self.assertEqual(resp.mimetype, mime, att['format'])
+                cd = resp.headers.get('Content-Disposition', '')
+                self.assertIn(disp, cd, att['format'])
+                self.assertIn(fname, cd, att['format'])
+            finally:
+                chat.messenger = None
+                _shutil.rmtree(tmpdir, ignore_errors=True)
+
     def test_enable_webkit_media_permissions_patches_gtk(self):
         # La finestra nativa WebKitGTK deve autorizzare getUserMedia collegando
         # il segnale permission-request del webview (microfono per il vocale).

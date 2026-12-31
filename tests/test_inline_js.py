@@ -372,6 +372,19 @@ console.log('OK');
         self.assertIn("self.webview.connect('permission-request'", backend)
         self.assertIn('request.allow()', backend)
 
+    def test_messenger_image_preview_and_retry_formats(self):
+        # Anteprima per piu' formati (bmp/ico/avif) con fallback, SVG solo
+        # download, e retry che preserva il formato immagine.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertIn('attachmentPreviewFallback', source)
+        self.assertIn("const nonPreviewable = ['svg', 'heic', 'heif', 'tif', 'tiff'].includes(imgFormat);", source)
+        backend = (ROOT / 'messenger/lxmf_chat.py').read_text(encoding='utf-8')
+        self.assertIn('IMAGE_INLINE_FORMATS', backend)
+        self.assertIn('detect_image_format(file_bytes)', backend)
+        core = (ROOT / 'messenger/messenger.py').read_text(encoding='utf-8')
+        self.assertIn('def detect_image_format(data):', core)
+        self.assertIn('image_type=image_type,', core)
+
 
 if __name__ == '__main__':
     unittest.main()

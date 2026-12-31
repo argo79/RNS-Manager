@@ -230,6 +230,55 @@ class MessengerCoreTests(unittest.TestCase):
         self.assertEqual(M.resolve_image_name(None, None, 'png'), 'image.png')
         self.assertEqual(len(M.resolve_image_name(None, 'a' * 200 + '.jpg', 'jpg')), 96)
 
+    def test_detect_image_format(self):
+        # Rilevamento magic-bytes per tutti i formati immagine gestiti.
+        self.assertEqual(M.detect_image_format(b'\xff\xd8\xff\xe0' + b'\x00' * 8), 'jpg')
+        self.assertEqual(M.detect_image_format(b'\x89PNG\r\n\x1a\n' + b'\x00' * 8), 'png')
+        self.assertEqual(M.detect_image_format(b'GIF89a' + b'\x00' * 8), 'gif')
+        self.assertEqual(M.detect_image_format(b'RIFF\x00\x00\x00\x00WEBP' + b'\x00' * 8), 'webp')
+        self.assertEqual(M.detect_image_format(b'BM' + b'\x00' * 10), 'bmp')
+        self.assertEqual(M.detect_image_format(b'\x00\x00\x01\x00' + b'\x00' * 8), 'ico')
+        self.assertEqual(M.detect_image_format(b'II*\x00' + b'\x00' * 8), 'tif')
+        self.assertEqual(M.detect_image_format(b'\x00\x00\x00\x18ftypavif' + b'\x00' * 8), 'avif')
+        self.assertEqual(M.detect_image_format(b'\x00\x00\x00\x18ftypheic' + b'\x00' * 8), 'heic')
+        self.assertEqual(M.detect_image_format(b'<svg viewBox=\"0 0 1 1\"></svg>'), 'svg')
+        self.assertEqual(M.detect_image_format(b'\xef\xbb\xbf<?xml version=\"1.0\"?><svg></svg>'), 'svg')
+        self.assertEqual(M.detect_image_format(b'random-bytes'), 'img')
+        self.assertEqual(M.detect_image_format(b''), 'img')
+
+    def test_retry_message_preserves_image_format(self):
+        # Il retry deve reinviare l'immagine col formato originale, non
+        # ri-rilevarlo dal file temporaneo (che altrimenti perde l'estensione).
+        import json
+        msg_hash = 'aa' * 32
+        bmp_bytes = b'BM' + b'\x00' * 16
+        atts = [{'type': 'image', 'format': 'bmp', 'size': len(bmp_bytes),
+                 'bytes': bmp_bytes.hex(), 'name': 'foto.bmp'}]
+        conn = sqlite3.connect(self.msg.peers_db)
+        c = conn.cursor()
+        c.execute(
+            'INSERT OR REPLACE INTO messages (hash, source_hash, destination_hash, content, title, '
+            'timestamp, method, packed_size, incoming, attachments, status) '
+            'VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+            (msg_hash, 'a' * 32, 'b' * 32, ' ', 'img', 1.0, 'opportunistic', 0, 0,
+             json.dumps(atts), 'failed'),
+        )
+        conn.commit()
+        conn.close()
+        captured = {}
+
+        def fake_send(dest_hash, content, **kwargs):
+            captured['dest_hash'] = dest_hash
+            captured.update(kwargs)
+            return {'success': True, 'hash': 'c' * 64}
+
+        with mock.patch.object(self.msg, 'send', side_effect=fake_send):
+            result = self.msg.retry_message(msg_hash)
+        self.assertTrue(result.get('success'))
+        self.assertEqual(captured.get('image_type'), 'bmp')
+        self.assertEqual(captured.get('image_name'), 'foto.bmp')
+        self.assertTrue(str(captured.get('image_path', '')).endswith('.bmp'))
+
     def test_save_message_preserves_image_name(self):
         # Il nome originale dell'immagine viaggia come 3o elemento opzionale del
         # campo FIELD_IMAGE ([tipo, bytes, nome]) e va salvato nel DB.

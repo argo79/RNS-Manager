@@ -27,7 +27,7 @@ from functools import lru_cache
 from urllib.parse import urlparse
 from werkzeug.utils import secure_filename
 from werkzeug.exceptions import RequestEntityTooLarge
-from messenger import Messenger, Commands, guess_image_format, CODEC2_AVAILABLE, clean_display_name, is_hash_preview_name
+from messenger import Messenger, Commands, guess_image_format, detect_image_format, CODEC2_AVAILABLE, clean_display_name, is_hash_preview_name
 from core.aspects import (
     ASPECT_LABELS,
     DEFAULT_ANNOUNCE_ASPECTS,
@@ -87,7 +87,7 @@ except Exception as e:
 try:
     from version import APP_VERSION
 except ImportError:
-    APP_VERSION = "1.4.1"
+    APP_VERSION = "1.4.2"
 
 # 🔴 COSTANTI LXMF
 FIELD_TELEMETRY = 0x02
@@ -122,7 +122,18 @@ IMAGE_FORMAT_MIME = {
     'png': 'image/png',
     'gif': 'image/gif',
     'webp': 'image/webp',
+    'bmp': 'image/bmp',
+    'ico': 'image/x-icon',
+    'tif': 'image/tiff',
+    'tiff': 'image/tiff',
+    'avif': 'image/avif',
+    'heic': 'image/heic',
+    'heif': 'image/heif',
+    'svg': 'image/svg+xml',
 }
+# Formati mostrabili in anteprima inline nel browser (SVG escluso: rischio XSS;
+# HEIC/TIFF non sono renderizzati dai browser -> solo download).
+IMAGE_INLINE_FORMATS = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'ico', 'avif'}
 CONFIG_LOCK = threading.Lock()
 
 CONFIG_BOOL_KEYS = {
@@ -2410,16 +2421,15 @@ def get_attachment(hash):
                 file_bytes = bytes.fromhex(att['bytes'])
                 
                 if att.get('type') == 'image':
-                    img_format = str(att.get('format') or 'jpg').lower()
-                    if img_format in IMAGE_FORMAT_MIME:
-                        mime_type = IMAGE_FORMAT_MIME[img_format]
-                        name_hint = att.get('name')
-                        filename = (secure_filename(str(name_hint)) if name_hint else '') or f"image.{img_format}"
-                        is_inline = True
-                    else:
-                        mime_type = 'application/octet-stream'
-                        filename = 'image.bin'
-                        is_inline = False
+                    img_format = str(att.get('format') or '').lower().strip()
+                    if img_format not in IMAGE_FORMAT_MIME:
+                        # Formato sconosciuto ('img' o mancante): rileva dai bytes.
+                        img_format = detect_image_format(file_bytes)
+                    mime_type = IMAGE_FORMAT_MIME.get(img_format, 'application/octet-stream')
+                    name_hint = att.get('name')
+                    default_ext = img_format if img_format in IMAGE_FORMAT_MIME else 'bin'
+                    filename = (secure_filename(str(name_hint)) if name_hint else '') or f"image.{default_ext}"
+                    is_inline = img_format in IMAGE_INLINE_FORMATS
                 
                 elif att.get('type') == 'audio':
                     mode = att.get('mode', 16)
@@ -2438,16 +2448,14 @@ def get_attachment(hash):
                 file_bytes = bytes.fromhex(att_data['bytes'])
                 
                 if att_type == 'image':
-                    img_format = str(att_data.get('format') or 'jpg').lower()
-                    if img_format in IMAGE_FORMAT_MIME:
-                        mime_type = IMAGE_FORMAT_MIME[img_format]
-                        name_hint = att_data.get('name')
-                        filename = (secure_filename(str(name_hint)) if name_hint else '') or f"image.{img_format}"
-                        is_inline = True
-                    else:
-                        mime_type = 'application/octet-stream'
-                        filename = 'image.bin'
-                        is_inline = False
+                    img_format = str(att_data.get('format') or '').lower().strip()
+                    if img_format not in IMAGE_FORMAT_MIME:
+                        img_format = detect_image_format(file_bytes)
+                    mime_type = IMAGE_FORMAT_MIME.get(img_format, 'application/octet-stream')
+                    name_hint = att_data.get('name')
+                    default_ext = img_format if img_format in IMAGE_FORMAT_MIME else 'bin'
+                    filename = (secure_filename(str(name_hint)) if name_hint else '') or f"image.{default_ext}"
+                    is_inline = img_format in IMAGE_INLINE_FORMATS
                 
                 elif att_type == 'audio':
                     mode = att_data.get('mode', 16)
