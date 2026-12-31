@@ -254,7 +254,14 @@
         "mon_minutes_inactive": "💤 {count} min",
         "mon_aspects_count": "{count} aspect",
         "mon_no_text": "Nessun testo",
-        "mon_loading_failed": "Caricamento fallito"
+        "mon_loading_failed": "Caricamento fallito",
+        "about_developed_by": "Sviluppato da arg0net",
+        "about_contact": "Contatti",
+        "about_check_update": "🔍 Controlla aggiornamenti",
+        "about_checking_update": "Controllo aggiornamenti...",
+        "about_up_to_date": "Sei aggiornato (v{version})",
+        "about_update_available": "Nuova versione v{latest} disponibile",
+        "about_update_error": "Impossibile verificare gli aggiornamenti"
     },
     "en": {
         "title": "RNID Identity Manager {version}",
@@ -402,7 +409,7 @@
         "aspect_calc_error": "{aspect}: Calculation error",
         "aspect_originale": "← ORIGINAL",
         "enter_command": "❌ Enter a command!",
-        "enter_output_filename": "❌ Enter an output filename!",            
+        "enter_output_filename": "❌ Enter an output filename!",
         "private_badge": "PRIVATE",
         "verify_badge": "VERIFY",
         "export_types_private": "PRIVATE",
@@ -511,7 +518,14 @@
         "mon_minutes_inactive": "💤 {count} min",
         "mon_aspects_count": "{count} aspect",
         "mon_no_text": "No text",
-        "mon_loading_failed": "Loading failed"
+        "mon_loading_failed": "Loading failed",
+        "about_developed_by": "Developed by arg0net",
+        "about_contact": "Contact",
+        "about_check_update": "🔍 Check for updates",
+        "about_checking_update": "Checking for updates...",
+        "about_up_to_date": "You are up to date (v{version})",
+        "about_update_available": "New version v{latest} available",
+        "about_update_error": "Unable to check for updates"
     },
     "fr": {
         "title": "RNID Identity Manager {version}",
@@ -768,7 +782,14 @@
         "mon_minutes_inactive": "💤 {count} min",
         "mon_aspects_count": "{count} aspect",
         "mon_no_text": "Aucun texte",
-        "mon_loading_failed": "Échec du chargement"
+        "mon_loading_failed": "Échec du chargement",
+        "about_developed_by": "Développé par arg0net",
+        "about_contact": "Contact",
+        "about_check_update": "🔍 Vérifier les mises à jour",
+        "about_checking_update": "Vérification des mises à jour...",
+        "about_up_to_date": "Vous êtes à jour (v{version})",
+        "about_update_available": "Nouvelle version v{latest} disponible",
+        "about_update_error": "Impossible de vérifier les mises à jour"
     },
     "es": {
         "title": "RNID Identity Manager {version}",
@@ -1025,7 +1046,14 @@
         "mon_minutes_inactive": "💤 {count} min",
         "mon_aspects_count": "{count} aspect",
         "mon_no_text": "Sin texto",
-        "mon_loading_failed": "Error de carga"
+        "mon_loading_failed": "Error de carga",
+        "about_developed_by": "Desarrollado por arg0net",
+        "about_contact": "Contacto",
+        "about_check_update": "🔍 Buscar actualizaciones",
+        "about_checking_update": "Buscando actualizaciones...",
+        "about_up_to_date": "Estás actualizado (v{version})",
+        "about_update_available": "Nueva versión v{latest} disponible",
+        "about_update_error": "No se pueden comprobar las actualizaciones"
     },
     "de": {
         "title": "RNID Identity Manager {version}",
@@ -1282,7 +1310,14 @@
         "mon_minutes_inactive": "💤 {count} Min.",
         "mon_aspects_count": "{count} Aspect",
         "mon_no_text": "Kein Text",
-        "mon_loading_failed": "Laden fehlgeschlagen"
+        "mon_loading_failed": "Laden fehlgeschlagen",
+        "about_developed_by": "Entwickelt von arg0net",
+        "about_contact": "Kontakt",
+        "about_check_update": "🔍 Nach Updates suchen",
+        "about_checking_update": "Suche nach Updates...",
+        "about_up_to_date": "Du bist auf dem neuesten Stand (v{version})",
+        "about_update_available": "Neue Version v{latest} verfügbar",
+        "about_update_error": "Updates konnten nicht geprüft werden"
     },
     "pt": {
         "title": "RNID Identity Manager {version}",
@@ -1539,7 +1574,14 @@
         "mon_minutes_inactive": "💤 {count} min",
         "mon_aspects_count": "{count} aspect",
         "mon_no_text": "Sem texto",
-        "mon_loading_failed": "Falha no carregamento"
+        "mon_loading_failed": "Falha no carregamento",
+        "about_developed_by": "Desenvolvido por arg0net",
+        "about_contact": "Contato",
+        "about_check_update": "🔍 Verificar atualizações",
+        "about_checking_update": "Verificando atualizações...",
+        "about_up_to_date": "Você está atualizado (v{version})",
+        "about_update_available": "Nova versão v{latest} disponível",
+        "about_update_error": "Não foi possível verificar atualizações"
     },
     "ru": {
         "title": "RNID Identity Manager {version}",
@@ -1796,7 +1838,14 @@
         "mon_minutes_inactive": "💤 {count} мин",
         "mon_aspects_count": "{count} aspect",
         "mon_no_text": "Нет текста",
-        "mon_loading_failed": "Не удалось загрузить"
+        "mon_loading_failed": "Не удалось загрузить",
+        "about_developed_by": "Разработано arg0net",
+        "about_contact": "Контакты",
+        "about_check_update": "🔍 Проверить обновления",
+        "about_checking_update": "Проверка обновлений...",
+        "about_up_to_date": "У вас последняя версия (v{version})",
+        "about_update_available": "Доступна новая версия v{latest}",
+        "about_update_error": "Не удалось проверить обновления"
     },
     "zh": {
         "title": "RNID Identity Manager {version}",
@@ -2053,7 +2102,14 @@
         "mon_minutes_inactive": "💤 {count} 分钟",
         "mon_aspects_count": "{count} 个 aspect",
         "mon_no_text": "无文本",
-        "mon_loading_failed": "加载失败"
+        "mon_loading_failed": "加载失败",
+        "about_developed_by": "由 arg0net 开发",
+        "about_contact": "联系方式",
+        "about_check_update": "🔍 检查更新",
+        "about_checking_update": "正在检查更新...",
+        "about_up_to_date": "已是最新版本 (v{version})",
+        "about_update_available": "新版本 v{latest} 可用",
+        "about_update_error": "无法检查更新"
     },
     "ja": {
         "title": "RNID Identity Manager {version}",
@@ -2310,7 +2366,14 @@
         "mon_minutes_inactive": "💤 {count} 分",
         "mon_aspects_count": "{count} aspect",
         "mon_no_text": "テキストなし",
-        "mon_loading_failed": "読み込みに失敗しました"
+        "mon_loading_failed": "読み込みに失敗しました",
+        "about_developed_by": "arg0net によって開発",
+        "about_contact": "お問い合わせ",
+        "about_check_update": "🔍 アップデートを確認",
+        "about_checking_update": "アップデートを確認中...",
+        "about_up_to_date": "最新です (v{version})",
+        "about_update_available": "新しいバージョン v{latest} が利用可能",
+        "about_update_error": "アップデートを確認できません"
     },
     "ar": {
         "title": "RNID Identity Manager {version}",
@@ -2567,7 +2630,14 @@
         "mon_minutes_inactive": "💤 {count} دقيقة",
         "mon_aspects_count": "{count} aspect",
         "mon_no_text": "لا يوجد نص",
-        "mon_loading_failed": "فشل التحميل"
+        "mon_loading_failed": "فشل التحميل",
+        "about_developed_by": "تم التطوير بواسطة arg0net",
+        "about_contact": "اتصال",
+        "about_check_update": "🔍 التحقق من التحديثات",
+        "about_checking_update": "جارٍ التحقق من التحديثات...",
+        "about_up_to_date": "أنت محدَّث (v{version})",
+        "about_update_available": "إصدار جديد v{latest} متاح",
+        "about_update_error": "تعذر التحقق من التحديثات"
     },
     "hi": {
         "title": "RNID Identity Manager {version}",
@@ -2824,7 +2894,14 @@
         "mon_minutes_inactive": "💤 {count} मिनट",
         "mon_aspects_count": "{count} aspect",
         "mon_no_text": "कोई पाठ नहीं",
-        "mon_loading_failed": "लोडिंग विफल"
+        "mon_loading_failed": "लोडिंग विफल",
+        "about_developed_by": "arg0net द्वारा विकसित",
+        "about_contact": "संपर्क",
+        "about_check_update": "🔍 अपडेट जांचें",
+        "about_checking_update": "अपडेट जांच रहे हैं...",
+        "about_up_to_date": "आप अप टू डेट हैं (v{version})",
+        "about_update_available": "नया संस्करण v{latest} उपलब्ध है",
+        "about_update_error": "अपडेट जांचने में असमर्थ"
     },
     "bn": {
         "title": "RNID Identity Manager {version}",
@@ -3081,7 +3158,14 @@
         "mon_minutes_inactive": "💤 {count} মিনিট",
         "mon_aspects_count": "{count} aspect",
         "mon_no_text": "কোনো টেক্সট নেই",
-        "mon_loading_failed": "লোডিং ব্যর্থ"
+        "mon_loading_failed": "লোডিং ব্যর্থ",
+        "about_developed_by": "arg0net দ্বারা তৈরি",
+        "about_contact": "যোগাযোগ",
+        "about_check_update": "🔍 আপডেট পরীক্ষা করুন",
+        "about_checking_update": "আপডেট পরীক্ষা করা হচ্ছে...",
+        "about_up_to_date": "আপনি আপ টু ডেট (v{version})",
+        "about_update_available": "নতুন সংস্করণ v{latest} উপলব্ধ",
+        "about_update_error": "আপডেট পরীক্ষা করা যায়নি"
     },
     "ur": {
         "title": "RNID Identity Manager {version}",
@@ -3338,7 +3422,14 @@
         "mon_minutes_inactive": "💤 {count} منٹ",
         "mon_aspects_count": "{count} aspect",
         "mon_no_text": "کوئی متن نہیں",
-        "mon_loading_failed": "لوڈنگ ناکام"
+        "mon_loading_failed": "لوڈنگ ناکام",
+        "about_developed_by": "arg0net کے ذریعے تیار کردہ",
+        "about_contact": "رابطہ",
+        "about_check_update": "🔍 اپ ڈیٹس چیک کریں",
+        "about_checking_update": "اپ ڈیٹس چیک ہو رہی ہیں...",
+        "about_up_to_date": "آپ اپ ٹو ڈیٹ ہیں (v{version})",
+        "about_update_available": "نیا ورژن v{latest} دستیاب ہے",
+        "about_update_error": "اپ ڈیٹس چیک نہیں ہو سکیں"
     },
     "tr": {
         "title": "RNID Identity Manager {version}",
@@ -3595,7 +3686,14 @@
         "mon_minutes_inactive": "💤 {count} dk",
         "mon_aspects_count": "{count} aspect",
         "mon_no_text": "Metin yok",
-        "mon_loading_failed": "Yükleme başarısız"
+        "mon_loading_failed": "Yükleme başarısız",
+        "about_developed_by": "arg0net tarafından geliştirildi",
+        "about_contact": "İletişim",
+        "about_check_update": "🔍 Güncellemeleri kontrol et",
+        "about_checking_update": "Güncellemeler kontrol ediliyor...",
+        "about_up_to_date": "Güncelsiniz (v{version})",
+        "about_update_available": "Yeni sürüm v{latest} mevcut",
+        "about_update_error": "Güncellemeler kontrol edilemedi"
     },
     "pl": {
         "title": "RNID Identity Manager {version}",
@@ -3852,6 +3950,13 @@
         "mon_minutes_inactive": "💤 {count} min",
         "mon_aspects_count": "{count} aspect",
         "mon_no_text": "Brak tekstu",
-        "mon_loading_failed": "Nie udało się wczytać"
+        "mon_loading_failed": "Nie udało się wczytać",
+        "about_developed_by": "Opracowane przez arg0net",
+        "about_contact": "Kontakt",
+        "about_check_update": "🔍 Sprawdź aktualizacje",
+        "about_checking_update": "Sprawdzanie aktualizacji...",
+        "about_up_to_date": "Masz najnowszą wersję (v{version})",
+        "about_update_available": "Dostępna jest nowa wersja v{latest}",
+        "about_update_error": "Nie można sprawdzić aktualizacji"
     }
 }

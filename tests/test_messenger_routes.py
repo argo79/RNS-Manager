@@ -921,6 +921,25 @@ class MessengerRouteTests(unittest.TestCase):
         finally:
             chat.AUTH_TOKEN = old_token
 
+    def test_version_endpoint(self):
+        payload = {
+            'current': chat.APP_VERSION,
+            'latest': '9.9.9',
+            'update_available': True,
+            'tag': 'v9.9.9',
+            'url': 'https://example.test/release',
+            'error': None,
+        }
+        with mock.patch.object(chat, 'check_for_update', return_value=payload) as mocked:
+            response = self.client.get('/api/version?force=1', headers={'Host': 'localhost'})
+            self.assertEqual(response.status_code, 200)
+            data = response.get_json()
+            self.assertTrue(data['update_available'])
+            self.assertEqual(data['latest'], '9.9.9')
+            self.assertEqual(data['current'], chat.APP_VERSION)
+            mocked.assert_called_once()
+            self.assertTrue(mocked.call_args.kwargs.get('force'))
+
 
 if __name__ == '__main__':
     unittest.main()

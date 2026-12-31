@@ -297,7 +297,17 @@
     "command_telemetry_request": "📡 Richiesta telemetria (timestamp: {timestamp}, collector: {collector})",
     "propagation_node_set": "📡 Nodo propagation impostato",
     "propagation_node_removed": "📡 Nodo propagation rimosso",
-    "kind_lxmf_contact": "Contatto LXMF"
+    "kind_lxmf_contact": "Contatto LXMF",
+    "about_developed_by": "Sviluppato da arg0net",
+    "about_contact": "Contatti",
+    "about_mit_license": "Licenza MIT",
+    "about_support_dev": "☕ Supporta lo sviluppo:",
+    "about_check_update": "🔍 Controlla aggiornamenti",
+    "update_checking": "Controllo aggiornamenti...",
+    "update_up_to_date": "Sei aggiornato (v{version})",
+    "update_available": "Nuova versione v{latest} disponibile",
+    "update_error": "Impossibile verificare gli aggiornamenti",
+    "update_open_release": "Clicca per aprire la pagina di download"
   },
   "en": {
     "app_title": "RNS Messenger",
@@ -597,7 +607,17 @@
     "command_telemetry_request": "📡 Telemetry request (timestamp: {timestamp}, collector: {collector})",
     "propagation_node_set": "📡 Propagation node set",
     "propagation_node_removed": "📡 Propagation node removed",
-    "kind_lxmf_contact": "LXMF Contact"
+    "kind_lxmf_contact": "LXMF Contact",
+    "about_developed_by": "Developed by arg0net",
+    "about_contact": "Contact",
+    "about_mit_license": "MIT License",
+    "about_support_dev": "☕ Support development:",
+    "about_check_update": "🔍 Check for updates",
+    "update_checking": "Checking for updates...",
+    "update_up_to_date": "You are up to date (v{version})",
+    "update_available": "New version v{latest} available",
+    "update_error": "Unable to check for updates",
+    "update_open_release": "Click to open the download page"
   },
   "fr": {
     "app_title": "RNS Messenger",
@@ -897,7 +917,17 @@
     "command_telemetry_request": "📡 Demande de télémétrie (horodatage : {timestamp}, collector : {collector})",
     "propagation_node_set": "📡 Nœud propagation défini",
     "propagation_node_removed": "📡 Nœud propagation supprimé",
-    "kind_lxmf_contact": "Contact LXMF"
+    "kind_lxmf_contact": "Contact LXMF",
+    "about_developed_by": "Développé par arg0net",
+    "about_contact": "Contact",
+    "about_mit_license": "Licence MIT",
+    "about_support_dev": "☕ Soutenir le développement :",
+    "about_check_update": "🔍 Vérifier les mises à jour",
+    "update_checking": "Vérification des mises à jour...",
+    "update_up_to_date": "Vous êtes à jour (v{version})",
+    "update_available": "Nouvelle version v{latest} disponible",
+    "update_error": "Impossible de vérifier les mises à jour",
+    "update_open_release": "Cliquez pour ouvrir la page de téléchargement"
   },
   "es": {
     "app_title": "RNS Messenger",
@@ -1197,7 +1227,17 @@
     "command_telemetry_request": "📡 Solicitud de telemetría (marca de tiempo: {timestamp}, collector: {collector})",
     "propagation_node_set": "📡 Nodo propagation establecido",
     "propagation_node_removed": "📡 Nodo propagation eliminado",
-    "kind_lxmf_contact": "Contacto LXMF"
+    "kind_lxmf_contact": "Contacto LXMF",
+    "about_developed_by": "Desarrollado por arg0net",
+    "about_contact": "Contacto",
+    "about_mit_license": "Licencia MIT",
+    "about_support_dev": "☕ Apoya el desarrollo:",
+    "about_check_update": "🔍 Buscar actualizaciones",
+    "update_checking": "Buscando actualizaciones...",
+    "update_up_to_date": "Estás actualizado (v{version})",
+    "update_available": "Nueva versión v{latest} disponible",
+    "update_error": "No se pueden comprobar las actualizaciones",
+    "update_open_release": "Haz clic para abrir la página de descarga"
   },
   "de": {
     "app_title": "RNS Messenger",
@@ -1497,7 +1537,17 @@
     "command_telemetry_request": "📡 Telemetrieanfrage (Zeitstempel: {timestamp}, collector: {collector})",
     "propagation_node_set": "📡 Propagation-Knoten gesetzt",
     "propagation_node_removed": "📡 Propagation-Knoten entfernt",
-    "kind_lxmf_contact": "LXMF-Kontakt"
+    "kind_lxmf_contact": "LXMF-Kontakt",
+    "about_developed_by": "Entwickelt von arg0net",
+    "about_contact": "Kontakt",
+    "about_mit_license": "MIT-Lizenz",
+    "about_support_dev": "☕ Unterstütze die Entwicklung:",
+    "about_check_update": "🔍 Nach Updates suchen",
+    "update_checking": "Suche nach Updates...",
+    "update_up_to_date": "Du bist auf dem neuesten Stand (v{version})",
+    "update_available": "Neue Version v{latest} verfügbar",
+    "update_error": "Updates konnten nicht geprüft werden",
+    "update_open_release": "Klicke, um die Download-Seite zu öffnen"
   },
   "pt": {
     "app_title": "RNS Messenger",
@@ -1797,7 +1847,17 @@
     "command_telemetry_request": "📡 Pedido de telemetria (timestamp: {timestamp}, collector: {collector})",
     "propagation_node_set": "📡 Nó propagation definido",
     "propagation_node_removed": "📡 Nó propagation removido",
-    "kind_lxmf_contact": "Contacto LXMF"
+    "kind_lxmf_contact": "Contacto LXMF",
+    "about_developed_by": "Desenvolvido por arg0net",
+    "about_contact": "Contato",
+    "about_mit_license": "Licença MIT",
+    "about_support_dev": "☕ Apoie o desenvolvimento:",
+    "about_check_update": "🔍 Verificar atualizações",
+    "update_checking": "Verificando atualizações...",
+    "update_up_to_date": "Você está atualizado (v{version})",
+    "update_available": "Nova versão v{latest} disponível",
+    "update_error": "Não foi possível verificar atualizações",
+    "update_open_release": "Clique para abrir a página de download"
   },
   "ru": {
     "app_title": "RNS Messenger",
@@ -2097,7 +2157,17 @@
     "command_telemetry_request": "📡 Запрос телеметрии (метка времени: {timestamp}, collector: {collector})",
     "propagation_node_set": "📡 Узел propagation установлен",
     "propagation_node_removed": "📡 Узел propagation удалён",
-    "kind_lxmf_contact": "Контакт LXMF"
+    "kind_lxmf_contact": "Контакт LXMF",
+    "about_developed_by": "Разработано arg0net",
+    "about_contact": "Контакты",
+    "about_mit_license": "Лицензия MIT",
+    "about_support_dev": "☕ Поддержать разработку:",
+    "about_check_update": "🔍 Проверить обновления",
+    "update_checking": "Проверка обновлений...",
+    "update_up_to_date": "У вас последняя версия (v{version})",
+    "update_available": "Доступна новая версия v{latest}",
+    "update_error": "Не удалось проверить обновления",
+    "update_open_release": "Нажмите, чтобы открыть страницу загрузки"
   },
   "zh": {
     "app_title": "RNS Messenger",
@@ -2397,7 +2467,17 @@
     "command_telemetry_request": "📡 遥测请求（时间戳：{timestamp}，collector：{collector}）",
     "propagation_node_set": "📡 已设置 PROPAGATION 节点",
     "propagation_node_removed": "📡 已移除 PROPAGATION 节点",
-    "kind_lxmf_contact": "LXMF 联系人"
+    "kind_lxmf_contact": "LXMF 联系人",
+    "about_developed_by": "由 arg0net 开发",
+    "about_contact": "联系方式",
+    "about_mit_license": "MIT 许可证",
+    "about_support_dev": "☕ 支持开发：",
+    "about_check_update": "🔍 检查更新",
+    "update_checking": "正在检查更新...",
+    "update_up_to_date": "已是最新版本 (v{version})",
+    "update_available": "新版本 v{latest} 可用",
+    "update_error": "无法检查更新",
+    "update_open_release": "点击打开下载页面"
   },
   "ja": {
     "app_title": "RNS Messenger",
@@ -2697,7 +2777,17 @@
     "command_telemetry_request": "📡 テレメトリリクエスト（タイムスタンプ: {timestamp}、collector: {collector}）",
     "propagation_node_set": "📡 PROPAGATION ノードを設定しました",
     "propagation_node_removed": "📡 PROPAGATION ノードを削除しました",
-    "kind_lxmf_contact": "LXMF 連絡先"
+    "kind_lxmf_contact": "LXMF 連絡先",
+    "about_developed_by": "arg0net によって開発",
+    "about_contact": "お問い合わせ",
+    "about_mit_license": "MIT ライセンス",
+    "about_support_dev": "☕ 開発を支援する:",
+    "about_check_update": "🔍 アップデートを確認",
+    "update_checking": "アップデートを確認中...",
+    "update_up_to_date": "最新です (v{version})",
+    "update_available": "新しいバージョン v{latest} が利用可能",
+    "update_error": "アップデートを確認できません",
+    "update_open_release": "クリックしてダウンロードページを開く"
   },
   "ar": {
     "app_title": "RNS Messenger",
@@ -2997,7 +3087,17 @@
     "command_telemetry_request": "📡 طلب القياس عن بعد (الطابع الزمني: {timestamp}، collector: {collector})",
     "propagation_node_set": "📡 تم تعيين عقدة PROPAGATION",
     "propagation_node_removed": "📡 تمت إزالة عقدة PROPAGATION",
-    "kind_lxmf_contact": "جهة اتصال LXMF"
+    "kind_lxmf_contact": "جهة اتصال LXMF",
+    "about_developed_by": "تم التطوير بواسطة arg0net",
+    "about_contact": "اتصال",
+    "about_mit_license": "ترخيص MIT",
+    "about_support_dev": "☕ دعم التطوير:",
+    "about_check_update": "🔍 التحقق من التحديثات",
+    "update_checking": "جارٍ التحقق من التحديثات...",
+    "update_up_to_date": "أنت محدَّث (v{version})",
+    "update_available": "إصدار جديد v{latest} متاح",
+    "update_error": "تعذر التحقق من التحديثات",
+    "update_open_release": "انقر لفتح صفحة التنزيل"
   },
   "hi": {
     "app_title": "RNS Messenger",
@@ -3297,7 +3397,17 @@
     "command_telemetry_request": "📡 टेलीमेट्री अनुरोध (टाइमस्टैम्प: {timestamp}, collector: {collector})",
     "propagation_node_set": "📡 PROPAGATION नोड सेट किया गया",
     "propagation_node_removed": "📡 PROPAGATION नोड हटा दिया गया",
-    "kind_lxmf_contact": "LXMF संपर्क"
+    "kind_lxmf_contact": "LXMF संपर्क",
+    "about_developed_by": "arg0net द्वारा विकसित",
+    "about_contact": "संपर्क",
+    "about_mit_license": "MIT लाइसेंस",
+    "about_support_dev": "☕ विकास का समर्थन करें:",
+    "about_check_update": "🔍 अपडेट जांचें",
+    "update_checking": "अपडेट जांच रहे हैं...",
+    "update_up_to_date": "आप अप टू डेट हैं (v{version})",
+    "update_available": "नया संस्करण v{latest} उपलब्ध है",
+    "update_error": "अपडेट जांचने में असमर्थ",
+    "update_open_release": "डाउनलोड पृष्ठ खोलने के लिए क्लिक करें"
   },
   "bn": {
     "app_title": "RNS Messenger",
@@ -3597,7 +3707,17 @@
     "command_telemetry_request": "📡 টেলিমেট্রি অনুরোধ (টাইমস্ট্যাম্প: {timestamp}, collector: {collector})",
     "propagation_node_set": "📡 PROPAGATION নোড সেট করা হয়েছে",
     "propagation_node_removed": "📡 PROPAGATION নোড মুছে ফেলা হয়েছে",
-    "kind_lxmf_contact": "LXMF পরিচিতি"
+    "kind_lxmf_contact": "LXMF পরিচিতি",
+    "about_developed_by": "arg0net দ্বারা তৈরি",
+    "about_contact": "যোগাযোগ",
+    "about_mit_license": "MIT লাইসেন্স",
+    "about_support_dev": "☕ উন্নয়ন সমর্থন করুন:",
+    "about_check_update": "🔍 আপডেট পরীক্ষা করুন",
+    "update_checking": "আপডেট পরীক্ষা করা হচ্ছে...",
+    "update_up_to_date": "আপনি আপ টু ডেট (v{version})",
+    "update_available": "নতুন সংস্করণ v{latest} উপলব্ধ",
+    "update_error": "আপডেট পরীক্ষা করা যায়নি",
+    "update_open_release": "ডাউনলোড পৃষ্ঠা খুলতে ক্লিক করুন"
   },
   "ur": {
     "app_title": "RNS Messenger",
@@ -3897,7 +4017,17 @@
     "command_telemetry_request": "📡 ٹیلی میٹری کی درخواست (ٹائم اسٹیمپ: {timestamp}, collector: {collector})",
     "propagation_node_set": "📡 PROPAGATION نوڈ سیٹ کر دیا گیا",
     "propagation_node_removed": "📡 PROPAGATION نوڈ ہٹا دیا گیا",
-    "kind_lxmf_contact": "LXMF رابطہ"
+    "kind_lxmf_contact": "LXMF رابطہ",
+    "about_developed_by": "arg0net کے ذریعے تیار کردہ",
+    "about_contact": "رابطہ",
+    "about_mit_license": "MIT لائسنس",
+    "about_support_dev": "☕ ترقی کی حمایت کریں:",
+    "about_check_update": "🔍 اپ ڈیٹس چیک کریں",
+    "update_checking": "اپ ڈیٹس چیک ہو رہی ہیں...",
+    "update_up_to_date": "آپ اپ ٹو ڈیٹ ہیں (v{version})",
+    "update_available": "نیا ورژن v{latest} دستیاب ہے",
+    "update_error": "اپ ڈیٹس چیک نہیں ہو سکیں",
+    "update_open_release": "ڈاؤن لوڈ صفحہ کھولنے کے لیے کلک کریں"
   },
   "tr": {
     "app_title": "RNS Messenger",
@@ -4197,7 +4327,17 @@
     "command_telemetry_request": "📡 Telemetri isteği (zaman damgası: {timestamp}, collector: {collector})",
     "propagation_node_set": "📡 PROPAGATION düğümü ayarlandı",
     "propagation_node_removed": "📡 PROPAGATION düğümü kaldırıldı",
-    "kind_lxmf_contact": "LXMF kişisi"
+    "kind_lxmf_contact": "LXMF kişisi",
+    "about_developed_by": "arg0net tarafından geliştirildi",
+    "about_contact": "İletişim",
+    "about_mit_license": "MIT Lisansı",
+    "about_support_dev": "☕ Geliştirmeyi destekleyin:",
+    "about_check_update": "🔍 Güncellemeleri kontrol et",
+    "update_checking": "Güncellemeler kontrol ediliyor...",
+    "update_up_to_date": "Güncelsiniz (v{version})",
+    "update_available": "Yeni sürüm v{latest} mevcut",
+    "update_error": "Güncellemeler kontrol edilemedi",
+    "update_open_release": "İndirme sayfasını açmak için tıklayın"
   },
   "pl": {
     "app_title": "RNS Messenger",
@@ -4497,6 +4637,16 @@
     "command_telemetry_request": "📡 Żądanie telemetrii (znacznik czasu: {timestamp}, collector: {collector})",
     "propagation_node_set": "📡 Ustawiono węzeł propagation",
     "propagation_node_removed": "📡 Usunięto węzeł propagation",
-    "kind_lxmf_contact": "Kontakt LXMF"
+    "kind_lxmf_contact": "Kontakt LXMF",
+    "about_developed_by": "Opracowane przez arg0net",
+    "about_contact": "Kontakt",
+    "about_mit_license": "Licencja MIT",
+    "about_support_dev": "☕ Wesprzyj rozwój:",
+    "about_check_update": "🔍 Sprawdź aktualizacje",
+    "update_checking": "Sprawdzanie aktualizacji...",
+    "update_up_to_date": "Masz najnowszą wersję (v{version})",
+    "update_available": "Dostępna jest nowa wersja v{latest}",
+    "update_error": "Nie można sprawdzić aktualizacji",
+    "update_open_release": "Kliknij, aby otworzyć stronę pobierania"
   }
 }

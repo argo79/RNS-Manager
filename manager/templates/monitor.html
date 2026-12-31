@@ -242,32 +242,45 @@
             <footer style="margin-top: 30px; padding: 10px 15px; border-top: 1px solid #333; text-align: center; font-size: 10px; color: #555; background: #0a0a0a; width: 100%;">
                 
                 <div style="margin-bottom: 4px;">
-                    <span style="color: #666;">argo79</span>
+                    <span style="color: #666;" data-i18n="about_developed_by">Sviluppato da arg0net</span>
                     <span style="color: #333; margin: 0 6px;">·</span>
-                    <a href="https://github.com/argo79/RNS-Manager" target="_blank" style="color: #4c4; text-decoration: none;">GitHub</a>
+                    <a href="{{ repo_url }}" target="_blank" style="color: #4c4; text-decoration: none;">GitHub</a>
                     <span style="color: #333; margin: 0 6px;">·</span>
                     <span style="color: #444;">v{{ version }}</span>
                     <span style="color: #333; margin: 0 6px;">·</span>
-                    <span style="color: #444;" data-i18n="mon_mit_license">Licenza MIT</span>
+                    <span style="color: #444;" data-i18n="mon_mit_license">{{ license }} License</span>
+                </div>
+
+                <div style="margin-bottom: 4px;">
+                    <span style="color: #555;" data-i18n="about_contact">Contatti</span>:
+                    <a href="mailto:{{ email }}" style="color: #4c4; text-decoration: none;">{{ email }}</a>
+                    <span style="color: #333; margin: 0 6px;">·</span>
+                    <a href="{{ repo_url }}" target="_blank" style="color: #4c4; text-decoration: none;">argo79/RNS-Manager</a>
+                </div>
+
+                <div style="margin-bottom: 6px;">
+                    <button type="button" id="checkUpdateBtn" onclick="checkForUpdates()"
+                            style="background: #1a2a1a; color: #4c4; border: 1px solid #333; padding: 3px 10px; border-radius: 3px; font-family: inherit; font-size: 10px; cursor: pointer;"
+                            data-i18n="about_check_update">🔍 Controlla aggiornamenti</button>
+                    <span id="updateStatus" style="margin-left: 8px; color: #888;"></span>
                 </div>
                 
                 <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 15px; font-size: 11px;">
                     <span style="color: #FF6B00;" data-i18n="mon_support_dev">☕ Supporta lo sviluppo:</span>
-                    
+                    {% if donations %}
                     <span style="display: inline-flex; align-items: center; gap: 4px;">
                         <span style="font-weight: bold; color: #00A9FF;">XRP</span>
-                        <code style="background: #111; padding: 1px 6px; border-radius: 2px; font-size: 10px; color: #4c4; font-family: monospace;">rULcbakdRpXR2jRxq7xKGnKGz8BmN46up4</code>
+                        <code style="background: #111; padding: 1px 6px; border-radius: 2px; font-size: 10px; color: #4c4; font-family: monospace;">{{ donations.get('XRP', '') }}</code>
                     </span>
-                    
                     <span style="display: inline-flex; align-items: center; gap: 4px;">
                         <span style="font-weight: bold; color: #FF6600;">XMR</span>
-                        <code style="background: #111; padding: 1px 6px; border-radius: 2px; font-size: 10px; color: #4c4; font-family: monospace;">87jacZEtYvXcgnvEp7wu45gLwRBYpvwMr3N9dqhNipPWV69XwQX658tS73VEdghLopG1wA4STEdMPcGF8Tc3e18eJyQ4kMA</code>
+                        <code style="background: #111; padding: 1px 6px; border-radius: 2px; font-size: 10px; color: #4c4; font-family: monospace;">{{ donations.get('XMR', '') }}</code>
                     </span>
-                    
                     <span style="display: inline-flex; align-items: center; gap: 4px;">
                         <span style="font-weight: bold; color: #3C3C3D;">ETH</span>
-                        <code style="background: #111; padding: 1px 6px; border-radius: 2px; font-size: 10px; color: #4c4; font-family: monospace;">0xd2d85288df96B4162814Ca7492039620371b9D81</code>
+                        <code style="background: #111; padding: 1px 6px; border-radius: 2px; font-size: 10px; color: #4c4; font-family: monospace;">{{ donations.get('ETH', '') }}</code>
                     </span>
+                    {% endif %}
                 </div>
             </footer>
     </div>
@@ -332,6 +345,43 @@
                 text = text.replace(new RegExp('\\{' + p + '\\}', 'g'), escapeHtml(String(params[p])));
             });
             return text;
+        }
+        async function checkForUpdates() {
+            const btn = document.getElementById('checkUpdateBtn');
+            const status = document.getElementById('updateStatus');
+            if (btn) btn.disabled = true;
+            if (status) {
+                status.textContent = t('about_checking_update');
+                status.style.color = '#888';
+            }
+            try {
+                const response = await fetch('/api/version?force=1');
+                const data = await response.json();
+                if (data.error) {
+                    if (status) { status.textContent = t('about_update_error'); status.style.color = '#f66'; }
+                    return;
+                }
+                if (data.update_available) {
+                    if (status) {
+                        status.innerHTML = '';
+                        const link = document.createElement('a');
+                        link.href = data.url || '#';
+                        link.target = '_blank';
+                        link.style.color = '#4c4';
+                        link.style.textDecoration = 'underline';
+                        link.textContent = t('about_update_available', { latest: data.latest || '' });
+                        status.appendChild(link);
+                        status.style.color = '#4c4';
+                    }
+                } else if (status) {
+                    status.textContent = t('about_up_to_date', { version: '{{ version }}' });
+                    status.style.color = '#4c4';
+                }
+            } catch (error) {
+                if (status) { status.textContent = t('about_update_error'); status.style.color = '#f66'; }
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         }
         function translatePage() {
             document.querySelectorAll('[data-i18n]').forEach(el => {

@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 MANAGER_DIR = ROOT / 'manager'
@@ -64,6 +65,25 @@ class ManagerSecurityTests(unittest.TestCase):
         rules = [str(rule) for rule in manager.app.url_map.iter_rules()]
         self.assertEqual(rules.count('/api/monitor/reset-all'), 1)
         self.assertEqual(self.client.get('/api/monitor', headers={'Host': 'localhost'}).status_code, 200)
+
+    def test_version_endpoint(self):
+        payload = {
+            'current': manager.APP_VERSION,
+            'latest': '9.9.9',
+            'update_available': True,
+            'tag': 'v9.9.9',
+            'url': 'https://example.test/release',
+            'error': None,
+        }
+        with mock.patch.object(manager, 'check_for_update', return_value=payload) as mocked:
+            response = self.client.get('/api/version?force=1', headers={'Host': 'localhost'})
+            self.assertEqual(response.status_code, 200)
+            data = response.get_json()
+            self.assertTrue(data['update_available'])
+            self.assertEqual(data['latest'], '9.9.9')
+            self.assertEqual(data['current'], manager.APP_VERSION)
+            mocked.assert_called_once()
+            self.assertTrue(mocked.call_args.kwargs.get('force'))
 
     def test_optional_auth_token(self):
         old_token = manager.AUTH_TOKEN

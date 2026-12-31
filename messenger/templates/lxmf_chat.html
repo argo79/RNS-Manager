@@ -84,6 +84,7 @@
         <div class="lxmf-header">
             <div class="header-left">
                 <h1 data-i18n="header_title">📨 RNS MESSENGER</h1>
+                <span style="font-size: 10px; color: #8a9bb5; letter-spacing: 0.5px;">v{{ version }}</span>
             </div>
             <div class="identity-info">
                 <div class="identity-badge" id="identityDisplay">
@@ -509,6 +510,46 @@
                 </div>
             </div>
         </div>
+        <!-- FOOTER: versione, crediti arg0net, donazioni, verifica aggiornamenti -->
+        <footer id="appFooter" style="flex-shrink: 0; padding: 6px 12px; border-top: 1px solid var(--border, #2a3142); text-align: center; font-size: 10px; color: #8a9bb5; background: var(--panel, #1a1f2e);">
+            <div style="margin-bottom: 3px;">
+                <span style="color: #8a9bb5;" data-i18n="about_developed_by">Sviluppato da arg0net</span>
+                <span style="margin: 0 6px; color: #3b4a63;">·</span>
+                <a href="{{ repo_url }}" target="_blank" rel="noopener" style="color: #4c9aff; text-decoration: none;">GitHub</a>
+                <span style="margin: 0 6px; color: #3b4a63;">·</span>
+                <span style="color: #8a9bb5;">v{{ version }}</span>
+                <span style="margin: 0 6px; color: #3b4a63;">·</span>
+                <span style="color: #8a9bb5;" data-i18n="about_mit_license">Licenza MIT</span>
+            </div>
+            <div style="margin-bottom: 3px;">
+                <span style="color: #8a9bb5;" data-i18n="about_contact">Contatti</span>:
+                <a href="mailto:{{ email }}" style="color: #4c9aff; text-decoration: none;">{{ email }}</a>
+                <span style="margin: 0 6px; color: #3b4a63;">·</span>
+                <a href="{{ repo_url }}" target="_blank" rel="noopener" style="color: #4c9aff; text-decoration: none;">argo79/RNS-Manager</a>
+                <span style="margin: 0 6px; color: #3b4a63;">·</span>
+                <button type="button" id="checkUpdateBtn" onclick="checkForUpdates()"
+                        style="background: transparent; color: #4c9aff; border: 1px solid #3b4a63; padding: 2px 8px; border-radius: 3px; font-family: inherit; font-size: 10px; cursor: pointer;"
+                        data-i18n="about_check_update">🔍 Controlla aggiornamenti</button>
+                <span id="updateStatus" style="margin-left: 6px; color: #8a9bb5;"></span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px;">
+                <span style="color: #FF6B00;" data-i18n="about_support_dev">☕ Supporta lo sviluppo:</span>
+                {% if donations %}
+                <span style="display: inline-flex; align-items: center; gap: 4px;">
+                    <span style="font-weight: bold; color: #00A9FF;">XRP</span>
+                    <code style="background: #111; padding: 1px 6px; border-radius: 2px; font-size: 10px; color: #4c4; font-family: monospace;">{{ donations.get('XRP', '') }}</code>
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px;">
+                    <span style="font-weight: bold; color: #FF6600;">XMR</span>
+                    <code style="background: #111; padding: 1px 6px; border-radius: 2px; font-size: 10px; color: #4c4; font-family: monospace;">{{ donations.get('XMR', '') }}</code>
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 4px;">
+                    <span style="font-weight: bold; color: #3C3C3D;">ETH</span>
+                    <code style="background: #111; padding: 1px 6px; border-radius: 2px; font-size: 10px; color: #4c4; font-family: monospace;">{{ donations.get('ETH', '') }}</code>
+                </span>
+                {% endif %}
+            </div>
+        </footer>
     </div>
 
     <!-- Socket.IO (locale, nessun CDN) -->
@@ -593,6 +634,61 @@
             });
             text = text.replace(/\{version\}/g, APP_VERSION);
             return text;
+        }
+
+        async function checkForUpdates() {
+            const btn = document.getElementById('checkUpdateBtn');
+            const status = document.getElementById('updateStatus');
+            if (btn) btn.disabled = true;
+            if (status) {
+                status.textContent = t('update_checking');
+                status.style.color = '#8a9bb5';
+            }
+            try {
+                const response = await fetch('/api/version?force=1');
+                const data = await response.json();
+                if (data.error) {
+                    if (status) { status.textContent = t('update_error'); status.style.color = '#f66'; }
+                    if (typeof showInAppToast === 'function') {
+                        showInAppToast({ title: t('update_error'), body: '', kind: 'message', timeout: 5000 });
+                    }
+                    return;
+                }
+                if (data.update_available) {
+                    const title = t('update_available', { latest: data.latest || '' });
+                    if (status) {
+                        status.innerHTML = '';
+                        const link = document.createElement('a');
+                        link.href = data.url || '#';
+                        link.target = '_blank';
+                        link.style.color = '#4c9aff';
+                        link.style.textDecoration = 'underline';
+                        link.textContent = title;
+                        status.appendChild(link);
+                        status.style.color = '#4c9aff';
+                    }
+                    if (typeof showInAppToast === 'function') {
+                        showInAppToast({
+                            title: title,
+                            body: t('update_open_release'),
+                            kind: 'message',
+                            id: 'update-available',
+                            timeout: 15000,
+                            onClick: function () { if (data.url) window.open(data.url, '_blank'); },
+                        });
+                    }
+                } else if (status) {
+                    status.textContent = t('update_up_to_date');
+                    status.style.color = '#4c4';
+                    if (typeof showInAppToast === 'function') {
+                        showInAppToast({ title: t('update_up_to_date'), body: '', kind: 'message', timeout: 4000 });
+                    }
+                }
+            } catch (error) {
+                if (status) { status.textContent = t('update_error'); status.style.color = '#f66'; }
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         }
 
         function translatePage() {

@@ -19,6 +19,7 @@ import sys
 import webbrowser
 import hmac
 import ipaddress
+import urllib.request
 from urllib.parse import urlparse
 from datetime import datetime, timedelta
 from werkzeug.utils import secure_filename
@@ -50,17 +51,22 @@ if sys.platform == 'win32':
 
 # Importa il modulo monitor
 import modules.rns_monitor as rns_monitor
+from modules.update_check import check_for_update
 
 # ============================================
 # === LEGGI VERSIONE DA version.py ===
 # ============================================
 try:
-    from version import APP_VERSION, APP_NAME, APP_AUTHOR, APP_URL, DONATION_ADDRESSES
+    from version import (
+        APP_VERSION, APP_NAME, APP_AUTHOR, APP_EMAIL, APP_URL, APP_LICENSE, DONATION_ADDRESSES
+    )
 except ImportError:
-    APP_VERSION = "1.4.4"
+    APP_VERSION = "1.4.5"
     APP_NAME = "RNS Manager"
     APP_AUTHOR = "argo79"
+    APP_EMAIL = "arg0netds@gmail.com"
     APP_URL = "https://github.com/argo79/RNS-Manager"
+    APP_LICENSE = "MIT"
     DONATION_ADDRESSES = {}
 
 print(f"[✓] Versione: {APP_VERSION}")
@@ -621,9 +627,18 @@ def index():
     return render_template('index.html', 
                          version=APP_VERSION,
                          author=APP_AUTHOR,
+                         email=APP_EMAIL,
                          repo_url=APP_URL,
+                         license=APP_LICENSE,
                          donations=DONATION_ADDRESSES,
                          rns_missing=missing)
+
+@app.route('/api/version')
+def api_version():
+    """Verifica (sola lettura) se esiste una release più recente su GitHub."""
+    force = request.args.get('force') in ('1', 'true', 'yes')
+    info = check_for_update(APP_VERSION, APP_URL, force=force)
+    return jsonify(info)
 
 @app.route('/api/rnid', methods=['POST'])
 def execute_rnid():

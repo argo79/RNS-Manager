@@ -26,9 +26,16 @@ if sys.platform == 'win32':
             pass
 
 try:
-    from version import APP_VERSION
+    from version import (
+        APP_VERSION, APP_AUTHOR, APP_EMAIL, APP_URL, APP_LICENSE, DONATION_ADDRESSES
+    )
 except ImportError:
-    APP_VERSION = "1.4.4"
+    APP_VERSION = "1.4.5"
+    APP_AUTHOR = "argo79"
+    APP_EMAIL = "arg0netds@gmail.com"
+    APP_URL = "https://github.com/argo79/RNS-Manager"
+    APP_LICENSE = "MIT"
+    DONATION_ADDRESSES = {}
 
 STATS_CACHE_TTL = float(os.environ.get('RNS_STATS_CACHE_TTL', '5'))
 
@@ -1450,7 +1457,15 @@ def create_monitor_blueprint(monitor_manager):
     
     @monitor_bp.route('')
     def monitor_page():
-        response = make_response(render_template('monitor.html', version=APP_VERSION))
+        response = make_response(render_template(
+            'monitor.html',
+            version=APP_VERSION,
+            author=APP_AUTHOR,
+            email=APP_EMAIL,
+            repo_url=APP_URL,
+            license=APP_LICENSE,
+            donations=DONATION_ADDRESSES,
+        ))
         response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
         return response
     

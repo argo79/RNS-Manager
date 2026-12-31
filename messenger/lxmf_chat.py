@@ -25,6 +25,7 @@ import subprocess
 import wave
 from functools import lru_cache
 from urllib.parse import urlparse
+import urllib.request
 from werkzeug.utils import secure_filename
 from werkzeug.exceptions import RequestEntityTooLarge
 from messenger import Messenger, Commands, guess_image_format, detect_image_format, CODEC2_AVAILABLE, clean_display_name, is_hash_preview_name
@@ -85,9 +86,18 @@ except Exception as e:
     print(f"⚠️ LXST telephony non disponibile: {e}")
 
 try:
-    from version import APP_VERSION
+    from version import (
+        APP_VERSION, APP_AUTHOR, APP_EMAIL, APP_URL, APP_LICENSE, DONATION_ADDRESSES
+    )
 except ImportError:
-    APP_VERSION = "1.4.4"
+    APP_VERSION = "1.4.5"
+    APP_AUTHOR = "argo79"
+    APP_EMAIL = "arg0netds@gmail.com"
+    APP_URL = "https://github.com/argo79/RNS-Manager"
+    APP_LICENSE = "MIT"
+    DONATION_ADDRESSES = {}
+
+from update_check import check_for_update
 
 # 🔴 COSTANTI LXMF
 FIELD_TELEMETRY = 0x02
@@ -879,7 +889,20 @@ def create_messenger(identity_file=None, display_name=None):
 @app.route('/chat')
 def index():
     """Serve la pagina principale"""
-    return render_template('lxmf_chat.html', version=APP_VERSION)
+    return render_template('lxmf_chat.html',
+                           version=APP_VERSION,
+                           author=APP_AUTHOR,
+                           email=APP_EMAIL,
+                           repo_url=APP_URL,
+                           license=APP_LICENSE,
+                           donations=DONATION_ADDRESSES)
+
+@app.route('/api/version')
+def api_version():
+    """Verifica (sola lettura) se esiste una release più recente su GitHub."""
+    force = request.args.get('force') in ('1', 'true', 'yes')
+    info = check_for_update(APP_VERSION, APP_URL, force=force)
+    return jsonify(info)
 
 @app.route('/api/status')
 def get_status():
