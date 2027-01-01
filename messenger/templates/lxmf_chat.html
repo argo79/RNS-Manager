@@ -6451,6 +6451,12 @@
             }
 
             batch.forEach(msg => {
+                const msgHash = msg.hash || '';
+                if (msgHash) {
+                    for (const child of container.children) {
+                        if (child.dataset && child.dataset.hash === msgHash) return;
+                    }
+                }
                 const time = new Date(msg.time).toLocaleTimeString();
                 const from = msg.from ? msg.from.substring(0, 8) : '?';
                 const size = msg.packed_size || msg.raw_hex?.length/2 || 0;
@@ -6459,6 +6465,7 @@
 
                 const entry = document.createElement('div');
                 entry.className = 'raw-entry';
+                entry.dataset.hash = msgHash;
                 entry.dataset.rawHex = rawHex;
                 entry.dataset.rawAscii = rawAscii;
                 entry.title = 'Clicca per espandere il pacchetto';

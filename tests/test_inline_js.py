@@ -413,5 +413,14 @@ console.log('OK');
         self.assertIn('index_translations.json?v={{ version }}', index_source)
 
 
+    def test_raw_packets_are_deduplicated(self):
+        # Lo stesso pacchetto puo' arrivare via socket e dalla coda di
+        # recupero (/api/messages/pending): la lista PACCHETTI deve
+        # deduplicare per hash per non mostrarlo due volte.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertIn('entry.dataset.hash = msgHash;', source)
+        self.assertIn('child.dataset.hash === msgHash', source)
+
+
 if __name__ == '__main__':
     unittest.main()
