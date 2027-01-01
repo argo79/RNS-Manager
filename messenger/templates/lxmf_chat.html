@@ -333,9 +333,16 @@
             <div class="lxmf-raw-monitor" id="rawMonitor">
                 <div class="lxmf-raw-header">
                     <h3 data-i18n="raw_monitor_title">📡 TELEMETRIA & MONITOR</h3>
-                    <div class="lxmf-raw-actions" style="display: flex; gap: 5px; align-items: center;">
+                    <div class="lxmf-raw-actions" style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
                         <button onclick="promptRangetest()" style="background: #ffaa00; padding: 5px 10px; border: none; color: black; border-radius: 4px; cursor: pointer;" title="Avvia rangetest" data-i18n-title="message_rangetest_title">📏</button>
                         <button onclick="stopRangetest()" style="background: #dc3545; padding: 5px 10px; border: none; color: white; border-radius: 4px; cursor: pointer;" title="Ferma rangetest" data-i18n-title="message_rangetest_stop_title">⏹️</button>
+                        <button onclick="sendPeerCommand('ping')" style="background: #2a3142; padding: 5px 10px; border: none; color: white; border-radius: 4px; cursor: pointer;" title="Invia ping" data-i18n-title="peer_cmd_ping">🏓</button>
+                        <button onclick="toggleEchoInput()" style="background: #2a3142; padding: 5px 10px; border: none; color: white; border-radius: 4px; cursor: pointer;" title="Invia echo" data-i18n-title="peer_cmd_echo">🔊</button>
+                        <span id="echoInputWrap" style="display: none; align-items: center; gap: 3px;">
+                            <input type="text" id="echoTextInput" maxlength="2048" placeholder="Testo echo…" data-i18n-placeholder="peer_cmd_echo_placeholder" style="background: #0a0a0a; color: #e6edf7; border: 1px solid #3b4a63; border-radius: 4px; padding: 4px 6px; font-family: inherit; font-size: 0.72rem; width: 110px;" onkeydown="if(event.key==='Enter'){sendEchoCommand();}">
+                            <button onclick="sendEchoCommand()" style="background: #4caf50; padding: 5px 8px; border: none; color: white; border-radius: 4px; cursor: pointer;" title="Invia" data-i18n-title="peer_cmd_send">✓</button>
+                        </span>
+                        <button onclick="sendPeerCommand('signal')" style="background: #2a3142; padding: 5px 10px; border: none; color: white; border-radius: 4px; cursor: pointer;" title="Invia report segnale" data-i18n-title="peer_cmd_signal">📶</button>
                         <button onclick="clearMonitorLog()" style="background: #2a3142; padding: 5px 10px; border: none; color: white; border-radius: 4px;" data-i18n="raw_clear">Pulisci</button>
                     </div>
                 </div>
@@ -4586,6 +4593,57 @@
                 console.error('Errore playback telephony:', error);
             }
         });
+
+        async function sendPeerCommand(cmd, text) {
+            if (!currentPeer) {
+                alert('Seleziona un peer');
+                return null;
+            }
+            const destination = currentPeer.dest_hash || currentPeer.hash;
+            const payload = { destination, command: cmd };
+            if (text !== undefined && text !== null) payload.text = text;
+            try {
+                const response = await fetch('/api/command', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                if (data && data.success) {
+                    showTransferStats('✅ ' + cmd);
+                } else if (data && data.error) {
+                    showTransferStats('❌ ' + data.error);
+                }
+                return data;
+            } catch (error) {
+                console.error('Errore invio comando:', error);
+                return null;
+            }
+        }
+
+        function toggleEchoInput() {
+            const wrap = document.getElementById('echoInputWrap');
+            if (!wrap) return;
+            const show = wrap.style.display === 'none' || !wrap.style.display;
+            wrap.style.display = show ? 'inline-flex' : 'none';
+            if (show) {
+                const input = document.getElementById('echoTextInput');
+                if (input) input.focus();
+            }
+        }
+
+        async function sendEchoCommand() {
+            const input = document.getElementById('echoTextInput');
+            if (!input) return;
+            const text = input.value;
+            if (!text) return;
+            const result = await sendPeerCommand('echo', text);
+            if (result && result.success) {
+                input.value = '';
+                const wrap = document.getElementById('echoInputWrap');
+                if (wrap) wrap.style.display = 'none';
+            }
+        }
 
         function promptRangetest() {
             if (!currentPeer) {

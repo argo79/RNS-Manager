@@ -694,6 +694,47 @@ class MessengerRouteTests(unittest.TestCase):
         self.assertEqual(invalid.status_code, 400)
         self.assertFalse(invalid.get_json()['success'])
 
+    def test_command_route_ping_echo_signal(self):
+        chat.messenger = DummyMessenger()
+        headers = {'Host': 'localhost', 'Origin': 'http://localhost:5012'}
+        destination = 'a' * 32
+
+        response = self.client.post(
+            '/api/command',
+            json={'destination': destination, 'command': 'ping'},
+            headers=headers,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.get_json()['success'])
+        self.assertIn(
+            ('send_command', destination, chat.Commands.PING, None),
+            chat.messenger.calls,
+        )
+
+        response = self.client.post(
+            '/api/command',
+            json={'destination': destination, 'command': 'echo', 'text': 'hello'},
+            headers=headers,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.get_json()['success'])
+        self.assertIn(
+            ('send_command', destination, chat.Commands.ECHO, b'hello'),
+            chat.messenger.calls,
+        )
+
+        response = self.client.post(
+            '/api/command',
+            json={'destination': destination, 'command': 'signal'},
+            headers=headers,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.get_json()['success'])
+        self.assertIn(
+            ('send_command', destination, chat.Commands.SIGNAL_REPORT, None),
+            chat.messenger.calls,
+        )
+
     def test_telemetry_history_filters_and_pagination(self):
         headers = {'Host': 'localhost'}
         with tempfile.TemporaryDirectory() as tmp:

@@ -313,7 +313,12 @@
     "copy": "📋 Copia",
     "peer_filters_toggle": "⚙️ Filtri",
     "permission_filter_telemetry": "📊 Telemetria",
-    "permission_filter_commands": "⌨️ Comandi"
+    "permission_filter_commands": "⌨️ Comandi",
+    "peer_cmd_ping": "Invia ping",
+    "peer_cmd_echo": "Invia echo",
+    "peer_cmd_echo_placeholder": "Testo echo…",
+    "peer_cmd_signal": "Invia report segnale",
+    "peer_cmd_send": "Invia"
   },
   "en": {
     "app_title": "RNS Messenger",
@@ -629,7 +634,12 @@
     "copy": "📋 Copy",
     "peer_filters_toggle": "⚙️ Filters",
     "permission_filter_telemetry": "📊 Telemetry",
-    "permission_filter_commands": "⌨️ Commands"
+    "permission_filter_commands": "⌨️ Commands",
+    "peer_cmd_ping": "Send ping",
+    "peer_cmd_echo": "Send echo",
+    "peer_cmd_echo_placeholder": "Echo text…",
+    "peer_cmd_signal": "Request signal report",
+    "peer_cmd_send": "Send"
   },
   "fr": {
     "app_title": "RNS Messenger",
@@ -945,7 +955,12 @@
     "copy": "📋 Copier",
     "peer_filters_toggle": "⚙️ Filtres",
     "permission_filter_telemetry": "📊 Télémétrie",
-    "permission_filter_commands": "⌨️ Commandes"
+    "permission_filter_commands": "⌨️ Commandes",
+    "peer_cmd_ping": "Envoyer ping",
+    "peer_cmd_echo": "Envoyer echo",
+    "peer_cmd_echo_placeholder": "Texte echo…",
+    "peer_cmd_signal": "Demander rapport signal",
+    "peer_cmd_send": "Envoyer"
   },
   "es": {
     "app_title": "RNS Messenger",
@@ -1261,7 +1276,12 @@
     "copy": "📋 Copiar",
     "peer_filters_toggle": "⚙️ Filtros",
     "permission_filter_telemetry": "📊 Telemetría",
-    "permission_filter_commands": "⌨️ Comandos"
+    "permission_filter_commands": "⌨️ Comandos",
+    "peer_cmd_ping": "Enviar ping",
+    "peer_cmd_echo": "Enviar echo",
+    "peer_cmd_echo_placeholder": "Texto echo…",
+    "peer_cmd_signal": "Pedir informe de señal",
+    "peer_cmd_send": "Enviar"
   },
   "de": {
     "app_title": "RNS Messenger",
@@ -1577,7 +1597,12 @@
     "copy": "📋 Kopieren",
     "peer_filters_toggle": "⚙️ Filter",
     "permission_filter_telemetry": "📊 Telemetrie",
-    "permission_filter_commands": "⌨️ Befehle"
+    "permission_filter_commands": "⌨️ Befehle",
+    "peer_cmd_ping": "Ping senden",
+    "peer_cmd_echo": "Echo senden",
+    "peer_cmd_echo_placeholder": "Echo-Text…",
+    "peer_cmd_signal": "Signalbericht anfordern",
+    "peer_cmd_send": "Senden"
   },
   "pt": {
     "app_title": "RNS Messenger",
@@ -1893,7 +1918,12 @@
     "copy": "📋 Copiar",
     "peer_filters_toggle": "⚙️ Filtros",
     "permission_filter_telemetry": "📊 Telemetria",
-    "permission_filter_commands": "⌨️ Comandos"
+    "permission_filter_commands": "⌨️ Comandos",
+    "peer_cmd_ping": "Enviar ping",
+    "peer_cmd_echo": "Enviar echo",
+    "peer_cmd_echo_placeholder": "Texto echo…",
+    "peer_cmd_signal": "Pedir relatório de sinal",
+    "peer_cmd_send": "Enviar"
   },
   "ru": {
     "app_title": "RNS Messenger",
@@ -2209,7 +2239,12 @@
     "copy": "📋 Копировать",
     "peer_filters_toggle": "⚙️ Фильтры",
     "permission_filter_telemetry": "📊 Телеметрия",
-    "permission_filter_commands": "⌨️ Команды"
+    "permission_filter_commands": "⌨️ Команды",
+    "peer_cmd_ping": "Отправить пинг",
+    "peer_cmd_echo": "Отправить эхо",
+    "peer_cmd_echo_placeholder": "Текст эха…",
+    "peer_cmd_signal": "Запросить отчёт о сигнале",
+    "peer_cmd_send": "Отправить"
   },
   "zh": {
     "app_title": "RNS Messenger",
@@ -2525,7 +2560,12 @@
     "copy": "📋 复制",
     "peer_filters_toggle": "⚙️ 筛选",
     "permission_filter_telemetry": "📊 遥测",
-    "permission_filter_commands": "⌨️ 命令"
+    "permission_filter_commands": "⌨️ 命令",
+    "peer_cmd_ping": "发送 ping",
+    "peer_cmd_echo": "发送 echo",
+    "peer_cmd_echo_placeholder": "echo 文本…",
+    "peer_cmd_signal": "请求信号报告",
+    "peer_cmd_send": "发送"
   },
   "ja": {
     "app_title": "RNS Messenger",
@@ -2841,7 +2881,12 @@
     "copy": "📋 コピー",
     "peer_filters_toggle": "⚙️ フィルター",
     "permission_filter_telemetry": "📊 テレメトリ",
-    "permission_filter_commands": "⌨️ コマンド"
+    "permission_filter_commands": "⌨️ コマンド",
+    "peer_cmd_ping": "ping を送信",
+    "peer_cmd_echo": "echo を送信",
+    "peer_cmd_echo_placeholder": "echo テキスト…",
+    "peer_cmd_signal": "信号レポートを要求",
+    "peer_cmd_send": "送信"
   },
   "ar": {
     "app_title": "RNS Messenger",
@@ -3157,7 +3202,12 @@
     "copy": "📋 نسخ",
     "peer_filters_toggle": "⚙️ عوامل التصفية",
     "permission_filter_telemetry": "📊 القياس عن بعد",
-    "permission_filter_commands": "⌨️ أوامر"
+    "permission_filter_commands": "⌨️ أوامر",
+    "peer_cmd_ping": "إرسال ping",
+    "peer_cmd_echo": "إرسال echo",
+    "peer_cmd_echo_placeholder": "نص echo…",
+    "peer_cmd_signal": "طلب تقرير الإشارة",
+    "peer_cmd_send": "إرسال"
   },
   "hi": {
     "app_title": "RNS Messenger",
@@ -3473,7 +3523,12 @@
     "copy": "📋 कॉपी करें",
     "peer_filters_toggle": "⚙️ फ़िल्टर",
     "permission_filter_telemetry": "📊 टेलीमेट्री",
-    "permission_filter_commands": "⌨️ कमांड"
+    "permission_filter_commands": "⌨️ कमांड",
+    "peer_cmd_ping": "ping भेजें",
+    "peer_cmd_echo": "echo भेजें",
+    "peer_cmd_echo_placeholder": "echo टेक्स्ट…",
+    "peer_cmd_signal": "सिग्नल रिपोर्ट मांगें",
+    "peer_cmd_send": "भेजें"
   },
   "bn": {
     "app_title": "RNS Messenger",
@@ -3789,7 +3844,12 @@
     "copy": "📋 কপি করুন",
     "peer_filters_toggle": "⚙️ ফিল্টার",
     "permission_filter_telemetry": "📊 টেলিমেট্রি",
-    "permission_filter_commands": "⌨️ কমান্ড"
+    "permission_filter_commands": "⌨️ কমান্ড",
+    "peer_cmd_ping": "ping পাঠান",
+    "peer_cmd_echo": "echo পাঠান",
+    "peer_cmd_echo_placeholder": "echo টেক্সট…",
+    "peer_cmd_signal": "সিগন্যাল রিপোর্ট চান",
+    "peer_cmd_send": "পাঠান"
   },
   "ur": {
     "app_title": "RNS Messenger",
@@ -4105,7 +4165,12 @@
     "copy": "📋 کاپی کریں",
     "peer_filters_toggle": "⚙️ فلٹرز",
     "permission_filter_telemetry": "📊 ٹیلی میٹری",
-    "permission_filter_commands": "⌨️ کمانڈز"
+    "permission_filter_commands": "⌨️ کمانڈز",
+    "peer_cmd_ping": "ping بھیجیں",
+    "peer_cmd_echo": "echo بھیجیں",
+    "peer_cmd_echo_placeholder": "echo متن…",
+    "peer_cmd_signal": "سگنل رپورٹ طلب کریں",
+    "peer_cmd_send": "بھیجیں"
   },
   "tr": {
     "app_title": "RNS Messenger",
@@ -4421,7 +4486,12 @@
     "copy": "📋 Kopyala",
     "peer_filters_toggle": "⚙️ Filtreler",
     "permission_filter_telemetry": "📊 Telemetri",
-    "permission_filter_commands": "⌨️ Komutlar"
+    "permission_filter_commands": "⌨️ Komutlar",
+    "peer_cmd_ping": "Ping gönder",
+    "peer_cmd_echo": "Echo gönder",
+    "peer_cmd_echo_placeholder": "Echo metni…",
+    "peer_cmd_signal": "Sinyal raporu iste",
+    "peer_cmd_send": "Gönder"
   },
   "pl": {
     "app_title": "RNS Messenger",
@@ -4737,6 +4807,11 @@
     "copy": "📋 Kopiuj",
     "peer_filters_toggle": "⚙️ Filtry",
     "permission_filter_telemetry": "📊 Telemetria",
-    "permission_filter_commands": "⌨️ Polecenia"
+    "permission_filter_commands": "⌨️ Polecenia",
+    "peer_cmd_ping": "Wyślij ping",
+    "peer_cmd_echo": "Wyślij echo",
+    "peer_cmd_echo_placeholder": "Tekst echo…",
+    "peer_cmd_signal": "Poproś o raport sygnału",
+    "peer_cmd_send": "Wyślij"
   }
 }
