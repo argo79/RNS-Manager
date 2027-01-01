@@ -226,18 +226,25 @@
                     </div>
                 </div>
 
-                <!-- Filtro posizione -->
-                <div id="positionFilterControls" class="position-filter-controls" role="group" title="Filtro posizione" data-i18n-title="position_filter_title">
-                    <button type="button" class="position-filter-btn active" data-position-filter="all" onclick="setPositionFilter('all', event)" data-i18n="position_filter_all">Tutti</button>
-                    <button type="button" class="position-filter-btn" data-position-filter="with" onclick="setPositionFilter('with', event)" data-i18n="position_filter_with">📍 Con posizione</button>
-                    <button type="button" class="position-filter-btn" data-position-filter="without" onclick="setPositionFilter('without', event)" data-i18n="position_filter_without">Senza posizione</button>
+                <!-- Filtri (a scomparsa) -->
+                <div id="peerFilterSection" class="peer-filter-section">
+                    <button type="button" id="peerFilterToggle" class="peer-filter-toggle" onclick="togglePeerFilters()" title="Filtri" data-i18n-title="peer_filters_toggle">
+                        <span data-i18n="peer_filters_toggle">⚙️ Filtri</span>
+                        <span id="peerFilterChevron" class="peer-filter-chevron">▾</span>
+                    </button>
+                    <div id="peerFilterBody" class="peer-filter-body" style="display: none;">
+                        <div id="positionFilterControls" class="position-filter-controls" role="group" title="Filtro posizione" data-i18n-title="position_filter_title">
+                            <button type="button" class="position-filter-btn active" data-position-filter="all" onclick="setPositionFilter('all', event)" data-i18n="position_filter_all">Tutti</button>
+                            <button type="button" class="position-filter-btn" data-position-filter="with" onclick="setPositionFilter('with', event)" data-i18n="position_filter_with">📍 Con posizione</button>
+                            <button type="button" class="position-filter-btn" data-position-filter="without" onclick="setPositionFilter('without', event)" data-i18n="position_filter_without">Senza posizione</button>
+                        </div>
+                        <div id="permissionFilterControls" class="position-filter-controls" role="group" title="Filtro permessi (telemetria/comandi)" style="display:none;">
+                            <button type="button" class="perm-filter-btn active" data-perm-filter="all" onclick="setPermissionFilter('all', event)" data-i18n="position_filter_all">Tutti</button>
+                            <button type="button" class="perm-filter-btn" data-perm-filter="telemetry" onclick="setPermissionFilter('telemetry', event)" data-i18n="permission_filter_telemetry">📊 Telemetria</button>
+                            <button type="button" class="perm-filter-btn" data-perm-filter="commands" onclick="setPermissionFilter('commands', event)" data-i18n="permission_filter_commands">⌨️ Comandi</button>
+                        </div>
+                    </div>
                 </div>
-                <div id="permissionFilterControls" class="position-filter-controls" role="group" title="Filtro permessi (telemetria/comandi)" style="display:none;">
-                    <button type="button" class="perm-filter-btn active" data-perm-filter="all" onclick="setPermissionFilter('all', event)">Tutti</button>
-                    <button type="button" class="perm-filter-btn" data-perm-filter="telemetry" onclick="setPermissionFilter('telemetry', event)">📊 Telemetria</button>
-                    <button type="button" class="perm-filter-btn" data-perm-filter="commands" onclick="setPermissionFilter('commands', event)">⌨️ Comandi</button>
-                </div>
-
                 <!-- Pulsanti ordinamento -->
                 <div class="lxmf-sort-controls" style="display: flex; gap: 2px; padding: 0 10px 10px 10px;">
                     <button onclick="sortPeers('time', event)" class="lxmf-sort-btn" style="flex:1; padding:5px;" title="Ordina per tempo ricezione" data-i18n-title="peer_sort_time_title">🕐</button>
@@ -246,20 +253,20 @@
                 </div>
 
                 <!-- PULSANTI GRUPPI (9+1) -->
-                <div id="peerGroupControls" class="lxmf-group-controls" style="display: flex; flex-wrap: wrap; gap: 2px; padding: 0 10px 10px 10px; border-top: 1px solid #2a3142; margin-top: 5px; padding-top: 10px;">
-                    <button onclick="filterGroup('favorite', event)" class="lxmf-group-btn" style="flex:0 0 auto; padding:5px 8px; background: #ffd70020; color: #ffd700;" title="Preferiti" data-i18n-title="peer_group_favorite">⭐</button>
-                    <button onclick="filterGroup('home', event)" class="lxmf-group-btn" style="flex:0 0 auto; padding:5px 8px; background: #4c9aff20; color: #4c9aff;" title="Casa" data-i18n-title="peer_group_home">🏠</button>
-                    <button onclick="filterGroup('work', event)" class="lxmf-group-btn" style="flex:0 0 auto; padding:5px 8px; background: #4caf5020; color: #4caf50;" title="Lavoro" data-i18n-title="peer_group_work">💼</button>
-                    <button onclick="filterGroup('family', event)" class="lxmf-group-btn" style="flex:0 0 auto; padding:5px 8px; background: #e91e6320; color: #e91e63;" title="Famiglia" data-i18n-title="peer_group_family">👨‍👩‍👧</button>
-                    <button onclick="filterGroup('friends', event)" class="lxmf-group-btn" style="flex:0 0 auto; padding:5px 8px; background: #9c27b020; color: #9c27b0;" title="Amici" data-i18n-title="peer_group_friends">👥</button>
-                    <button onclick="filterGroup('server', event)" class="lxmf-group-btn" style="flex:0 0 auto; padding:5px 8px; background: #607d8b20; color: #607d8b;" title="Server" data-i18n-title="peer_group_server">🖥️</button>
-                    <button onclick="filterGroup('bot', event)" class="lxmf-group-btn" style="flex:0 0 auto; padding:5px 8px; background: #79554820; color: #795548;" title="Bot" data-i18n-title="peer_group_bot">🤖</button>
-                    <button onclick="filterGroup('monitor', event)" class="lxmf-group-btn" style="flex:0 0 auto; padding:5px 8px; background: #ff980020; color: #ff9800;" title="Monitoraggio" data-i18n-title="peer_group_monitor">📡</button>
-                    <button onclick="filterGroup('research', event)" class="lxmf-group-btn" style="flex:0 0 auto; padding:5px 8px; background: #00968820; color: #009688;" title="Ricerca" data-i18n-title="peer_group_research">🔬</button>
-                    <button onclick="filterGroup('public', event)" class="lxmf-group-btn" style="flex:0 0 auto; padding:5px 8px; background: #9e9e9e20; color: #9e9e9e;" title="Pubblico" data-i18n-title="peer_group_public">🌐</button>
-                    <button onclick="filterGroup('_none', event)" class="lxmf-group-btn" style="flex:0 0 auto; padding:5px 8px; background: #55555520; color: #bbbbbb;" title="Senza gruppo" data-i18n-title="peer_group_none">∅</button>
-                    <button onclick="resetAllGroups(event)" class="lxmf-group-btn" style="flex:0 0 auto; padding:5px 8px; background: #aa333320; color: #ff8888;" title="Reset tutti i gruppi" data-i18n-title="peer_group_reset_title">🧹</button>
-                    <button onclick="clearGroupFilter(event)" class="lxmf-group-btn" style="flex:0 0 auto; padding:5px 8px; background: #2a3142; color: #8a9bb5;" title="Mostra tutti" data-i18n-title="peer_group_clear_title">✕</button>
+                <div id="peerGroupControls" class="lxmf-group-controls" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 0 10px 10px 10px; border-top: 1px solid #2a3142; margin-top: 5px; padding-top: 10px;">
+                    <button onclick="filterGroup('favorite', event)" class="lxmf-group-btn" style="--g:#ffd700; background:#ffd70020; color:#ffd700;" title="Preferiti" data-i18n-title="peer_group_favorite">⭐</button>
+                    <button onclick="filterGroup('home', event)" class="lxmf-group-btn" style="--g:#4c9aff; background:#4c9aff20; color:#4c9aff;" title="Casa" data-i18n-title="peer_group_home">🏠</button>
+                    <button onclick="filterGroup('work', event)" class="lxmf-group-btn" style="--g:#4caf50; background:#4caf5020; color:#4caf50;" title="Lavoro" data-i18n-title="peer_group_work">💼</button>
+                    <button onclick="filterGroup('family', event)" class="lxmf-group-btn" style="--g:#e91e63; background:#e91e6320; color:#e91e63;" title="Famiglia" data-i18n-title="peer_group_family">👨‍👩‍👧</button>
+                    <button onclick="filterGroup('friends', event)" class="lxmf-group-btn" style="--g:#9c27b0; background:#9c27b020; color:#9c27b0;" title="Amici" data-i18n-title="peer_group_friends">👥</button>
+                    <button onclick="filterGroup('server', event)" class="lxmf-group-btn" style="--g:#607d8b; background:#607d8b20; color:#607d8b;" title="Server" data-i18n-title="peer_group_server">🖥️</button>
+                    <button onclick="filterGroup('bot', event)" class="lxmf-group-btn" style="--g:#795548; background:#79554820; color:#795548;" title="Bot" data-i18n-title="peer_group_bot">🤖</button>
+                    <button onclick="filterGroup('monitor', event)" class="lxmf-group-btn" style="--g:#ff9800; background:#ff980020; color:#ff9800;" title="Monitoraggio" data-i18n-title="peer_group_monitor">📡</button>
+                    <button onclick="filterGroup('research', event)" class="lxmf-group-btn" style="--g:#009688; background:#00968820; color:#009688;" title="Ricerca" data-i18n-title="peer_group_research">🔬</button>
+                    <button onclick="filterGroup('public', event)" class="lxmf-group-btn" style="--g:#9e9e9e; background:#9e9e9e20; color:#9e9e9e;" title="Pubblico" data-i18n-title="peer_group_public">🌐</button>
+                    <button onclick="filterGroup('_none', event)" class="lxmf-group-btn" style="--g:#bbbbbb; background:#55555520; color:#bbbbbb;" title="Senza gruppo" data-i18n-title="peer_group_none">∅</button>
+                    <button onclick="resetAllGroups(event)" class="lxmf-group-btn" style="--g:#ff8888; background:#aa333320; color:#ff8888;" title="Reset tutti i gruppi" data-i18n-title="peer_group_reset_title">🧹</button>
+                    <button onclick="clearGroupFilter(event)" class="lxmf-group-btn" style="--g:#8a9bb5; background:#2a3142; color:#8a9bb5;" title="Mostra tutti" data-i18n-title="peer_group_clear_title">✕</button>
                 </div>
 
                 <!-- Lista peer -->
@@ -320,9 +327,6 @@
                 <!-- Statistiche trasferimento -->
                 <div class="lxmf-transfer-stats" id="transferStats" style="padding: 5px; font-size: 0.8rem; color: #8a9bb5; text-align: center;"></div>
 
-                <div class="lxmf-shortcut-hint" style="padding: 5px; font-size: 0.7rem; color: #4a5568; text-align: center;" data-i18n="message_shortcut_hint">
-                    Enter | 📎 | 🔬 RAW | 📍 Live Tracking | 📏 Rangetest
-                </div>
             </div>
 
             <!-- COLONNA 3 - MONITOR (30%) -->
@@ -2285,6 +2289,15 @@
             resetPeerWindow();
             displayPeers();
             renderAspectMapMarkers();
+        }
+
+        function togglePeerFilters() {
+            const body = document.getElementById('peerFilterBody');
+            const chevron = document.getElementById('peerFilterChevron');
+            if (!body) return;
+            const open = body.style.display !== 'none';
+            body.style.display = open ? 'none' : 'block';
+            if (chevron) chevron.textContent = open ? '▾' : '▴';
         }
 
         function renderInterfaceTypeFilters() {

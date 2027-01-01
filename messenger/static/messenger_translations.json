@@ -310,7 +310,10 @@
     "update_open_release": "Clicca per aprire la pagina di download",
     "about_info_title": "Informazioni e crediti",
     "about_version": "Versione",
-    "copy": "📋 Copia"
+    "copy": "📋 Copia",
+    "peer_filters_toggle": "⚙️ Filtri",
+    "permission_filter_telemetry": "📊 Telemetria",
+    "permission_filter_commands": "⌨️ Comandi"
   },
   "en": {
     "app_title": "RNS Messenger",
@@ -623,7 +626,10 @@
     "update_open_release": "Click to open the download page",
     "about_info_title": "Info & credits",
     "about_version": "Version",
-    "copy": "📋 Copy"
+    "copy": "📋 Copy",
+    "peer_filters_toggle": "⚙️ Filters",
+    "permission_filter_telemetry": "📊 Telemetry",
+    "permission_filter_commands": "⌨️ Commands"
   },
   "fr": {
     "app_title": "RNS Messenger",
@@ -936,7 +942,10 @@
     "update_open_release": "Cliquez pour ouvrir la page de téléchargement",
     "about_info_title": "Infos et crédits",
     "about_version": "Version",
-    "copy": "📋 Copier"
+    "copy": "📋 Copier",
+    "peer_filters_toggle": "⚙️ Filtres",
+    "permission_filter_telemetry": "📊 Télémétrie",
+    "permission_filter_commands": "⌨️ Commandes"
   },
   "es": {
     "app_title": "RNS Messenger",
@@ -1249,7 +1258,10 @@
     "update_open_release": "Haz clic para abrir la página de descarga",
     "about_info_title": "Información y créditos",
     "about_version": "Versión",
-    "copy": "📋 Copiar"
+    "copy": "📋 Copiar",
+    "peer_filters_toggle": "⚙️ Filtros",
+    "permission_filter_telemetry": "📊 Telemetría",
+    "permission_filter_commands": "⌨️ Comandos"
   },
   "de": {
     "app_title": "RNS Messenger",
@@ -1562,7 +1574,10 @@
     "update_open_release": "Klicke, um die Download-Seite zu öffnen",
     "about_info_title": "Info & Credits",
     "about_version": "Version",
-    "copy": "📋 Kopieren"
+    "copy": "📋 Kopieren",
+    "peer_filters_toggle": "⚙️ Filter",
+    "permission_filter_telemetry": "📊 Telemetrie",
+    "permission_filter_commands": "⌨️ Befehle"
   },
   "pt": {
     "app_title": "RNS Messenger",
@@ -1875,7 +1890,10 @@
     "update_open_release": "Clique para abrir a página de download",
     "about_info_title": "Informações e créditos",
     "about_version": "Versão",
-    "copy": "📋 Copiar"
+    "copy": "📋 Copiar",
+    "peer_filters_toggle": "⚙️ Filtros",
+    "permission_filter_telemetry": "📊 Telemetria",
+    "permission_filter_commands": "⌨️ Comandos"
   },
   "ru": {
     "app_title": "RNS Messenger",
@@ -2188,7 +2206,10 @@
     "update_open_release": "Нажмите, чтобы открыть страницу загрузки",
     "about_info_title": "Информация и авторы",
     "about_version": "Версия",
-    "copy": "📋 Копировать"
+    "copy": "📋 Копировать",
+    "peer_filters_toggle": "⚙️ Фильтры",
+    "permission_filter_telemetry": "📊 Телеметрия",
+    "permission_filter_commands": "⌨️ Команды"
   },
   "zh": {
     "app_title": "RNS Messenger",
@@ -2501,7 +2522,10 @@
     "update_open_release": "点击打开下载页面",
     "about_info_title": "信息与致谢",
     "about_version": "版本",
-    "copy": "📋 复制"
+    "copy": "📋 复制",
+    "peer_filters_toggle": "⚙️ 筛选",
+    "permission_filter_telemetry": "📊 遥测",
+    "permission_filter_commands": "⌨️ 命令"
   },
   "ja": {
     "app_title": "RNS Messenger",
@@ -2814,7 +2838,10 @@
     "update_open_release": "クリックしてダウンロードページを開く",
     "about_info_title": "情報とクレジット",
     "about_version": "バージョン",
-    "copy": "📋 コピー"
+    "copy": "📋 コピー",
+    "peer_filters_toggle": "⚙️ フィルター",
+    "permission_filter_telemetry": "📊 テレメトリ",
+    "permission_filter_commands": "⌨️ コマンド"
   },
   "ar": {
     "app_title": "RNS Messenger",
@@ -3127,7 +3154,10 @@
     "update_open_release": "انقر لفتح صفحة التنزيل",
     "about_info_title": "معلومات وشكر",
     "about_version": "إصدار",
-    "copy": "📋 نسخ"
+    "copy": "📋 نسخ",
+    "peer_filters_toggle": "⚙️ عوامل التصفية",
+    "permission_filter_telemetry": "📊 القياس عن بعد",
+    "permission_filter_commands": "⌨️ أوامر"
   },
   "hi": {
     "app_title": "RNS Messenger",
@@ -3440,7 +3470,10 @@
     "update_open_release": "डाउनलोड पृष्ठ खोलने के लिए क्लिक करें",
     "about_info_title": "जानकारी और श्रेय",
     "about_version": "संस्करण",
-    "copy": "📋 कॉपी करें"
+    "copy": "📋 कॉपी करें",
+    "peer_filters_toggle": "⚙️ फ़िल्टर",
+    "permission_filter_telemetry": "📊 टेलीमेट्री",
+    "permission_filter_commands": "⌨️ कमांड"
   },
   "bn": {
     "app_title": "RNS Messenger",
@@ -3753,7 +3786,10 @@
     "update_open_release": "ডাউনলোড পৃষ্ঠা খুলতে ক্লিক করুন",
     "about_info_title": "তথ্য ও কৃতিত্ব",
     "about_version": "সংস্করণ",
-    "copy": "📋 কপি করুন"
+    "copy": "📋 কপি করুন",
+    "peer_filters_toggle": "⚙️ ফিল্টার",
+    "permission_filter_telemetry": "📊 টেলিমেট্রি",
+    "permission_filter_commands": "⌨️ কমান্ড"
   },
   "ur": {
     "app_title": "RNS Messenger",
@@ -4066,7 +4102,10 @@
     "update_open_release": "ڈاؤن لوڈ صفحہ کھولنے کے لیے کلک کریں",
     "about_info_title": "معلومات اور کریڈٹس",
     "about_version": "ورژن",
-    "copy": "📋 کاپی کریں"
+    "copy": "📋 کاپی کریں",
+    "peer_filters_toggle": "⚙️ فلٹرز",
+    "permission_filter_telemetry": "📊 ٹیلی میٹری",
+    "permission_filter_commands": "⌨️ کمانڈز"
   },
   "tr": {
     "app_title": "RNS Messenger",
@@ -4379,7 +4418,10 @@
     "update_open_release": "İndirme sayfasını açmak için tıklayın",
     "about_info_title": "Bilgi ve emeği geçenler",
     "about_version": "Sürüm",
-    "copy": "📋 Kopyala"
+    "copy": "📋 Kopyala",
+    "peer_filters_toggle": "⚙️ Filtreler",
+    "permission_filter_telemetry": "📊 Telemetri",
+    "permission_filter_commands": "⌨️ Komutlar"
   },
   "pl": {
     "app_title": "RNS Messenger",
@@ -4692,6 +4734,9 @@
     "update_open_release": "Kliknij, aby otworzyć stronę pobierania",
     "about_info_title": "Informacje i podziękowania",
     "about_version": "Wersja",
-    "copy": "📋 Kopiuj"
+    "copy": "📋 Kopiuj",
+    "peer_filters_toggle": "⚙️ Filtry",
+    "permission_filter_telemetry": "📊 Telemetria",
+    "permission_filter_commands": "⌨️ Polecenia"
   }
 }

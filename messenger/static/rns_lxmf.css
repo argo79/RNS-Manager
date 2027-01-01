@@ -2863,3 +2863,60 @@ body {
 .about-update-btn:disabled { opacity: 0.6; cursor: default; }
 .about-status { font-size: 11px; color: #9fb0c8; }
 .about-status a { color: #7fe0a0; text-decoration: underline; }
+
+/* ============================================
+   FILTRI PEER (a scomparsa)
+   ============================================ */
+.peer-filter-section {
+    padding: 0 10px 7px 10px;
+    flex-shrink: 0;
+}
+.peer-filter-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 6px 9px;
+    background: #1a1f2e;
+    color: #8a9bb5;
+    border: 1px solid #2a3142;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+}
+.peer-filter-toggle:hover {
+    color: #e6edf7;
+    border-color: #3b4a63;
+}
+.peer-filter-chevron {
+    font-size: 0.7rem;
+}
+.peer-filter-body {
+    margin-top: 4px;
+}
+
+/* ============================================
+   PULSANTI GRUPPI
+   ============================================ */
+.lxmf-group-btn {
+    flex: 0 0 auto;
+    min-width: 30px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.lxmf-group-btn:hover {
+    border-color: var(--g, #3b4a63);
+}
+.lxmf-group-btn.active {
+    border-color: var(--g, #3b4a63);
+    box-shadow: 0 0 7px var(--g, #3b4a63);
+}
