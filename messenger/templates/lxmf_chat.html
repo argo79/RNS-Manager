@@ -287,17 +287,27 @@
                     <h3 id="messageColumnTitle" data-i18n="message_title">💬 MESSAGGI</h3>
                     <div class="lxmf-selected-peer" id="selectedPeerDisplay" style="font-size: 0.9rem; color: #8a9bb5;" data-i18n="peer_empty">Nessun peer</div>
                     <div class="lxmf-peer-signal" id="selectedPeerSignal"></div>
-                    <div class="lxmf-message-actions" style="display: flex; gap: 5px;">
-                        <button onclick="clearMessages()" style="background: #2a3142; padding: 5px 10px;" title="Pulisci" data-i18n-title="message_clear_title">🗑️</button>
-                        <button onclick="toggleRawView()" id="rawViewBtn" style="background: #2a3142; padding: 5px 10px;" title="RAW" data-i18n-title="message_raw_title">🔬</button>
-                        <button onclick="toggleServiceMessages()" id="serviceFilterBtn" style="background: #4c9aff; padding: 5px 10px;" title="Nascondi messaggi di servizio">🛠️</button>
-                        <button onclick="exportConversation()" style="background: #2a3142; padding: 5px 10px;" title="Esporta" data-i18n-title="message_export_title">📥</button>
-                        <button onclick="requestLiveTelemetry()" style="background: #2a3142; padding: 5px 10px;" title="Richiedi telemetria live" data-i18n-title="message_telemetry_title">📍</button>
-
+                    <div class="lxmf-message-actions" id="chatActionsBar" style="display: flex; gap: 5px; position: relative;">
                         <button id="telephonyCallBtn" onclick="startTelephonyCall()" style="background: #4c9aff; padding: 5px 10px;" title="Chiama il peer selezionato" data-i18n-title="message_call_title">📞</button>
                         <button id="telephonyAnswerBtn" onclick="answerTelephonyCall()" style="display:none; background: #4caf50; padding: 5px 10px;" title="Rispondi" data-i18n-title="message_answer_title">✅</button>
                         <button id="telephonyHangupBtn" onclick="hangupTelephonyCall()" style="display:none; background: #dc3545; padding: 5px 10px;" title="Chiudi chiamata" data-i18n-title="message_hangup_title">❌</button>
                         <span id="telephonyStatus" style="font-size:0.7rem; color:#8a9bb5; align-self:center;"></span>
+                        <button id="chatActionsToggle" onclick="toggleChatActionsMenu(event)" title="Altre azioni" data-i18n-title="chat_actions_title" style="background: #2a3142; padding: 5px 10px;">⋯</button>
+                        <div id="chatActionsMenu" class="chat-actions-menu" style="display: none;" onclick="event.stopPropagation()">
+                            <button onclick="clearMessages()" title="Pulisci" data-i18n-title="message_clear_title">🗑️</button>
+                            <button onclick="toggleRawView()" id="rawViewBtn" title="RAW" data-i18n-title="message_raw_title">🔬</button>
+                            <button onclick="exportConversation()" title="Esporta" data-i18n-title="message_export_title">📥</button>
+                            <button onclick="requestLiveTelemetry()" title="Richiedi telemetria live" data-i18n-title="message_telemetry_title">📍</button>
+                            <button onclick="promptRangetest()" title="Avvia rangetest" data-i18n-title="message_rangetest_title">📏</button>
+                            <button onclick="stopRangetest()" title="Ferma rangetest" data-i18n-title="message_rangetest_stop_title">⏹️</button>
+                            <button onclick="sendPeerCommand('ping')" title="Invia ping" data-i18n-title="peer_cmd_ping">🏓</button>
+                            <button onclick="toggleEchoInput()" title="Invia echo" data-i18n-title="peer_cmd_echo">🔊</button>
+                            <span id="echoInputWrap" style="display: none; align-items: center; gap: 3px;">
+                                <input type="text" id="echoTextInput" maxlength="2048" placeholder="Testo echo…" data-i18n-placeholder="peer_cmd_echo_placeholder" style="background: #0a0a0a; color: #e6edf7; border: 1px solid #3b4a63; border-radius: 4px; padding: 4px 6px; font-family: inherit; font-size: 0.72rem; width: 110px;" onkeydown="if(event.key==='Enter'){sendEchoCommand();}">
+                                <button onclick="sendEchoCommand()" title="Invia" data-i18n-title="peer_cmd_send">✓</button>
+                            </span>
+                            <button onclick="sendPeerCommand('signal')" title="Invia report segnale" data-i18n-title="peer_cmd_signal">📶</button>
+                        </div>
                     </div>
                 </div>
 
@@ -331,35 +341,23 @@
 
             <!-- COLONNA 3 - MONITOR (30%) -->
             <div class="lxmf-raw-monitor" id="rawMonitor">
-                <div class="lxmf-raw-header">
-                    <h3 data-i18n="raw_monitor_title">📡 TELEMETRIA & MONITOR</h3>
-                    <div class="lxmf-raw-actions" style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
-                        <button onclick="promptRangetest()" style="background: #ffaa00; padding: 5px 10px; border: none; color: black; border-radius: 4px; cursor: pointer;" title="Avvia rangetest" data-i18n-title="message_rangetest_title">📏</button>
-                        <button onclick="stopRangetest()" style="background: #dc3545; padding: 5px 10px; border: none; color: white; border-radius: 4px; cursor: pointer;" title="Ferma rangetest" data-i18n-title="message_rangetest_stop_title">⏹️</button>
-                        <button onclick="sendPeerCommand('ping')" style="background: #2a3142; padding: 5px 10px; border: none; color: white; border-radius: 4px; cursor: pointer;" title="Invia ping" data-i18n-title="peer_cmd_ping">🏓</button>
-                        <button onclick="toggleEchoInput()" style="background: #2a3142; padding: 5px 10px; border: none; color: white; border-radius: 4px; cursor: pointer;" title="Invia echo" data-i18n-title="peer_cmd_echo">🔊</button>
-                        <span id="echoInputWrap" style="display: none; align-items: center; gap: 3px;">
-                            <input type="text" id="echoTextInput" maxlength="2048" placeholder="Testo echo…" data-i18n-placeholder="peer_cmd_echo_placeholder" style="background: #0a0a0a; color: #e6edf7; border: 1px solid #3b4a63; border-radius: 4px; padding: 4px 6px; font-family: inherit; font-size: 0.72rem; width: 110px;" onkeydown="if(event.key==='Enter'){sendEchoCommand();}">
-                            <button onclick="sendEchoCommand()" style="background: #4caf50; padding: 5px 8px; border: none; color: white; border-radius: 4px; cursor: pointer;" title="Invia" data-i18n-title="peer_cmd_send">✓</button>
-                        </span>
-                        <button onclick="sendPeerCommand('signal')" style="background: #2a3142; padding: 5px 10px; border: none; color: white; border-radius: 4px; cursor: pointer;" title="Invia report segnale" data-i18n-title="peer_cmd_signal">📶</button>
-                        <button onclick="clearMonitorLog()" style="background: #2a3142; padding: 5px 10px; border: none; color: white; border-radius: 4px;" data-i18n="raw_clear">Pulisci</button>
-                    </div>
-                </div>
-
                 <div class="telemetry-container">
                     <!-- Finestre impilate: telemetria, mappa, pacchetti/log (figlie dirette) -->
                     <!-- TELEMETRIA COMPATTA 40% -->
                         <div class="telemetry-compact-area" id="telemetryCompactArea">
                             <div class="monitor-panel-header" onclick="toggleMonitorPanel('telemetry')">
                                 <span class="monitor-panel-title" data-i18n="panel_telemetry_title">📊 TELEMETRIA</span>
-                                <span class="monitor-panel-toggle">▾</span>
+                                <span class="monitor-panel-head-actions">
+                                    <button type="button" class="monitor-panel-clear" onclick="event.stopPropagation();clearTelemetryPanel()" title="Pulisci telemetria" data-i18n-title="clear_telemetry_title">🗑️</button>
+                                    <span class="monitor-panel-toggle">▾</span>
+                                </span>
                             </div>
                             <div class="telemetry-panel-body">
                                 <div id="telemetryDashboard" class="telemetry-dashboard">
                                     <div class="telemetry-peer-mini" id="telemetryPeerInfo" style="display: none;"></div>
                                     <div class="telemetry-empty" data-i18n="telemetry_empty">👈 In attesa dati...</div>
                                 </div>
+                                <div id="telemetryLogList" class="telemetry-log-list"></div>
                             </div>
                         </div>
 
@@ -367,7 +365,10 @@
                         <div class="telemetry-map-area" id="telemetryMapPanel">
                             <div class="monitor-panel-header" onclick="toggleMonitorPanel('map')">
                                 <span class="monitor-panel-title" data-i18n="panel_map_title">🗺️ MAPPA</span>
-                                <span class="monitor-panel-toggle">▾</span>
+                                <span class="monitor-panel-head-actions">
+                                    <button type="button" class="monitor-panel-clear" onclick="event.stopPropagation();clearMapPanel()" title="Pulisci mappa" data-i18n-title="clear_map_title">🗑️</button>
+                                    <span class="monitor-panel-toggle">▾</span>
+                                </span>
                             </div>
                             <div class="telemetry-map-body">
                             <div class="telemetry-map" id="telemetryMap">
@@ -408,7 +409,10 @@
                     <div class="telemetry-bottom-section" id="telemetryBottomPanel">
                         <div class="monitor-panel-header" onclick="toggleMonitorPanel('bottom')">
                             <span class="monitor-panel-title" data-i18n="panel_packets_title">📦 PACCHETTI & LOG</span>
-                            <span class="monitor-panel-toggle">▾</span>
+                            <span class="monitor-panel-head-actions">
+                                <button type="button" class="monitor-panel-clear" onclick="event.stopPropagation();clearMonitorLog()" title="Pulisci pacchetti" data-i18n-title="clear_packets_title">🗑️</button>
+                                <span class="monitor-panel-toggle">▾</span>
+                            </span>
                         </div>
                         <div class="telemetry-bottom-body">
                         <div class="lxmf-raw-tabs">
@@ -791,7 +795,8 @@
         let expandedPeerHash = null;
         let messages = [];
         let rawMode = false;
-        let hideServiceMessages = storageGet('rns_messenger_hide_service') !== '0';
+        let telemetryLog = [];
+        const TELEMETRY_LOG_LIMIT = 200;
         let sendingInFlight = false;
         let mediaRecorder = null;
         let audioChunks = [];
@@ -1765,14 +1770,15 @@
             }
 
             const belongs = messageBelongsToCurrentPeer(msg);
-            const duplicate = messages.some(m => m.hash && msg.hash && m.hash === msg.hash);
+            const isCommandMsg = isCommandOrTelemetryMessage(msg);
+            const duplicate = isCommandMsg
+                ? telemetryLog.some(m => m.hash && msg.hash && m.hash === msg.hash)
+                : messages.some(m => m.hash && msg.hash && m.hash === msg.hash);
             const senderPeer = findPeerForMessage(msg);
             const unreadKey = senderPeer ? senderPeer.hash : String(msg.from || '').toLowerCase();
             const isBackground = document.hidden || !document.hasFocus();
 
             if (belongs && !duplicate) {
-                messages.push(msg);
-
                 if (msg.appearance) {
                     currentPeer.appearance = msg.appearance;
                     const peerIndex = peers.findIndex(p => p.hash === currentPeer.hash);
@@ -1782,13 +1788,19 @@
                     console.log('🎨 Appearance aggiornata da messaggio:', msg.appearance);
                 }
 
-                displayMessages();
-                scrollMessagesToBottom();
+                if (isCommandMsg) {
+                    // Comandi/telemetria: finestra Telemetria, non chat.
+                    addTelemetryLogEntry(msg);
+                } else {
+                    messages.push(msg);
+                    displayMessages();
+                    scrollMessagesToBottom();
+                }
             } else if (!belongs && !duplicate) {
                 displayPeers();
             }
 
-            if (!duplicate && (!belongs || isBackground)) {
+            if (!duplicate && !isCommandMsg && (!belongs || isBackground)) {
                 if (unreadKey) {
                     unreadCounts[unreadKey] = (unreadCounts[unreadKey] || 0) + 1;
                 }
@@ -3335,15 +3347,21 @@
         async function loadConversation(destHash) {
             try {
                 const response = await fetch(`/api/conversation/${destHash}`);
-                messages = await response.json();
+                const loaded = await response.json();
                 chatRenderLimit = CHAT_PAGE_SIZE;
 
-                messages.forEach(msg => {
+                loaded.forEach(msg => {
                     if (msg.time) msg.time = msg.time * 1000;
                     if (msg.delivered_at) msg.delivered_at = msg.delivered_at * 1000;
                     if (msg.failed_at) msg.failed_at = msg.failed_at * 1000;
                 });
 
+                // Comandi/telemetria nel log della finestra Telemetria,
+                // il resto nella chat principale.
+                messages = loaded.filter(msg => !isCommandOrTelemetryMessage(msg));
+                telemetryLog = loaded.filter(msg => isCommandOrTelemetryMessage(msg)).slice(-TELEMETRY_LOG_LIMIT);
+
+                renderTelemetryLog();
                 displayMessages();
                 scrollMessagesToBottom();
                 loadRawHistory(destHash);
@@ -3375,9 +3393,13 @@
                     else withoutHash.push(msg);
                 });
 
+                // Comandi/telemetria vanno nel log della finestra Telemetria.
+                const fetchedChat = fetched.filter(msg => !isCommandOrTelemetryMessage(msg));
+                const fetchedTel = fetched.filter(msg => isCommandOrTelemetryMessage(msg));
+
                 let changed = false;
                 let added = false;
-                fetched.forEach(msg => {
+                fetchedChat.forEach(msg => {
                     if (!msg.hash) return;
                     const existing = byHash.get(msg.hash);
                     if (!existing) {
@@ -3416,6 +3438,21 @@
                         }
                     });
                 });
+
+                let telChanged = false;
+                fetchedTel.forEach(msg => {
+                    if (!msg.hash) return;
+                    const idx = telemetryLog.findIndex(m => m.hash && m.hash === msg.hash);
+                    if (idx === -1) {
+                        telemetryLog.push(msg);
+                        telChanged = true;
+                    }
+                });
+                if (telChanged) {
+                    telemetryLog.sort((a, b) => (a.time || 0) - (b.time || 0));
+                    telemetryLog = telemetryLog.slice(-TELEMETRY_LOG_LIMIT);
+                    renderTelemetryLog();
+                }
 
                 if (changed) {
                     messages = [...byHash.values(), ...withoutHash]
@@ -3615,9 +3652,7 @@
                 return;
             }
 
-            const visibleMessages = hideServiceMessages
-                ? messages.filter(msg => !isServiceMessage(msg))
-                : messages;
+            const visibleMessages = messages;
 
             if (visibleMessages.length === 0) {
                 container.innerHTML = `<div style="text-align: center; color: #8a9bb5; margin-top: 50px;">${t('message_no_messages')}</div>`;
@@ -3668,72 +3703,6 @@
                 if (msg.method) msgDetails.push(`📨 ${msg.method}`);
                 if (msg.signature_valid !== undefined) msgDetails.push(msg.signature_valid ? '✅ Firma' : '❌ Firma');
 
-                let commandsHtml = '';
-                if (msg.commands) {
-                    commandsHtml = '<div class="command-box">';
-                    commandsHtml += `<div class="command-title">${t('command_received')}</div>`;
-
-                    msg.commands.forEach(cmdDict => {
-                        for (let [cmdType, cmdData] of Object.entries(cmdDict)) {
-                            cmdType = parseInt(cmdType);
-
-                            if (cmdType === 1) {
-                                const timestamp = Array.isArray(cmdData) ? cmdData[0] : '?';
-                                const isCollector = Array.isArray(cmdData) ? cmdData[1] : false;
-                                commandsHtml += `<div class="command-content">${t('command_telemetry_request', { timestamp, collector: isCollector })}</div>`;
-                            }
-                            else if (cmdType === 2) {
-                                commandsHtml += `<div class="command-content">${t('command_ping')}</div>`;
-                            }
-                            else if (cmdType === 3) {
-                                const text = typeof cmdData === 'string' ? cmdData :
-                                            (cmdData instanceof ArrayBuffer ? new TextDecoder().decode(cmdData) : JSON.stringify(cmdData));
-                                commandsHtml += `<div class="command-content">🔊 Echo: "${text}"</div>`;
-                            }
-                            else if (cmdType === 4) {
-                                commandsHtml += `<div class="command-content">${t('command_signal_report')}</div>`;
-                                if (cmdData === true) {
-                                    commandsHtml += `<div class="command-content signal-good">📶 Richiesto report segnale</div>`;
-                                } else if (typeof cmdData === 'object') {
-                                    if (cmdData.q) {
-                                        const qClass = cmdData.q > 70 ? 'signal-good' : (cmdData.q > 30 ? 'signal-fair' : 'signal-poor');
-                                        commandsHtml += `<div class="command-content ${qClass}">📶 Q: ${cmdData.q}%</div>`;
-                                    }
-                                    if (cmdData.rssi) commandsHtml += `<div class="command-content">📡 RSSI: ${cmdData.rssi} dBm</div>`;
-                                    if (cmdData.snr) commandsHtml += `<div class="command-content">🔊 SNR: ${cmdData.snr} dB</div>`;
-                                }
-                            }
-                            else if (cmdType === 0) {
-                                if (typeof cmdData === 'string' && cmdData.includes('rangetest')) {
-                                    const parts = cmdData.split(' ');
-                                    if (parts.length >= 3 && parts[0] === 'rangetest') {
-                                        const interval = parts[1];
-                                        const action = parts[2];
-
-                                        let actionText = '';
-                                        if (action === 'start') {
-                                            actionText = `avviato ogni ${interval}s`;
-                                        } else if (action === 'stop') {
-                                            actionText = 'fermato';
-                                        } else {
-                                            actionText = `azione: ${action}`;
-                                        }
-
-                                        commandsHtml += `<div class="command-content rangetest-command">📏 RANGETEST ${actionText}</div>`;
-                                    } else {
-                                        commandsHtml += `<div class="command-content rangetest-command">📏 Comando rangetest: ${escapeHtml(cmdData)}</div>`;
-                                    }
-                                } else {
-                                    commandsHtml += `<div class="command-content custom-command">📦 Comando custom: ${escapeHtml(JSON.stringify(cmdData))}</div>`;
-                                }
-                            }
-                            else {
-                                commandsHtml += `<div class="command-content">Comando sconosciuto ${escapeHtml(cmdType)}: ${escapeHtml(JSON.stringify(cmdData))}</div>`;
-                            }
-                        }
-                    });
-                    commandsHtml += '</div>';
-                }
 
                 let contentHtml = '';
 
@@ -3933,7 +3902,6 @@
                             <div style="font-size:0.65rem; color: #8a9bb5; margin-bottom: 5px;">${msgDetails.join(' • ')}</div>
                         ` : ''}
 
-                        ${commandsHtml}
 
                         ${contentHtml}
 
@@ -4762,6 +4730,20 @@
                 const data = await response.json();
                 if (data && data.success) {
                     showTransferStats('✅ ' + cmd);
+                    let localCommands = null;
+                    if (cmd === 'ping') localCommands = [{ 2: null }];
+                    else if (cmd === 'echo') localCommands = [{ 3: text || '' }];
+                    else if (cmd === 'signal') localCommands = [{ 4: true }];
+                    if (localCommands) {
+                        addTelemetryLogEntry({
+                            hash: (data && data.hash) || ('local-' + Date.now()),
+                            time: Date.now(),
+                            incoming: false,
+                            title: 'Command',
+                            content: '',
+                            commands: localCommands
+                        });
+                    }
                 } else if (data && data.error) {
                     showTransferStats('❌ ' + data.error);
                 }
@@ -6887,15 +6869,15 @@
             }
         }
 
-        function isServiceMessage(msg) {
+        function isCommandOrTelemetryMessage(msg) {
             if (!msg) return false;
             const title = String(msg.title || '');
-            if (title === 'Command' || title === 'Telemetry Request') return true;
+            if (title === 'Command' || title === 'Telemetry Request' || title === 'Telemetry Reply') return true;
             if (Array.isArray(msg.commands) && msg.commands.length > 0) return true;
             if (msg.telemetry_data) {
-                // Un messaggio con testo o allegati è un messaggio reale anche se
+                // Un messaggio con testo o allegati e' un messaggio reale anche se
                 // contiene telemetria (es. il primo messaggio dopo un riavvio):
-                // va mostrato, non filtrato come messaggio di servizio.
+                // va mostrato in chat, non nel log telemetria.
                 const hasText = !!(msg.content && String(msg.content).trim());
                 const hasAttachments = Array.isArray(msg.attachments) && msg.attachments.length > 0;
                 if (hasText || hasAttachments) return false;
@@ -6905,21 +6887,141 @@
             return false;
         }
 
-        function updateServiceFilterButton() {
-            const btn = document.getElementById('serviceFilterBtn');
-            if (!btn) return;
-            btn.style.background = hideServiceMessages ? '#4c9aff' : '#2a3142';
-            btn.title = hideServiceMessages
-                ? 'Mostra messaggi di servizio'
-                : 'Nascondi messaggi di servizio';
+        // ==================== LOG COMANDI & TELEMETRIA ====================
+        function buildCommandBoxHtml(msg) {
+            if (!msg || !msg.commands) return '';
+            let html = '<div class="command-box">';
+            html += `<div class="command-title">${t('command_received')}</div>`;
+            msg.commands.forEach(cmdDict => {
+                for (let [cmdType, cmdData] of Object.entries(cmdDict)) {
+                    cmdType = parseInt(cmdType);
+                    if (cmdType === 1) {
+                        const timestamp = Array.isArray(cmdData) ? cmdData[0] : '?';
+                        const isCollector = Array.isArray(cmdData) ? cmdData[1] : false;
+                        html += `<div class="command-content">${t('command_telemetry_request', { timestamp, collector: isCollector })}</div>`;
+                    } else if (cmdType === 2) {
+                        html += `<div class="command-content">${t('command_ping')}</div>`;
+                    } else if (cmdType === 3) {
+                        const text = typeof cmdData === 'string' ? cmdData :
+                            (cmdData instanceof ArrayBuffer ? new TextDecoder().decode(cmdData) : JSON.stringify(cmdData));
+                        html += `<div class="command-content">🔊 Echo: "${escapeHtml(text)}"</div>`;
+                    } else if (cmdType === 4) {
+                        html += `<div class="command-content">${t('command_signal_report')}</div>`;
+                        if (cmdData === true) {
+                            html += `<div class="command-content signal-good">📶 Richiesto report segnale</div>`;
+                        } else if (cmdData && typeof cmdData === 'object') {
+                            if (cmdData.q) {
+                                const qClass = cmdData.q > 70 ? 'signal-good' : (cmdData.q > 30 ? 'signal-fair' : 'signal-poor');
+                                html += `<div class="command-content ${qClass}">📶 Q: ${cmdData.q}%</div>`;
+                            }
+                            if (cmdData.rssi) html += `<div class="command-content">📡 RSSI: ${cmdData.rssi} dBm</div>`;
+                            if (cmdData.snr) html += `<div class="command-content">🔊 SNR: ${cmdData.snr} dB</div>`;
+                        }
+                    } else if (cmdType === 0) {
+                        if (typeof cmdData === 'string' && cmdData.includes('rangetest')) {
+                            const parts = cmdData.split(' ');
+                            if (parts.length >= 3 && parts[0] === 'rangetest') {
+                                const interval = parts[1];
+                                const action = parts[2];
+                                let actionText = '';
+                                if (action === 'start') actionText = `avviato ogni ${interval}s`;
+                                else if (action === 'stop') actionText = 'fermato';
+                                else actionText = `azione: ${action}`;
+                                html += `<div class="command-content rangetest-command">📏 RANGETEST ${escapeHtml(actionText)}</div>`;
+                            } else {
+                                html += `<div class="command-content rangetest-command">📏 Comando rangetest: ${escapeHtml(cmdData)}</div>`;
+                            }
+                        } else {
+                            html += `<div class="command-content custom-command">📦 Comando custom: ${escapeHtml(JSON.stringify(cmdData))}</div>`;
+                        }
+                    } else {
+                        html += `<div class="command-content">Comando sconosciuto ${escapeHtml(cmdType)}: ${escapeHtml(JSON.stringify(cmdData))}</div>`;
+                    }
+                }
+            });
+            html += '</div>';
+            return html;
         }
 
-        function toggleServiceMessages() {
-            hideServiceMessages = !hideServiceMessages;
-            storageSet('rns_messenger_hide_service', hideServiceMessages ? '1' : '0');
-            updateServiceFilterButton();
-            displayMessages();
+        function telemetryLogEntryHtml(msg) {
+            const time = msg.time ? new Date(msg.time).toLocaleTimeString() : '?';
+            let isIncoming = false;
+            if (msg.incoming !== undefined) isIncoming = !!msg.incoming;
+            else if (currentIdentity && msg.from) isIncoming = msg.from !== currentIdentity.identity;
+            const dir = isIncoming ? '📥' : '📤';
+            let inner = '';
+            if (msg.commands) {
+                inner = buildCommandBoxHtml(msg);
+            } else {
+                const label = escapeHtml(msg.title || (msg.telemetry_data ? 'Telemetria' : 'Comando'));
+                inner = `<div class="command-content">${label}</div>`;
+            }
+            return `<div class="telemetry-log-entry">`
+                + `<div class="telemetry-log-head"><span>${dir}</span><span>${escapeHtml(time)}</span></div>`
+                + inner + `</div>`;
         }
+
+        function renderTelemetryLog() {
+            const container = document.getElementById('telemetryLogList');
+            if (!container) return;
+            if (!telemetryLog.length) {
+                container.innerHTML = '';
+                return;
+            }
+            let html = `<div class="telemetry-log-title">${escapeHtml(t('telemetry_log_title'))}</div>`;
+            telemetryLog.slice(-TELEMETRY_LOG_LIMIT).forEach(msg => {
+                html += telemetryLogEntryHtml(msg);
+            });
+            container.innerHTML = html;
+        }
+
+        function addTelemetryLogEntry(msg) {
+            if (!msg) return;
+            if (msg.hash) {
+                const idx = telemetryLog.findIndex(m => m.hash && m.hash === msg.hash);
+                if (idx !== -1) {
+                    telemetryLog[idx] = Object.assign({}, telemetryLog[idx], msg);
+                } else {
+                    telemetryLog.push(msg);
+                }
+            } else {
+                telemetryLog.push(msg);
+            }
+            if (telemetryLog.length > TELEMETRY_LOG_LIMIT) {
+                telemetryLog = telemetryLog.slice(-TELEMETRY_LOG_LIMIT);
+            }
+            renderTelemetryLog();
+        }
+
+        function clearTelemetryPanel() {
+            telemetryLog = [];
+            const dash = document.getElementById('telemetryDashboard');
+            if (dash) {
+                dash.innerHTML = `<div class="telemetry-empty">${t('telemetry_empty')}</div>`;
+            }
+            renderTelemetryLog();
+        }
+
+        function clearMapPanel() {
+            if (typeof clearMeasurements === 'function') clearMeasurements();
+        }
+
+        function toggleChatActionsMenu(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('chatActionsMenu');
+            if (!menu) return;
+            const show = menu.style.display === 'none' || !menu.style.display;
+            menu.style.display = show ? 'flex' : 'none';
+        }
+
+        document.addEventListener('click', (event) => {
+            const menu = document.getElementById('chatActionsMenu');
+            if (!menu || menu.style.display === 'none' || !menu.style.display) return;
+            const toggle = document.getElementById('chatActionsToggle');
+            if (toggle && toggle.contains(event.target)) return;
+            if (menu.contains(event.target)) return;
+            menu.style.display = 'none';
+        });
 
         function toggleRawView() {
             rawMode = !rawMode;
@@ -6927,7 +7029,6 @@
             displayMessages();
         }
 
-        updateServiceFilterButton();
 
         function exportConversation() {
             if (!messages.length || !currentPeer) return;

@@ -323,7 +323,12 @@
     "panel_map_title": "🗺️ MAPPA",
     "panel_packets_title": "📦 PACCHETTI & LOG",
     "panel_expand_title": "Espandi",
-    "panel_collapse_title": "Riduci"
+    "panel_collapse_title": "Riduci",
+    "chat_actions_title": "Altre azioni",
+    "telemetry_log_title": "📜 Comandi & Telemetria",
+    "clear_telemetry_title": "Pulisci telemetria",
+    "clear_map_title": "Pulisci mappa",
+    "clear_packets_title": "Pulisci pacchetti"
   },
   "en": {
     "app_title": "RNS Messenger",
@@ -649,7 +654,12 @@
     "panel_map_title": "🗺️ MAP",
     "panel_packets_title": "📦 PACKETS & LOG",
     "panel_expand_title": "Expand",
-    "panel_collapse_title": "Collapse"
+    "panel_collapse_title": "Collapse",
+    "chat_actions_title": "More actions",
+    "telemetry_log_title": "📜 Commands & Telemetry",
+    "clear_telemetry_title": "Clear telemetry",
+    "clear_map_title": "Clear map",
+    "clear_packets_title": "Clear packets"
   },
   "fr": {
     "app_title": "RNS Messenger",
@@ -975,7 +985,12 @@
     "panel_map_title": "🗺️ CARTE",
     "panel_packets_title": "📦 PAQUETS & JOURNAL",
     "panel_expand_title": "Développer",
-    "panel_collapse_title": "Réduire"
+    "panel_collapse_title": "Réduire",
+    "chat_actions_title": "Plus d actions",
+    "telemetry_log_title": "📜 Commandes & Télémétrie",
+    "clear_telemetry_title": "Effacer la télémétrie",
+    "clear_map_title": "Effacer la carte",
+    "clear_packets_title": "Effacer les paquets"
   },
   "es": {
     "app_title": "RNS Messenger",
@@ -1301,7 +1316,12 @@
     "panel_map_title": "🗺️ MAPA",
     "panel_packets_title": "📦 PAQUETES & REGISTRO",
     "panel_expand_title": "Expandir",
-    "panel_collapse_title": "Contraer"
+    "panel_collapse_title": "Contraer",
+    "chat_actions_title": "Más acciones",
+    "telemetry_log_title": "📜 Comandos & Telemetría",
+    "clear_telemetry_title": "Limpiar telemetría",
+    "clear_map_title": "Limpiar mapa",
+    "clear_packets_title": "Limpiar paquetes"
   },
   "de": {
     "app_title": "RNS Messenger",
@@ -1627,7 +1647,12 @@
     "panel_map_title": "🗺️ KARTE",
     "panel_packets_title": "📦 PAKETE & PROTOKOLL",
     "panel_expand_title": "Erweitern",
-    "panel_collapse_title": "Verkleinern"
+    "panel_collapse_title": "Verkleinern",
+    "chat_actions_title": "Weitere Aktionen",
+    "telemetry_log_title": "📜 Befehle & Telemetrie",
+    "clear_telemetry_title": "Telemetrie leeren",
+    "clear_map_title": "Karte leeren",
+    "clear_packets_title": "Pakete leeren"
   },
   "pt": {
     "app_title": "RNS Messenger",
@@ -1953,7 +1978,12 @@
     "panel_map_title": "🗺️ MAPA",
     "panel_packets_title": "📦 PACOTES & LOG",
     "panel_expand_title": "Expandir",
-    "panel_collapse_title": "Recolher"
+    "panel_collapse_title": "Recolher",
+    "chat_actions_title": "Mais ações",
+    "telemetry_log_title": "📜 Comandos & Telemetria",
+    "clear_telemetry_title": "Limpar telemetria",
+    "clear_map_title": "Limpar mapa",
+    "clear_packets_title": "Limpar pacotes"
   },
   "ru": {
     "app_title": "RNS Messenger",
@@ -2279,7 +2309,12 @@
     "panel_map_title": "🗺️ КАРТА",
     "panel_packets_title": "📦 ПАКЕТЫ И ЖУРНАЛ",
     "panel_expand_title": "Развернуть",
-    "panel_collapse_title": "Свернуть"
+    "panel_collapse_title": "Свернуть",
+    "chat_actions_title": "Другие действия",
+    "telemetry_log_title": "📜 Команды и телеметрия",
+    "clear_telemetry_title": "Очистить телеметрию",
+    "clear_map_title": "Очистить карту",
+    "clear_packets_title": "Очистить пакеты"
   },
   "zh": {
     "app_title": "RNS Messenger",
@@ -2605,7 +2640,12 @@
     "panel_map_title": "🗺️ 地图",
     "panel_packets_title": "📦 数据包与日志",
     "panel_expand_title": "展开",
-    "panel_collapse_title": "折叠"
+    "panel_collapse_title": "折叠",
+    "chat_actions_title": "更多操作",
+    "telemetry_log_title": "📜 命令与遥测",
+    "clear_telemetry_title": "清除遥测",
+    "clear_map_title": "清除地图",
+    "clear_packets_title": "清除数据包"
   },
   "ja": {
     "app_title": "RNS Messenger",
@@ -2931,7 +2971,12 @@
     "panel_map_title": "🗺️ 地図",
     "panel_packets_title": "📦 パケットとログ",
     "panel_expand_title": "展開",
-    "panel_collapse_title": "折りたたむ"
+    "panel_collapse_title": "折りたたむ",
+    "chat_actions_title": "その他の操作",
+    "telemetry_log_title": "📜 コマンドとテレメトリー",
+    "clear_telemetry_title": "テレメトリーをクリア",
+    "clear_map_title": "マップをクリア",
+    "clear_packets_title": "パケットをクリア"
   },
   "ar": {
     "app_title": "RNS Messenger",
@@ -3257,7 +3302,12 @@
     "panel_map_title": "🗺️ الخريطة",
     "panel_packets_title": "📦 الحزم والسجل",
     "panel_expand_title": "توسيع",
-    "panel_collapse_title": "طي"
+    "panel_collapse_title": "طي",
+    "chat_actions_title": "إجراءات أخرى",
+    "telemetry_log_title": "📜 الأوامر والقياس عن بعد",
+    "clear_telemetry_title": "مسح القياس عن بعد",
+    "clear_map_title": "مسح الخريطة",
+    "clear_packets_title": "مسح الحزم"
   },
   "hi": {
     "app_title": "RNS Messenger",
@@ -3583,7 +3633,12 @@
     "panel_map_title": "🗺️ नक्शा",
     "panel_packets_title": "📦 पैकेट और लॉग",
     "panel_expand_title": "विस्तार",
-    "panel_collapse_title": "संकुचित करें"
+    "panel_collapse_title": "संकुचित करें",
+    "chat_actions_title": "अधिक क्रियाएँ",
+    "telemetry_log_title": "📜 कमांड और टेलीमेट्री",
+    "clear_telemetry_title": "टेलीमेट्री साफ़ करें",
+    "clear_map_title": "नक्शा साफ़ करें",
+    "clear_packets_title": "पैकेट साफ़ करें"
   },
   "bn": {
     "app_title": "RNS Messenger",
@@ -3909,7 +3964,12 @@
     "panel_map_title": "🗺️ মানচিত্র",
     "panel_packets_title": "📦 প্যাকেট ও লগ",
     "panel_expand_title": "প্রসারিত করুন",
-    "panel_collapse_title": "সংকুচিত করুন"
+    "panel_collapse_title": "সংকুচিত করুন",
+    "chat_actions_title": "আরও ক্রিয়া",
+    "telemetry_log_title": "📜 কমান্ড ও টেলিমেট্রি",
+    "clear_telemetry_title": "টেলিমেট্রি পরিষ্কার করুন",
+    "clear_map_title": "মানচিত্র পরিষ্কার করুন",
+    "clear_packets_title": "প্যাকেট পরিষ্কার করুন"
   },
   "ur": {
     "app_title": "RNS Messenger",
@@ -4235,7 +4295,12 @@
     "panel_map_title": "🗺️ نقشہ",
     "panel_packets_title": "📦 پیکٹ اور لاگ",
     "panel_expand_title": "پھیلائیں",
-    "panel_collapse_title": "سکیڑیں"
+    "panel_collapse_title": "سکیڑیں",
+    "chat_actions_title": "مزید اعمال",
+    "telemetry_log_title": "📜 کمانڈز اور ٹیلی میٹری",
+    "clear_telemetry_title": "ٹیلی میٹری صاف کریں",
+    "clear_map_title": "نقشہ صاف کریں",
+    "clear_packets_title": "پیکٹ صاف کریں"
   },
   "tr": {
     "app_title": "RNS Messenger",
@@ -4561,7 +4626,12 @@
     "panel_map_title": "🗺️ HARİTA",
     "panel_packets_title": "📦 PAKETLER VE GÜNLÜK",
     "panel_expand_title": "Genişlet",
-    "panel_collapse_title": "Daralt"
+    "panel_collapse_title": "Daralt",
+    "chat_actions_title": "Diğer işlemler",
+    "telemetry_log_title": "📜 Komutlar ve Telemetri",
+    "clear_telemetry_title": "Telemetriyi temizle",
+    "clear_map_title": "Haritayı temizle",
+    "clear_packets_title": "Paketleri temizle"
   },
   "pl": {
     "app_title": "RNS Messenger",
@@ -4887,6 +4957,11 @@
     "panel_map_title": "🗺️ MAPA",
     "panel_packets_title": "📦 PAKIETY I DZIENNIK",
     "panel_expand_title": "Rozwiń",
-    "panel_collapse_title": "Zwiń"
+    "panel_collapse_title": "Zwiń",
+    "chat_actions_title": "Więcej akcji",
+    "telemetry_log_title": "📜 Komendy i telemetria",
+    "clear_telemetry_title": "Wyczyść telemetrię",
+    "clear_map_title": "Wyczyść mapę",
+    "clear_packets_title": "Wyczyść pakiety"
   }
 }

@@ -600,6 +600,40 @@ body {
     border-color: var(--fg);
 }
 
+.chat-actions-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 60;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px;
+    width: 210px;
+    background: #1a1f2e;
+    border: 1px solid #2a3142;
+    border-radius: 6px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.chat-actions-menu button {
+    background: var(--tab);
+    color: var(--dim);
+    border: 1px solid var(--border);
+    padding: 5px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 4px;
+    min-width: 34px;
+    height: auto;
+}
+
+.chat-actions-menu button:hover {
+    background: var(--hover);
+    color: var(--fg);
+    border-color: var(--fg);
+}
+
 /* LISTA MESSAGGI */
 .lxmf-message-list {
     flex: 1;
@@ -1022,6 +1056,59 @@ body {
     font-size: 0.75rem;
     line-height: 1;
     flex-shrink: 0;
+}
+
+.monitor-panel-head-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.monitor-panel-clear {
+    background: transparent;
+    border: none;
+    color: #8a9bb5;
+    cursor: pointer;
+    font-size: 0.8rem;
+    line-height: 1;
+    padding: 0;
+}
+
+.monitor-panel-clear:hover {
+    color: #ff6666;
+}
+
+/* Log Comandi & Telemetria */
+.telemetry-log-list {
+    margin-top: 8px;
+}
+
+.telemetry-log-title {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #8a9bb5;
+    margin: 6px 0 4px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #2a3142;
+}
+
+.telemetry-log-entry {
+    background: #0f1219;
+    border: 1px solid #2a3142;
+    border-left: 3px solid #4c9aff;
+    border-radius: 4px;
+    padding: 5px 6px;
+    margin-bottom: 5px;
+}
+
+.telemetry-log-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6rem;
+    color: #8a9bb5;
+    margin-bottom: 3px;
 }
 
 .telemetry-compact-area.panel-collapsed,

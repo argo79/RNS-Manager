@@ -85,10 +85,13 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertIn('/api/telemetry/stats', source)
         self.assertIn('allowTelemetryRequests', source)
         self.assertIn('telemetryDiagnostics', source)
-        self.assertIn('isServiceMessage', source)
-        self.assertIn('toggleServiceMessages', source)
-        self.assertIn('serviceFilterBtn', source)
-        self.assertIn('rns_messenger_hide_service', source)
+        # Il vecchio filtro "messaggi di servizio" e' stato rimosso: i comandi
+        # ora finiscono nel log della finestra Telemetria.
+        self.assertNotIn('isServiceMessage', source)
+        self.assertNotIn('serviceFilterBtn', source)
+        self.assertNotIn('rns_messenger_hide_service', source)
+        self.assertIn('isCommandOrTelemetryMessage', source)
+        self.assertIn('telemetryLog', source)
         self.assertIn('interface_types', source)
         self.assertIn('rnode-hash', source)
         self.assertIn('sendingInFlight', source)
@@ -332,20 +335,21 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertIn('audio_size', source)
         self.assertNotIn("attachments[0].mode = 16", source)
 
-    def test_is_service_message_keeps_messages_with_content(self):
+    def test_command_or_telemetry_message_keeps_messages_with_content(self):
         # Un messaggio con testo o allegati è un messaggio reale anche se
-        # contiene telemetria (es. il primo messaggio dopo un riavvio): non
-        # deve essere filtrato come messaggio di servizio.
+        # contiene telemetria (es. il primo messaggio dopo un riavvio): va
+        # mostrato in chat, non nel log comandi/telemetria.
         source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
-        match = re.search(r'function isServiceMessage\(msg\) \{.*?\n        \}', source, re.S)
-        self.assertIsNotNone(match, 'isServiceMessage non trovata')
+        match = re.search(r'function isCommandOrTelemetryMessage\(msg\) \{.*?\n        \}', source, re.S)
+        self.assertIsNotNone(match, 'isCommandOrTelemetryMessage non trovata')
         script = match.group(0) + """
 const assert = require('assert');
-assert.strictEqual(isServiceMessage({ content: 'Certo che ti ricevo!', telemetry_data: { battery: {} } }), false);
-assert.strictEqual(isServiceMessage({ content: '', telemetry_data: { battery: {} } }), true);
-assert.strictEqual(isServiceMessage({ content: 'img', attachments: [{ type: 'image' }], telemetry_data: { x: 1 } }), false);
-assert.strictEqual(isServiceMessage({ title: 'Command', content: '', telemetry_data: { x: 1 } }), true);
-assert.strictEqual(isServiceMessage({ content: 'ciao' }), false);
+assert.strictEqual(isCommandOrTelemetryMessage({ content: 'Certo che ti ricevo!', telemetry_data: { battery: {} } }), false);
+assert.strictEqual(isCommandOrTelemetryMessage({ content: '', telemetry_data: { battery: {} } }), true);
+assert.strictEqual(isCommandOrTelemetryMessage({ content: 'img', attachments: [{ type: 'image' }], telemetry_data: { x: 1 } }), false);
+assert.strictEqual(isCommandOrTelemetryMessage({ title: 'Command', content: '', telemetry_data: { x: 1 } }), true);
+assert.strictEqual(isCommandOrTelemetryMessage({ title: 'Telemetry Request', content: '' }), true);
+assert.strictEqual(isCommandOrTelemetryMessage({ content: 'ciao' }), false);
 console.log('OK');
 """
         with tempfile.TemporaryDirectory() as tmp:
@@ -493,6 +497,36 @@ console.log('OK');
         self.assertIn('mdi-subset.woff2', css)
         for name in ('antenna', 'map-marker', 'robot', 'account-outline'):
             self.assertIn('.mdi-%s' % name, css)
+
+
+    def test_command_log_and_chat_menu(self):
+        # I comandi/telemetria vanno nel log della finestra Telemetria (non in
+        # chat), i pacchetti restano in PACCHETTI. Le azioni stanno nel menu
+        # "tre puntini" della chat, con Pulisci per singolo pannello.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        for fn in ('isCommandOrTelemetryMessage', 'buildCommandBoxHtml',
+                   'telemetryLogEntryHtml', 'renderTelemetryLog',
+                   'addTelemetryLogEntry', 'clearTelemetryPanel', 'clearMapPanel',
+                   'toggleChatActionsMenu'):
+            self.assertIn('function ' + fn + '(', source, fn)
+        self.assertIn('let telemetryLog = [];', source)
+        self.assertIn('id="telemetryLogList"', source)
+        self.assertIn('addTelemetryLogEntry(msg);', source)
+        # niente piu' header monitor separato
+        self.assertNotIn('class="lxmf-raw-header"', source)
+        # menu azioni chat con tre puntini
+        self.assertIn('id="chatActionsToggle"', source)
+        self.assertIn('id="chatActionsMenu"', source)
+        self.assertIn('⋯', source)
+        # Pulisci per pannello
+        self.assertIn('clearTelemetryPanel()', source)
+        self.assertIn('clearMapPanel()', source)
+        self.assertIn('clearMonitorLog()', source)
+        css = (ROOT / 'messenger/static/rns_lxmf.css').read_text(encoding='utf-8')
+        self.assertIn('.chat-actions-menu', css)
+        self.assertIn('.telemetry-log-entry', css)
+        self.assertIn('.monitor-panel-clear', css)
+        self.assertIn('.monitor-panel-head-actions', css)
 
 
 if __name__ == '__main__':
