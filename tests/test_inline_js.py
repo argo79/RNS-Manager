@@ -442,6 +442,13 @@ console.log('OK');
         self.assertIn('.telemetry-panel-body', css)
         self.assertIn('.telemetry-map-body', css)
         self.assertIn('.telemetry-bottom-body', css)
+        # Struttura piatta: telemetria/mappa/pacchetti sono figlie dirette
+        # del container (niente wrapper top-section), cosi' collassandole
+        # lo spazio viene riassegnato e la sezione in basso risale.
+        self.assertNotIn('telemetry-top-section', source)
+        self.assertNotIn('telemetry-top-section', css)
+        self.assertIn('padding: 5px;', css)
+        self.assertIn('gap: 5px;', css)
 
     def test_appearance_color_picker(self):
         # Il config deve offrire palette + selettore nativo + campo hex

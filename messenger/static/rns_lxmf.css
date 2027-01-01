@@ -983,6 +983,8 @@ body {
     flex-direction: column;
     height: 100%;
     overflow: hidden;
+    padding: 5px;
+    gap: 5px;
 }
 
 /* Finestre monitor collassabili */
@@ -1040,18 +1042,6 @@ body {
     border-bottom: none;
 }
 
-/* 60% SUPERIORE (flessibile) */
-.telemetry-top-section {
-    flex: 3 1 0;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    padding: 5px;
-    background: #0f1219;
-    border-bottom: 1px solid #2a3142;
-}
-
 /* TELEMETRIA COMPATTA (pannello collassabile) */
 .telemetry-compact-area {
     flex: 2 1 0;
@@ -1061,7 +1051,6 @@ body {
     overflow: hidden;
     background: #151a26;
     border-radius: 6px;
-    margin-bottom: 5px;
 }
 
 .telemetry-panel-body {
@@ -1970,13 +1959,9 @@ body {
     display: none;
 }
 
-.lxmf-container.map-mode .telemetry-top-section {
-    flex: 1 1 auto;
-    height: 100%;
-    min-height: 0;
+.lxmf-container.map-mode .telemetry-container {
     padding: 0;
     gap: 0;
-    border-bottom: 0;
 }
 
 .lxmf-container.map-mode .telemetry-compact-area,
