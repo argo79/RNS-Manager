@@ -424,6 +424,25 @@ console.log('OK');
         self.assertIn('entry.dataset.hash = msgHash;', source)
         self.assertIn('child.dataset.hash === msgHash', source)
 
+    def test_monitor_panels_collapsible(self):
+        # Le tre finestre del monitor (telemetria, mappa, pacchetti) devono
+        # ridursi a una barra header e riaprirsi al click; di default la
+        # finestra in basso e' collassata e la mappa occupa piu' spazio.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        for panel in ('telemetry', 'map', 'bottom'):
+            self.assertIn(f"toggleMonitorPanel('{panel}')", source)
+        self.assertIn('function toggleMonitorPanel(', source)
+        self.assertIn('function initMonitorPanels(', source)
+        self.assertIn("MONITOR_PANEL_STORAGE_KEY = 'rns_messenger_monitor_panels'", source)
+        self.assertIn('const defaults = { telemetry: false, map: false, bottom: true };', source)
+        self.assertIn('initMonitorPanels();', source)
+        css = (ROOT / 'messenger/static/rns_lxmf.css').read_text(encoding='utf-8')
+        self.assertIn('.monitor-panel-header', css)
+        self.assertIn('.panel-collapsed', css)
+        self.assertIn('.telemetry-panel-body', css)
+        self.assertIn('.telemetry-map-body', css)
+        self.assertIn('.telemetry-bottom-body', css)
+
 
 if __name__ == '__main__':
     unittest.main()

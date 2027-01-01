@@ -318,7 +318,12 @@
     "peer_cmd_echo": "Invia echo",
     "peer_cmd_echo_placeholder": "Testo echo…",
     "peer_cmd_signal": "Invia report segnale",
-    "peer_cmd_send": "Invia"
+    "peer_cmd_send": "Invia",
+    "panel_telemetry_title": "📊 TELEMETRIA",
+    "panel_map_title": "🗺️ MAPPA",
+    "panel_packets_title": "📦 PACCHETTI & LOG",
+    "panel_expand_title": "Espandi",
+    "panel_collapse_title": "Riduci"
   },
   "en": {
     "app_title": "RNS Messenger",
@@ -639,7 +644,12 @@
     "peer_cmd_echo": "Send echo",
     "peer_cmd_echo_placeholder": "Echo text…",
     "peer_cmd_signal": "Request signal report",
-    "peer_cmd_send": "Send"
+    "peer_cmd_send": "Send",
+    "panel_telemetry_title": "📊 TELEMETRY",
+    "panel_map_title": "🗺️ MAP",
+    "panel_packets_title": "📦 PACKETS & LOG",
+    "panel_expand_title": "Expand",
+    "panel_collapse_title": "Collapse"
   },
   "fr": {
     "app_title": "RNS Messenger",
@@ -960,7 +970,12 @@
     "peer_cmd_echo": "Envoyer echo",
     "peer_cmd_echo_placeholder": "Texte echo…",
     "peer_cmd_signal": "Demander rapport signal",
-    "peer_cmd_send": "Envoyer"
+    "peer_cmd_send": "Envoyer",
+    "panel_telemetry_title": "📊 TÉLÉMÉTRIE",
+    "panel_map_title": "🗺️ CARTE",
+    "panel_packets_title": "📦 PAQUETS & JOURNAL",
+    "panel_expand_title": "Développer",
+    "panel_collapse_title": "Réduire"
   },
   "es": {
     "app_title": "RNS Messenger",
@@ -1281,7 +1296,12 @@
     "peer_cmd_echo": "Enviar echo",
     "peer_cmd_echo_placeholder": "Texto echo…",
     "peer_cmd_signal": "Pedir informe de señal",
-    "peer_cmd_send": "Enviar"
+    "peer_cmd_send": "Enviar",
+    "panel_telemetry_title": "📊 TELEMETRÍA",
+    "panel_map_title": "🗺️ MAPA",
+    "panel_packets_title": "📦 PAQUETES & REGISTRO",
+    "panel_expand_title": "Expandir",
+    "panel_collapse_title": "Contraer"
   },
   "de": {
     "app_title": "RNS Messenger",
@@ -1602,7 +1622,12 @@
     "peer_cmd_echo": "Echo senden",
     "peer_cmd_echo_placeholder": "Echo-Text…",
     "peer_cmd_signal": "Signalbericht anfordern",
-    "peer_cmd_send": "Senden"
+    "peer_cmd_send": "Senden",
+    "panel_telemetry_title": "📊 TELEMETRIE",
+    "panel_map_title": "🗺️ KARTE",
+    "panel_packets_title": "📦 PAKETE & PROTOKOLL",
+    "panel_expand_title": "Erweitern",
+    "panel_collapse_title": "Verkleinern"
   },
   "pt": {
     "app_title": "RNS Messenger",
@@ -1923,7 +1948,12 @@
     "peer_cmd_echo": "Enviar echo",
     "peer_cmd_echo_placeholder": "Texto echo…",
     "peer_cmd_signal": "Pedir relatório de sinal",
-    "peer_cmd_send": "Enviar"
+    "peer_cmd_send": "Enviar",
+    "panel_telemetry_title": "📊 TELEMETRIA",
+    "panel_map_title": "🗺️ MAPA",
+    "panel_packets_title": "📦 PACOTES & LOG",
+    "panel_expand_title": "Expandir",
+    "panel_collapse_title": "Recolher"
   },
   "ru": {
     "app_title": "RNS Messenger",
@@ -2244,7 +2274,12 @@
     "peer_cmd_echo": "Отправить эхо",
     "peer_cmd_echo_placeholder": "Текст эха…",
     "peer_cmd_signal": "Запросить отчёт о сигнале",
-    "peer_cmd_send": "Отправить"
+    "peer_cmd_send": "Отправить",
+    "panel_telemetry_title": "📊 ТЕЛЕМЕТРИЯ",
+    "panel_map_title": "🗺️ КАРТА",
+    "panel_packets_title": "📦 ПАКЕТЫ И ЖУРНАЛ",
+    "panel_expand_title": "Развернуть",
+    "panel_collapse_title": "Свернуть"
   },
   "zh": {
     "app_title": "RNS Messenger",
@@ -2565,7 +2600,12 @@
     "peer_cmd_echo": "发送 echo",
     "peer_cmd_echo_placeholder": "echo 文本…",
     "peer_cmd_signal": "请求信号报告",
-    "peer_cmd_send": "发送"
+    "peer_cmd_send": "发送",
+    "panel_telemetry_title": "📊 遥测",
+    "panel_map_title": "🗺️ 地图",
+    "panel_packets_title": "📦 数据包与日志",
+    "panel_expand_title": "展开",
+    "panel_collapse_title": "折叠"
   },
   "ja": {
     "app_title": "RNS Messenger",
@@ -2886,7 +2926,12 @@
     "peer_cmd_echo": "echo を送信",
     "peer_cmd_echo_placeholder": "echo テキスト…",
     "peer_cmd_signal": "信号レポートを要求",
-    "peer_cmd_send": "送信"
+    "peer_cmd_send": "送信",
+    "panel_telemetry_title": "📊 テレメトリー",
+    "panel_map_title": "🗺️ 地図",
+    "panel_packets_title": "📦 パケットとログ",
+    "panel_expand_title": "展開",
+    "panel_collapse_title": "折りたたむ"
   },
   "ar": {
     "app_title": "RNS Messenger",
@@ -3207,7 +3252,12 @@
     "peer_cmd_echo": "إرسال echo",
     "peer_cmd_echo_placeholder": "نص echo…",
     "peer_cmd_signal": "طلب تقرير الإشارة",
-    "peer_cmd_send": "إرسال"
+    "peer_cmd_send": "إرسال",
+    "panel_telemetry_title": "📊 القياس عن بعد",
+    "panel_map_title": "🗺️ الخريطة",
+    "panel_packets_title": "📦 الحزم والسجل",
+    "panel_expand_title": "توسيع",
+    "panel_collapse_title": "طي"
   },
   "hi": {
     "app_title": "RNS Messenger",
@@ -3528,7 +3578,12 @@
     "peer_cmd_echo": "echo भेजें",
     "peer_cmd_echo_placeholder": "echo टेक्स्ट…",
     "peer_cmd_signal": "सिग्नल रिपोर्ट मांगें",
-    "peer_cmd_send": "भेजें"
+    "peer_cmd_send": "भेजें",
+    "panel_telemetry_title": "📊 टेलीमेट्री",
+    "panel_map_title": "🗺️ नक्शा",
+    "panel_packets_title": "📦 पैकेट और लॉग",
+    "panel_expand_title": "विस्तार",
+    "panel_collapse_title": "संकुचित करें"
   },
   "bn": {
     "app_title": "RNS Messenger",
@@ -3849,7 +3904,12 @@
     "peer_cmd_echo": "echo পাঠান",
     "peer_cmd_echo_placeholder": "echo টেক্সট…",
     "peer_cmd_signal": "সিগন্যাল রিপোর্ট চান",
-    "peer_cmd_send": "পাঠান"
+    "peer_cmd_send": "পাঠান",
+    "panel_telemetry_title": "📊 টেলিমেট্রি",
+    "panel_map_title": "🗺️ মানচিত্র",
+    "panel_packets_title": "📦 প্যাকেট ও লগ",
+    "panel_expand_title": "প্রসারিত করুন",
+    "panel_collapse_title": "সংকুচিত করুন"
   },
   "ur": {
     "app_title": "RNS Messenger",
@@ -4170,7 +4230,12 @@
     "peer_cmd_echo": "echo بھیجیں",
     "peer_cmd_echo_placeholder": "echo متن…",
     "peer_cmd_signal": "سگنل رپورٹ طلب کریں",
-    "peer_cmd_send": "بھیجیں"
+    "peer_cmd_send": "بھیجیں",
+    "panel_telemetry_title": "📊 ٹیلی میٹری",
+    "panel_map_title": "🗺️ نقشہ",
+    "panel_packets_title": "📦 پیکٹ اور لاگ",
+    "panel_expand_title": "پھیلائیں",
+    "panel_collapse_title": "سکیڑیں"
   },
   "tr": {
     "app_title": "RNS Messenger",
@@ -4491,7 +4556,12 @@
     "peer_cmd_echo": "Echo gönder",
     "peer_cmd_echo_placeholder": "Echo metni…",
     "peer_cmd_signal": "Sinyal raporu iste",
-    "peer_cmd_send": "Gönder"
+    "peer_cmd_send": "Gönder",
+    "panel_telemetry_title": "📊 TELEMETRİ",
+    "panel_map_title": "🗺️ HARİTA",
+    "panel_packets_title": "📦 PAKETLER VE GÜNLÜK",
+    "panel_expand_title": "Genişlet",
+    "panel_collapse_title": "Daralt"
   },
   "pl": {
     "app_title": "RNS Messenger",
@@ -4812,6 +4882,11 @@
     "peer_cmd_echo": "Wyślij echo",
     "peer_cmd_echo_placeholder": "Tekst echo…",
     "peer_cmd_signal": "Poproś o raport sygnału",
-    "peer_cmd_send": "Wyślij"
+    "peer_cmd_send": "Wyślij",
+    "panel_telemetry_title": "📊 TELEMETRIA",
+    "panel_map_title": "🗺️ MAPA",
+    "panel_packets_title": "📦 PAKIETY I DZIENNIK",
+    "panel_expand_title": "Rozwiń",
+    "panel_collapse_title": "Zwiń"
   }
 }

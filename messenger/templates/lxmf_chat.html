@@ -352,14 +352,25 @@
                     <div class="telemetry-top-section">
                         <!-- TELEMETRIA COMPATTA 40% -->
                         <div class="telemetry-compact-area" id="telemetryCompactArea">
-                            <div id="telemetryDashboard" class="telemetry-dashboard">
-                                <div class="telemetry-peer-mini" id="telemetryPeerInfo" style="display: none;"></div>
-                                <div class="telemetry-empty" data-i18n="telemetry_empty">👈 In attesa dati...</div>
+                            <div class="monitor-panel-header" onclick="toggleMonitorPanel('telemetry')">
+                                <span class="monitor-panel-title" data-i18n="panel_telemetry_title">📊 TELEMETRIA</span>
+                                <span class="monitor-panel-toggle">▾</span>
+                            </div>
+                            <div class="telemetry-panel-body">
+                                <div id="telemetryDashboard" class="telemetry-dashboard">
+                                    <div class="telemetry-peer-mini" id="telemetryPeerInfo" style="display: none;"></div>
+                                    <div class="telemetry-empty" data-i18n="telemetry_empty">👈 In attesa dati...</div>
+                                </div>
                             </div>
                         </div>
 
                         <!-- MAPPA 60% -->
-                        <div class="telemetry-map-area">
+                        <div class="telemetry-map-area" id="telemetryMapPanel">
+                            <div class="monitor-panel-header" onclick="toggleMonitorPanel('map')">
+                                <span class="monitor-panel-title" data-i18n="panel_map_title">🗺️ MAPPA</span>
+                                <span class="monitor-panel-toggle">▾</span>
+                            </div>
+                            <div class="telemetry-map-body">
                             <div class="telemetry-map" id="telemetryMap">
                                 <div class="map-controls">
                                     <select id="mapLayerSelect" class="map-layer-select" title="Livello mappa" onchange="setMapStyle(this.value)">
@@ -391,11 +402,17 @@
                                 <div id="mapContainer" class="map-container" style="display: none;"></div>
                                 <div id="mapStatus" class="map-status"></div>
                             </div>
+                            </div>
                         </div>
                     </div>
 
                     <!-- 40% INFERIORE: tabs -->
-                    <div class="telemetry-bottom-section">
+                    <div class="telemetry-bottom-section" id="telemetryBottomPanel">
+                        <div class="monitor-panel-header" onclick="toggleMonitorPanel('bottom')">
+                            <span class="monitor-panel-title" data-i18n="panel_packets_title">📦 PACCHETTI & LOG</span>
+                            <span class="monitor-panel-toggle">▾</span>
+                        </div>
+                        <div class="telemetry-bottom-body">
                         <div class="lxmf-raw-tabs">
                             <button class="lxmf-raw-tab active" onclick="switchRawTab('packets')" id="tabPackets" data-i18n="raw_tab_packets">📦 PACCHETTI</button>
                             <button class="lxmf-raw-tab" onclick="switchRawTab('history')" id="tabHistory" data-i18n="raw_tab_history">📊 STORICO</button>
@@ -568,6 +585,7 @@
                             </div>
 
                             <div id="configStatus" class="config-status" style="margin-top:10px; font-size:0.8rem; color:#8a9bb5; text-align:center;"></div>
+                        </div>
                         </div>
                     </div>
                 </div>
@@ -756,6 +774,7 @@
         async function changeLanguage(lang) {
             await loadTranslations(lang);
             translateDynamicContent();
+            updateMonitorPanelTitles();
         }
         let currentIdentity = null;
         let currentPeer = null;
@@ -1489,6 +1508,7 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             await loadTranslations(initialLanguage());
+            initMonitorPanels();
             loadNotificationSettings();
             bindNotificationSettings();
             syncNotificationSettingsUI();
@@ -2206,6 +2226,73 @@
             const container = document.getElementById('chatContainer');
             if (!container) return;
             setMapMode(!container.classList.contains('map-mode'));
+        }
+
+        // ==================== FINESTRE MONITOR COLLASSABILI ====================
+        const MONITOR_PANEL_STORAGE_KEY = 'rns_messenger_monitor_panels';
+        const MONITOR_PANEL_IDS = {
+            telemetry: 'telemetryCompactArea',
+            map: 'telemetryMapPanel',
+            bottom: 'telemetryBottomPanel'
+        };
+
+        function loadMonitorPanelState() {
+            try {
+                const raw = storageGet(MONITOR_PANEL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') return parsed;
+                }
+            } catch (e) { /* stato non valido: usa i default */ }
+            return {};
+        }
+
+        function updateMonitorPanelTitles() {
+            Object.keys(MONITOR_PANEL_IDS).forEach(name => {
+                const el = document.getElementById(MONITOR_PANEL_IDS[name]);
+                if (!el) return;
+                const header = el.querySelector('.monitor-panel-header');
+                if (!header) return;
+                const collapsed = el.classList.contains('panel-collapsed');
+                header.title = collapsed ? t('panel_expand_title') : t('panel_collapse_title');
+            });
+        }
+
+        function setMonitorPanelCollapsed(name, collapsed, persist) {
+            const el = document.getElementById(MONITOR_PANEL_IDS[name]);
+            if (!el) return;
+            el.classList.toggle('panel-collapsed', !!collapsed);
+            const toggle = el.querySelector('.monitor-panel-toggle');
+            if (toggle) toggle.textContent = collapsed ? '▸' : '▾';
+            if (persist !== false) {
+                const state = loadMonitorPanelState();
+                state[name] = !!collapsed;
+                storageSet(MONITOR_PANEL_STORAGE_KEY, JSON.stringify(state));
+            }
+            updateMonitorPanelTitles();
+            if (name === 'map') {
+                setTimeout(() => {
+                    if (typeof invalidateMapSize === 'function') invalidateMapSize();
+                }, 60);
+            }
+        }
+
+        function toggleMonitorPanel(name) {
+            const el = document.getElementById(MONITOR_PANEL_IDS[name]);
+            if (!el) return;
+            setMonitorPanelCollapsed(name, !el.classList.contains('panel-collapsed'));
+        }
+
+        function initMonitorPanels() {
+            const saved = loadMonitorPanelState();
+            // Default: finestra in basso (pacchetti) collassata, telemetria e mappa espanse
+            const defaults = { telemetry: false, map: false, bottom: true };
+            Object.keys(MONITOR_PANEL_IDS).forEach(name => {
+                const collapsed = Object.prototype.hasOwnProperty.call(saved, name)
+                    ? !!saved[name]
+                    : defaults[name];
+                setMonitorPanelCollapsed(name, collapsed, false);
+            });
         }
 
         function updatePeerCounter(visibleCount) {

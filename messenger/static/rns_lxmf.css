@@ -985,10 +985,65 @@ body {
     overflow: hidden;
 }
 
-/* 60% SUPERIORE */
+/* Finestre monitor collassabili */
+.monitor-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 8px;
+    background: #1a1f2e;
+    border-bottom: 1px solid #2a3142;
+    color: #8a9bb5;
+    font-size: 0.68rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    user-select: none;
+    flex-shrink: 0;
+}
+
+.monitor-panel-header:hover {
+    background: #222a3a;
+    color: #e6edf7;
+}
+
+.monitor-panel-title {
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.monitor-panel-toggle {
+    color: #4c9aff;
+    font-size: 0.75rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.telemetry-compact-area.panel-collapsed,
+.telemetry-map-area.panel-collapsed,
+.telemetry-bottom-section.panel-collapsed {
+    flex: 0 0 auto;
+    min-height: 0;
+    margin-bottom: 0;
+}
+
+.panel-collapsed .telemetry-panel-body,
+.panel-collapsed .telemetry-map-body,
+.panel-collapsed .telemetry-bottom-body {
+    display: none;
+}
+
+.panel-collapsed .monitor-panel-header {
+    border-bottom: none;
+}
+
+/* 60% SUPERIORE (flessibile) */
 .telemetry-top-section {
-    height: 60%;
-    min-height: 200px;
+    flex: 3 1 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -997,14 +1052,23 @@ body {
     border-bottom: 1px solid #2a3142;
 }
 
-/* TELEMETRIA COMPATTA 40% */
+/* TELEMETRIA COMPATTA (pannello collassabile) */
 .telemetry-compact-area {
-    height: 40%;
-    overflow-y: auto;
+    flex: 2 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background: #151a26;
     border-radius: 6px;
-    padding: 5px;
     margin-bottom: 5px;
+}
+
+.telemetry-panel-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 5px;
 }
 
 .telemetry-dashboard {
@@ -1013,14 +1077,22 @@ body {
     gap: 5px;
 }
 
-/* MAPPA 60% */
+/* MAPPA (pannello collassabile) */
 .telemetry-map-area {
-    height: 60%;
-    min-height: 180px;
+    flex: 3 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     background: #1a1f2e;
     border-radius: 6px;
     overflow: hidden;
     position: relative;
+}
+
+.telemetry-map-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
 }
 
 .telemetry-map {
@@ -1152,13 +1224,22 @@ body {
     border-radius: 4px !important;
 }
 
-/* 40% INFERIORE */
+/* 40% INFERIORE (pannello collassabile) */
 .telemetry-bottom-section {
-    height: 40%;
+    flex: 2 1 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     background: #0f1219;
+}
+
+.telemetry-bottom-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .lxmf-raw-tabs {
@@ -1839,6 +1920,7 @@ body {
 }
 
 .lxmf-container.map-mode .telemetry-top-section {
+    flex: 1 1 auto;
     height: 100%;
     min-height: 0;
     padding: 0;
@@ -1852,9 +1934,18 @@ body {
 }
 
 .lxmf-container.map-mode .telemetry-map-area {
+    flex: 1 1 auto;
     height: 100%;
     min-height: 0;
     border-radius: 0;
+}
+
+.lxmf-container.map-mode .telemetry-map-area .telemetry-map-body {
+    display: flex;
+}
+
+.lxmf-container.map-mode .telemetry-map-area .monitor-panel-header {
+    display: none;
 }
 
 .lxmf-container.map-mode .lxmf-peer-column {
