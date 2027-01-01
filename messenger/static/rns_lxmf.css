@@ -1466,6 +1466,57 @@ body {
     min-width: 100px; 
 }
 
+/* Selettore colore (palette + picker nativo + hex) */
+.color-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+}
+
+.color-native {
+    width: 38px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid #2a3142;
+    border-radius: 4px;
+    background: #1a1f2e;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.color-picker-row .color-hex {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+}
+
+.color-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.color-swatch {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 2px solid #2a3142;
+    border-radius: 4px;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.color-swatch:hover {
+    border-color: #8a9bb5;
+}
+
+.color-swatch.selected {
+    border-color: #4c9aff;
+    box-shadow: 0 0 0 2px #4c9aff66;
+}
+
 /* Segnali */
 .signal-good { color: #88ff88; }
 .signal-fair { color: #ffff88; }

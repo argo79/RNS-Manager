@@ -443,6 +443,24 @@ console.log('OK');
         self.assertIn('.telemetry-map-body', css)
         self.assertIn('.telemetry-bottom-body', css)
 
+    def test_appearance_color_picker(self):
+        # Il config deve offrire palette + selettore nativo + campo hex
+        # sincronizzati per i colori dell'icona peer (foreground/sfondo).
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertIn('id="appearanceFgColor"', source)
+        self.assertIn('id="appearanceBgColor"', source)
+        self.assertIn('type="color"', source)
+        self.assertIn('APPEARANCE_PALETTE', source)
+        self.assertIn('function setAppearanceColor(', source)
+        self.assertIn('function initColorPickers(', source)
+        self.assertIn('initColorPickers();', source)
+        self.assertIn('class="color-swatches" data-color-target="fg"', source)
+        self.assertIn('class="color-swatches" data-color-target="bg"', source)
+        css = (ROOT / 'messenger/static/rns_lxmf.css').read_text(encoding='utf-8')
+        self.assertIn('.color-picker-row', css)
+        self.assertIn('.color-swatch', css)
+        self.assertIn('.color-native', css)
+
 
 if __name__ == '__main__':
     unittest.main()

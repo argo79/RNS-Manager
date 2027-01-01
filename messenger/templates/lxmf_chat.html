@@ -572,9 +572,18 @@
                                     <option value="android">android</option>
                                 </select>
                                 <label data-i18n="config_appearance_fg">Colore icona (hex senza #)</label>
-                                <input type="text" id="appearanceFg" value="E54040" class="config-input" placeholder="es. 4c9aff">
+                                <div class="color-picker-row">
+                                    <input type="color" id="appearanceFgColor" class="color-native" value="#e54040" title="Selettore colore icona" oninput="setAppearanceColor('fg', this.value, 'native')">
+                                    <input type="text" id="appearanceFg" value="E54040" class="config-input color-hex" placeholder="es. 4c9aff" oninput="setAppearanceColor('fg', this.value, 'hex')">
+                                </div>
+                                <div class="color-swatches" data-color-target="fg"></div>
+
                                 <label data-i18n="config_appearance_bg">Colore sfondo (hex senza #)</label>
-                                <input type="text" id="appearanceBg" value="160606" class="config-input" placeholder="es. 1a1f2e">
+                                <div class="color-picker-row">
+                                    <input type="color" id="appearanceBgColor" class="color-native" value="#160606" title="Selettore colore sfondo" oninput="setAppearanceColor('bg', this.value, 'native')">
+                                    <input type="text" id="appearanceBg" value="160606" class="config-input color-hex" placeholder="es. 1a1f2e" oninput="setAppearanceColor('bg', this.value, 'hex')">
+                                </div>
+                                <div class="color-swatches" data-color-target="bg"></div>
                             </div>
 
                             <div class="config-actions">
@@ -1509,6 +1518,7 @@
         document.addEventListener('DOMContentLoaded', async () => {
             await loadTranslations(initialLanguage());
             initMonitorPanels();
+            initColorPickers();
             loadNotificationSettings();
             bindNotificationSettings();
             syncNotificationSettingsUI();
@@ -4050,6 +4060,62 @@
         function safeHexColor(value, fallback) {
             const clean = String(value === undefined || value === null ? '' : value).replace(/^#/, '');
             return /^[0-9a-f]{6}$/i.test(clean) ? clean : fallback;
+        }
+
+        // Palette colori predefinita per icona/sfondo peer (MDI)
+        const APPEARANCE_PALETTE = [
+            'E54040', 'FF9800', 'FFC107', 'FFEB3B',
+            '4CAF50', '8BC34A', '009688', '00BCD4',
+            '4C9AFF', '3F51B5', '9C27B0', 'E91E63',
+            'FF4081', 'FFFFFF', 'B0BEC5', '607D8B'
+        ];
+
+        function normalizeAppearanceHex(value) {
+            const clean = String(value === undefined || value === null ? '' : value).trim().replace(/^#/, '');
+            return /^[0-9a-fA-F]{6}$/.test(clean) ? clean.toUpperCase() : null;
+        }
+
+        function getColorPair(key) {
+            return {
+                hex: document.getElementById(key === 'fg' ? 'appearanceFg' : 'appearanceBg'),
+                native: document.getElementById(key === 'fg' ? 'appearanceFgColor' : 'appearanceBgColor')
+            };
+        }
+
+        function setAppearanceColor(key, value, source) {
+            const normalized = normalizeAppearanceHex(value);
+            const pair = getColorPair(key);
+            if (!pair.hex || !pair.native) return;
+            if (normalized) {
+                if (source !== 'hex') pair.hex.value = normalized;
+                if (source !== 'native') pair.native.value = '#' + normalized.toLowerCase();
+            }
+            const container = document.querySelector(`.color-swatches[data-color-target="${key}"]`);
+            if (container) {
+                container.querySelectorAll('.color-swatch').forEach(btn => {
+                    btn.classList.toggle('selected', !!normalized && btn.dataset.color === normalized);
+                });
+            }
+        }
+
+        function initColorPickers() {
+            ['fg', 'bg'].forEach(key => {
+                const container = document.querySelector(`.color-swatches[data-color-target="${key}"]`);
+                if (!container || container.dataset.ready === '1') return;
+                APPEARANCE_PALETTE.forEach(color => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'color-swatch';
+                    btn.dataset.color = color;
+                    btn.style.background = '#' + color;
+                    btn.title = '#' + color;
+                    btn.addEventListener('click', () => setAppearanceColor(key, color, 'swatch'));
+                    container.appendChild(btn);
+                });
+                container.dataset.ready = '1';
+                const pair = getColorPair(key);
+                if (pair.hex) setAppearanceColor(key, pair.hex.value, 'init');
+            });
         }
 
         function attachmentPreviewFallback(imgEl) {
@@ -6663,8 +6729,8 @@
                     if (iconSelect) {
                         iconSelect.value = config.appearance[0];
                     }
-                    document.getElementById('appearanceFg').value = config.appearance[1] || '4c9aff';
-                    document.getElementById('appearanceBg').value = config.appearance[2] || '1a1f2e';
+                    setAppearanceColor('fg', config.appearance[1] || '4c9aff', 'init');
+                    setAppearanceColor('bg', config.appearance[2] || '1a1f2e', 'init');
                 }
 
                 toggleLocationFields();
@@ -6686,8 +6752,8 @@
                 gpsd_port: parseInt(document.getElementById('gpsdPort').value),
                 appearance: [
                     document.getElementById('appearanceIcon').value,
-                    document.getElementById('appearanceFg').value,
-                    document.getElementById('appearanceBg').value
+                    normalizeAppearanceHex(document.getElementById('appearanceFg').value) || '4c9aff',
+                    normalizeAppearanceHex(document.getElementById('appearanceBg').value) || '1a1f2e'
                 ]
             };
 
