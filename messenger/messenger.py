@@ -410,6 +410,8 @@ class Messenger:
             display_name=self.display_name,
             stamp_cost=self.config.get('stamp_cost')
         )
+        # Includi l'appearance (icona + colori) nell'annuncio, oltre al nome.
+        self.dest.set_default_app_data(self._appearance_announce_app_data)
 
         self.message_callback = None
         self.announce_callback = None
@@ -3227,6 +3229,35 @@ class Messenger:
         print(f"📢 Annuncio inviato con nome: {self.display_name}")
         return self.identity.hash.hex()
 
+    def _appearance_announce_app_data(self):
+        """App_data dell'annuncio con nome + appearance (5° elemento)."""
+        base = None
+        try:
+            base = self.router.get_announce_app_data(self.dest.hash)
+        except Exception:
+            base = None
+        try:
+            peer_data = umsgpack.unpackb(base) if base else []
+            if not isinstance(peer_data, list):
+                peer_data = []
+        except Exception:
+            peer_data = []
+
+        appearance = self.config.get('appearance', ['antenna', '4c9aff', '1a1f2e'])
+        try:
+            if isinstance(appearance, (list, tuple)) and len(appearance) >= 3:
+                icon = str(appearance[0] or 'antenna')
+                fg = bytes.fromhex(str(appearance[1] or '4c9aff').lstrip('#'))
+                bg = bytes.fromhex(str(appearance[2] or '1a1f2e').lstrip('#'))
+                appearance_entry = [icon, fg, bg]
+            else:
+                appearance_entry = None
+        except Exception:
+            appearance_entry = None
+
+        peer_data.append(appearance_entry)
+        return umsgpack.packb(peer_data)
+
     def get_hash(self):
         return self.identity.hash.hex()
 
@@ -3914,6 +3945,23 @@ class AnnounceHandler:
         if announced_name and is_hash_preview_name(announced_name, identity_hash or peer_hash):
             RNS.log("   Nome annuncio uguale a prefisso hash: ignorato", RNS.LOG_DEBUG)
             announced_name = None
+
+        # 🎨 Estrai appearance (icona + colori) dall'annuncio, se presente.
+        announced_appearance = None
+        if app_data and not is_discovery_aspect(self.aspect):
+            try:
+                pd = umsgpack.unpackb(app_data)
+                if isinstance(pd, list) and len(pd) >= 5 and isinstance(pd[4], (list, tuple)) and len(pd[4]) >= 3:
+                    icon = str(pd[4][0] or 'account-outline')
+                    fg = pd[4][1]
+                    bg = pd[4][2]
+                    if isinstance(fg, bytes):
+                        fg = fg.hex()
+                    if isinstance(bg, bytes):
+                        bg = bg.hex()
+                    announced_appearance = [icon, str(fg), str(bg)]
+            except Exception:
+                announced_appearance = None
         if identity_hash and announced_identity is not None:
             cache = getattr(self.messenger, 'identity_cache', None)
             if cache is not None:
@@ -3990,6 +4038,12 @@ class AnnounceHandler:
         except Exception as e:
             RNS.log(f"Errore salvataggio annuncio {self.aspect}: {e}", RNS.LOG_ERROR)
             return
+
+        if announced_appearance:
+            try:
+                self.messenger._save_peer_appearance(peer_hash, announced_appearance)
+            except Exception:
+                pass
 
         display_name = clean_display_name(effective_name, peer_hash[:8])
 

@@ -462,5 +462,31 @@ console.log('OK');
         self.assertIn('.color-native', css)
 
 
+    def test_save_config_includes_appearance(self):
+        # Il bottone "SALVA" (saveConfig) deve persistere anche l'appearance
+        # (icona + colori), non solo delivery/stamp/audio/checkbox.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        start = source.index('async function saveConfig()')
+        end = source.index('async function', start + 10)
+        block = source[start:end]
+        self.assertIn('appearance: [', block)
+        self.assertIn("document.getElementById('appearanceIcon').value", block)
+
+    def test_mdi_icons_vendored_offline(self):
+        # Il font MDI non deve piu' dipendere dalla CDN: subset locale con le
+        # sole icone usate, cosi' i marker funzionano offline.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertNotIn('cdn.jsdelivr.net/npm/@mdi/font', source)
+        self.assertIn('/static/vendor/mdi/mdi-subset.css', source)
+        vendor = ROOT / 'messenger/static/vendor/mdi'
+        self.assertTrue((vendor / 'mdi-subset.css').is_file())
+        self.assertTrue((vendor / 'mdi-subset.woff2').is_file())
+        css = (vendor / 'mdi-subset.css').read_text(encoding='utf-8')
+        self.assertIn('@font-face', css)
+        self.assertIn('mdi-subset.woff2', css)
+        for name in ('antenna', 'map-marker', 'robot', 'account-outline'):
+            self.assertIn('.mdi-%s' % name, css)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,61 @@
+/* Material Design Icons - subset locale (solo icone usate) - @mdi/font 7.4.47 */
+@font-face {
+    font-family: "Material Design Icons";
+    src: url("mdi-subset.woff2") format("woff2"), url("mdi-subset.ttf") format("truetype");
+    font-weight: normal;
+    font-style: normal;
+    font-display: block;
+}
+
+.mdi:before,
+.mdi-set {
+    display: inline-block;
+    font: normal normal normal 24px/1 "Material Design Icons";
+    font-size: inherit;
+    text-rendering: auto;
+    line-height: inherit;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.mdi-access-point::before { content: "\F0003"; }
+.mdi-account::before { content: "\F0004"; }
+.mdi-account-outline::before { content: "\F0013"; }
+.mdi-airplane::before { content: "\F001D"; }
+.mdi-altitude::before { content: "\F01EC"; }
+.mdi-android::before { content: "\F0032"; }
+.mdi-antenna::before { content: "\F1119"; }
+.mdi-apple::before { content: "\F0035"; }
+.mdi-battery::before { content: "\F0079"; }
+.mdi-battery-charging::before { content: "\F0084"; }
+.mdi-bike::before { content: "\F00A3"; }
+.mdi-car::before { content: "\F010B"; }
+.mdi-cellphone::before { content: "\F011C"; }
+.mdi-clock-outline::before { content: "\F0150"; }
+.mdi-compass::before { content: "\F018B"; }
+.mdi-cpu::before { content: "\F0EE0"; }
+.mdi-desktop-classic::before { content: "\F07C0"; }
+.mdi-harddisk::before { content: "\F02CA"; }
+.mdi-home::before { content: "\F02DC"; }
+.mdi-information::before { content: "\F02FC"; }
+.mdi-laptop::before { content: "\F0322"; }
+.mdi-lightbulb-on::before { content: "\F06E8"; }
+.mdi-linux::before { content: "\F033D"; }
+.mdi-map-marker::before { content: "\F034E"; }
+.mdi-memory::before { content: "\F035B"; }
+.mdi-ninja::before { content: "\F0774"; }
+.mdi-penguin::before { content: "\F0EC0"; }
+.mdi-radio::before { content: "\F0439"; }
+.mdi-radio-handheld::before { content: "\F043A"; }
+.mdi-radio-tower::before { content: "\F043B"; }
+.mdi-raspberry-pi::before { content: "\F043F"; }
+.mdi-robot::before { content: "\F06A9"; }
+.mdi-router::before { content: "\F11E2"; }
+.mdi-satellite-uplink::before { content: "\F0909"; }
+.mdi-server::before { content: "\F048B"; }
+.mdi-speedometer::before { content: "\F04C5"; }
+.mdi-thermometer::before { content: "\F050F"; }
+.mdi-water::before { content: "\F058C"; }
+.mdi-weather-hurricane::before { content: "\F0898"; }
+.mdi-wifi::before { content: "\F05A9"; }
+.mdi-windows::before { content: "\F05B3"; }

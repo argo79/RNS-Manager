@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=yes">
     <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
     <link rel="stylesheet" href="/static/rns_lxmf.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+    <link rel="stylesheet" href="/static/vendor/mdi/mdi-subset.css?v={{ version }}">
     <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css?v={{ version }}">
 </head>
 <body>
@@ -6813,6 +6813,11 @@
                 try_propagation_on_fail: document.getElementById('tryPropagationOnFail').checked,
                 allow_telemetry_requests: document.getElementById('allowTelemetryRequests').checked,
                 allow_remote_commands: document.getElementById('allowRemoteCommands').checked,
+                appearance: [
+                    document.getElementById('appearanceIcon').value,
+                    normalizeAppearanceHex(document.getElementById('appearanceFg').value) || '4c9aff',
+                    normalizeAppearanceHex(document.getElementById('appearanceBg').value) || '1a1f2e'
+                ],
             };
 
             try {

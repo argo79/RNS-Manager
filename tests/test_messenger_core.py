@@ -917,5 +917,50 @@ class MessengerCoreTests(unittest.TestCase):
             self.assertTrue(encoded)
 
 
+    def test_announce_app_data_includes_appearance(self):
+        import RNS.vendor.umsgpack as umsgpack
+
+        obj = M.Messenger.__new__(M.Messenger)
+        obj.config = {'appearance': ['robot', 'ff0000', '001122']}
+
+        class _Router:
+            def get_announce_app_data(self, dest_hash):
+                return umsgpack.packb([b'Name', None, [1], None])
+
+        obj.router = _Router()
+        obj.dest = types.SimpleNamespace(hash=b'\x33' * 16)
+
+        data = obj._appearance_announce_app_data()
+        peer_data = umsgpack.unpackb(data)
+        self.assertIsInstance(peer_data, list)
+        self.assertEqual(len(peer_data), 5)
+        # il nome resta al primo posto (retrocompatibile con LXMF)
+        self.assertEqual(peer_data[0], b'Name')
+        self.assertEqual(peer_data[4][0], 'robot')
+        self.assertEqual(peer_data[4][1], bytes.fromhex('ff0000'))
+        self.assertEqual(peer_data[4][2], bytes.fromhex('001122'))
+
+    def test_announce_saves_peer_appearance(self):
+        import RNS.vendor.umsgpack as umsgpack
+
+        obj = M.Messenger.__new__(M.Messenger)
+        obj.peers_db = os.path.join(self.tmp, 'announce_appearance.db')
+        obj.db_lock = threading.Lock()
+        M.Messenger._init_peers_db(obj)
+        obj.announce_callback = lambda event: None
+
+        announced = types.SimpleNamespace(hash=b'\x11' * 16)
+        handler = M.AnnounceHandler(obj, 'lxmf.delivery')
+        app_data = umsgpack.packb([
+            b'Bob', None, None, None,
+            ['robot', b'\xff\x00\x00', b'\x00\x11\x22'],
+        ])
+        handler.received_announce(b'\x22' * 16, announced, app_data, None)
+
+        peer = obj.list_peers('lxmf.delivery')[0]
+        self.assertEqual(peer['name'], 'Bob')
+        self.assertEqual(peer['appearance'], ['robot', 'ff0000', '001122'])
+
+
 if __name__ == '__main__':
     unittest.main()
