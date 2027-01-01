@@ -202,6 +202,9 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertIn('.position-filter-controls', css)
         self.assertIn('.rns-status-output', css)
         self.assertIn('left: 48px', css)
+        # I menu a tendina (config + lingua) devono restare leggibili in dark
+        self.assertIn('color-scheme: dark', css)
+        self.assertIn('select option', css)
         self.assertIn('marker-action-row', source)
         self.assertIn('marker-action-btn', source)
         self.assertIn('data-peer-hash', source)

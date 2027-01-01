@@ -1,5 +1,6 @@
 /* rns_lxmf.css - VERSIONE COMPLETA SENZA DUPLICATI */
 :root {
+    color-scheme: dark;
     --bg: #0a0a0a;
     --fg: #00ff00;
     --dim: #008800;
@@ -17,6 +18,11 @@
     --message-header: #aaaaaa;
     --message-footer: #888888;
     --message-tech: #88ff88;
+}
+
+select option {
+    background: #1a1f2e;
+    color: #e6edf7;
 }
 
 * {
