@@ -5719,7 +5719,8 @@
             if (peer && peer.appearance && peer.appearance.length >= 3) {
                 return {
                     icon: safeIconName(peer.appearance[0]),
-                    color: '#' + safeHexColor(peer.appearance[1], '4c9aff')
+                    color: '#' + safeHexColor(peer.appearance[1], '4c9aff'),
+                    bg: '#' + safeHexColor(peer.appearance[2], '1a1f2e')
                 };
             }
             const hash = String((peer && peer.hash) || '').substring(0, 8);
@@ -5815,11 +5816,13 @@
                 const hops = peer.hops !== null && peer.hops !== undefined ? peer.hops : '?';
                 const isInterface = peer.source === 'interface' || !!peer.announce_info;
                 const typeMeta = isInterface ? interfaceTypeMeta(peer.announce_info?.type) : null;
-                const markerColor = typeMeta ? typeMeta.color : appearance.color;
+                const markerAccent = typeMeta ? typeMeta.color : appearance.color;
+                const markerBg = typeMeta ? typeMeta.color : (appearance.bg || appearance.color);
+                const markerFg = typeMeta ? '#081018' : appearance.color;
                 const markerSymbol = typeMeta ? typeMeta.icon : appearance.icon;
                 const displayName = peer.name || String(peer.hash || '').substring(0, 8);
                 const markerHtml = `<div class="${isInterface ? 'iface-map-marker' : 'contact-map-marker'}"
-                    style="--iface-color:${markerColor};" title="${escapeHtml(displayName)}">
+                    style="--iface-color:${markerAccent}; --iface-bg:${markerBg}; --iface-fg:${markerFg};" title="${escapeHtml(displayName)}">
                     <span class="iface-map-symbol"><span class="mdi mdi-${markerSymbol}"></span></span>
                     <span class="iface-map-hops">H${escapeHtml(String(hops))}</span>
                 </div>`;

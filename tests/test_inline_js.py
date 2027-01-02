@@ -580,11 +580,14 @@ console.log('OK');
         css_mdi = (ROOT / 'messenger/static/vendor/mdi/mdi-subset.css').read_text(encoding='utf-8')
         self.assertIn('mdi-subset.woff2?v=', css_mdi)
         self.assertIn('mdi-subset.ttf?v=', css_mdi)
-        # Glifo marker: sempre bianco con contorno scuro (leggibile su ogni sfondo).
+        # Marker contatti: colori ORIGINALI (glifo=foreground, sfondo=background).
         source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
         css = (ROOT / 'messenger/static/rns_lxmf.css').read_text(encoding='utf-8')
-        self.assertIn('color: #ffffff;', css)
-        self.assertIn('text-shadow: 0 0 2px rgba(0, 0, 0, 0.9)', css)
+        self.assertIn("bg: '#' + safeHexColor(peer.appearance[2]", source)
+        self.assertIn('--iface-bg:${markerBg}', source)
+        self.assertIn('--iface-fg:${markerFg}', source)
+        self.assertIn('color: var(--iface-fg, #081018);', css)
+        self.assertIn('background: var(--iface-bg, var(--iface-color));', css)
         # Alone di contrasto per il proprio nodo e il marker del peer selezionato.
         self.assertIn('text-shadow: 0 0 2px #fff, 0 0 4px #000;', source)
         # Icona utente nell'header aggiornata dopo il caricamento della config.

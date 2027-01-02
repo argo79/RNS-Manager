@@ -2173,9 +2173,8 @@ body {
     justify-content: center;
     width: 28px;
     height: 28px;
-    color: #ffffff;
-    text-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 0 3px rgba(0, 0, 0, 0.7);
-    background: var(--iface-color);
+    color: var(--iface-fg, #081018);
+    background: var(--iface-bg, var(--iface-color));
     border: 1px solid var(--iface-color);
     border-radius: 5px;
     box-shadow: 0 0 8px var(--iface-color);
