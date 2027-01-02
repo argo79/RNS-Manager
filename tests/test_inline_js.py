@@ -575,5 +575,21 @@ console.log('OK');
             self.assertIn('.mdi-' + name + '::before', css, name)
 
 
+    def test_marker_glyph_contrast_and_startup_icon(self):
+        # Font MDI con cache-busting (i .woff2 cambiano URL quando il subset cambia).
+        css_mdi = (ROOT / 'messenger/static/vendor/mdi/mdi-subset.css').read_text(encoding='utf-8')
+        self.assertIn('mdi-subset.woff2?v=', css_mdi)
+        self.assertIn('mdi-subset.ttf?v=', css_mdi)
+        # Glifo marker: colore adattivo al contrasto (non fisso scuro su sfondo scuro).
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertIn('function markerGlyphColor(', source)
+        self.assertIn('markerGlyphColor(markerColor)', source)
+        # Icona utente nell'header aggiornata dopo il caricamento della config.
+        idx = source.index('async function loadTelemetryConfig')
+        end = source.index('async function loadConfig', idx)
+        block = source[idx:end]
+        self.assertIn('updateOwnIdentityIcon();', block)
+
+
 if __name__ == '__main__':
     unittest.main()

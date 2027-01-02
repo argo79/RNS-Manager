@@ -1,7 +1,7 @@
 /* Material Design Icons - subset locale (solo icone usate) - @mdi/font 7.4.47 */
 @font-face {
     font-family: "Material Design Icons";
-    src: url("mdi-subset.woff2") format("woff2"), url("mdi-subset.ttf") format("truetype");
+    src: url("mdi-subset.woff2?v=7635c849") format("woff2"), url("mdi-subset.ttf?v=7635c849") format("truetype");
     font-weight: normal;
     font-style: normal;
     font-display: block;
