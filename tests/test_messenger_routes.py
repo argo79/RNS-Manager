@@ -982,5 +982,90 @@ class MessengerRouteTests(unittest.TestCase):
             self.assertTrue(mocked.call_args.kwargs.get('force'))
 
 
+    def test_clear_conversation_commands_route(self):
+        headers = {'Host': 'localhost', 'Origin': 'http://localhost:5012'}
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = chat.Messenger.__new__(chat.Messenger)
+            obj.peers_db = os.path.join(tmp, 'peers.db')
+            obj.db_lock = threading.Lock()
+            chat.Messenger._init_peers_db(obj)
+            dest = 'b' * 32
+            with obj.db_lock:
+                conn = sqlite3.connect(obj.peers_db)
+                c = conn.cursor()
+                c.execute(
+                    'INSERT INTO messages (hash, source_hash, destination_hash, content, title, timestamp) VALUES (?,?,?,?,?,?)',
+                    ('c' * 64, dest, 'd' * 32, '', 'Command', 1),
+                )
+                c.execute(
+                    'INSERT INTO messages (hash, source_hash, destination_hash, content, title, timestamp) VALUES (?,?,?,?,?,?)',
+                    ('e' * 64, dest, 'd' * 32, 'ciao', '', 2),
+                )
+                conn.commit()
+                conn.close()
+
+            original = chat.messenger
+            chat.messenger = obj
+            try:
+                response = self.client.post(f'/api/conversation/{dest}/clear-commands', headers=headers)
+                self.assertEqual(response.status_code, 200)
+                data = response.get_json()
+                self.assertTrue(data['success'])
+                self.assertGreaterEqual(data['deleted'], 1)
+
+                conn = sqlite3.connect(obj.peers_db)
+                c = conn.cursor()
+                c.execute('SELECT COUNT(*) FROM messages WHERE title = ?', ('Command',))
+                self.assertEqual(c.fetchone()[0], 0)
+                c.execute('SELECT COUNT(*) FROM messages WHERE content = ?', ('ciao',))
+                self.assertEqual(c.fetchone()[0], 1)
+                conn.close()
+            finally:
+                chat.messenger = original
+
+        response = self.client.post('/api/conversation/zz/clear-commands', headers=headers)
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(response.get_json()['success'])
+
+    def test_clear_raw_history_route(self):
+        headers = {'Host': 'localhost', 'Origin': 'http://localhost:5012'}
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = chat.Messenger.__new__(chat.Messenger)
+            obj.peers_db = os.path.join(tmp, 'peers.db')
+            obj.db_lock = threading.Lock()
+            chat.Messenger._init_peers_db(obj)
+            dest = 'b' * 32
+            with obj.db_lock:
+                conn = sqlite3.connect(obj.peers_db)
+                c = conn.cursor()
+                c.execute(
+                    'INSERT INTO messages (hash, source_hash, destination_hash, content, title, timestamp, raw_hex, raw_ascii) VALUES (?,?,?,?,?,?,?,?)',
+                    ('c' * 64, dest, 'd' * 32, 'ciao', '', 1, 'deadbeef', '....'),
+                )
+                conn.commit()
+                conn.close()
+
+            original = chat.messenger
+            chat.messenger = obj
+            try:
+                response = self.client.post(f'/api/raw/history/{dest}/clear', headers=headers)
+                self.assertEqual(response.status_code, 200)
+                data = response.get_json()
+                self.assertTrue(data['success'])
+                self.assertGreaterEqual(data['cleared'], 1)
+
+                conn = sqlite3.connect(obj.peers_db)
+                c = conn.cursor()
+                c.execute('SELECT raw_hex FROM messages WHERE hash = ?', ('c' * 64,))
+                self.assertIsNone(c.fetchone()[0])
+                conn.close()
+            finally:
+                chat.messenger = original
+
+        response = self.client.post('/api/raw/history/zz/clear', headers=headers)
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(response.get_json()['success'])
+
+
 if __name__ == '__main__':
     unittest.main()

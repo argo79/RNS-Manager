@@ -529,5 +529,22 @@ console.log('OK');
         self.assertIn('.monitor-panel-head-actions', css)
 
 
+    def test_telemetry_log_order_clear_and_own_icon(self):
+        # Log comandi/telemetria: piu' recenti in alto, con data e ora.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertIn('.reverse().forEach', source)
+        self.assertIn('toLocaleDateString()', source)
+        self.assertIn('toLocaleTimeString()', source)
+        # Pulisci definitivo con conferma lato server.
+        self.assertIn("window.confirm(t('clear_telemetry_confirm'))", source)
+        self.assertIn("window.confirm(t('clear_packets_confirm'))", source)
+        self.assertIn('/clear-commands', source)
+        self.assertIn('/api/raw/history/${dest}/clear', source)
+        # Icona personale nell'header al posto del pallino grigio.
+        self.assertNotIn('id="identityStatus">⚪</span>', source)
+        self.assertIn('function updateOwnIdentityIcon(', source)
+        self.assertIn('updateOwnIdentityIcon();', source)
+
+
 if __name__ == '__main__':
     unittest.main()

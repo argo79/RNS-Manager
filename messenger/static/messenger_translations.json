@@ -328,7 +328,9 @@
     "telemetry_log_title": "📜 Comandi & Telemetria",
     "clear_telemetry_title": "Pulisci telemetria",
     "clear_map_title": "Pulisci mappa",
-    "clear_packets_title": "Pulisci pacchetti"
+    "clear_packets_title": "Pulisci pacchetti",
+    "clear_telemetry_confirm": "Eliminare definitivamente il log comandi e telemetria di questo peer?",
+    "clear_packets_confirm": "Eliminare definitivamente i pacchetti di questo peer?"
   },
   "en": {
     "app_title": "RNS Messenger",
@@ -659,7 +661,9 @@
     "telemetry_log_title": "📜 Commands & Telemetry",
     "clear_telemetry_title": "Clear telemetry",
     "clear_map_title": "Clear map",
-    "clear_packets_title": "Clear packets"
+    "clear_packets_title": "Clear packets",
+    "clear_telemetry_confirm": "Permanently delete the commands & telemetry log for this peer?",
+    "clear_packets_confirm": "Permanently delete the packets for this peer?"
   },
   "fr": {
     "app_title": "RNS Messenger",
@@ -990,7 +994,9 @@
     "telemetry_log_title": "📜 Commandes & Télémétrie",
     "clear_telemetry_title": "Effacer la télémétrie",
     "clear_map_title": "Effacer la carte",
-    "clear_packets_title": "Effacer les paquets"
+    "clear_packets_title": "Effacer les paquets",
+    "clear_telemetry_confirm": "Supprimer définitivement le journal des commandes et de la télémétrie pour ce pair ?",
+    "clear_packets_confirm": "Supprimer définitivement les paquets de ce pair ?"
   },
   "es": {
     "app_title": "RNS Messenger",
@@ -1321,7 +1327,9 @@
     "telemetry_log_title": "📜 Comandos & Telemetría",
     "clear_telemetry_title": "Limpiar telemetría",
     "clear_map_title": "Limpiar mapa",
-    "clear_packets_title": "Limpiar paquetes"
+    "clear_packets_title": "Limpiar paquetes",
+    "clear_telemetry_confirm": "¿Eliminar definitivamente el registro de comandos y telemetría de este peer?",
+    "clear_packets_confirm": "¿Eliminar definitivamente los paquetes de este peer?"
   },
   "de": {
     "app_title": "RNS Messenger",
@@ -1652,7 +1660,9 @@
     "telemetry_log_title": "📜 Befehle & Telemetrie",
     "clear_telemetry_title": "Telemetrie leeren",
     "clear_map_title": "Karte leeren",
-    "clear_packets_title": "Pakete leeren"
+    "clear_packets_title": "Pakete leeren",
+    "clear_telemetry_confirm": "Befehls- und Telemetrie-Protokoll dieses Peers endgültig löschen?",
+    "clear_packets_confirm": "Pakete dieses Peers endgültig löschen?"
   },
   "pt": {
     "app_title": "RNS Messenger",
@@ -1983,7 +1993,9 @@
     "telemetry_log_title": "📜 Comandos & Telemetria",
     "clear_telemetry_title": "Limpar telemetria",
     "clear_map_title": "Limpar mapa",
-    "clear_packets_title": "Limpar pacotes"
+    "clear_packets_title": "Limpar pacotes",
+    "clear_telemetry_confirm": "Excluir definitivamente o log de comandos e telemetria deste peer?",
+    "clear_packets_confirm": "Excluir definitivamente os pacotes deste peer?"
   },
   "ru": {
     "app_title": "RNS Messenger",
@@ -2314,7 +2326,9 @@
     "telemetry_log_title": "📜 Команды и телеметрия",
     "clear_telemetry_title": "Очистить телеметрию",
     "clear_map_title": "Очистить карту",
-    "clear_packets_title": "Очистить пакеты"
+    "clear_packets_title": "Очистить пакеты",
+    "clear_telemetry_confirm": "Навсегда удалить журнал команд и телеметрии для этого пира?",
+    "clear_packets_confirm": "Навсегда удалить пакеты для этого пира?"
   },
   "zh": {
     "app_title": "RNS Messenger",
@@ -2645,7 +2659,9 @@
     "telemetry_log_title": "📜 命令与遥测",
     "clear_telemetry_title": "清除遥测",
     "clear_map_title": "清除地图",
-    "clear_packets_title": "清除数据包"
+    "clear_packets_title": "清除数据包",
+    "clear_telemetry_confirm": "永久删除该对等方的命令和遥测日志？",
+    "clear_packets_confirm": "永久删除该对等方的数据包？"
   },
   "ja": {
     "app_title": "RNS Messenger",
@@ -2976,7 +2992,9 @@
     "telemetry_log_title": "📜 コマンドとテレメトリー",
     "clear_telemetry_title": "テレメトリーをクリア",
     "clear_map_title": "マップをクリア",
-    "clear_packets_title": "パケットをクリア"
+    "clear_packets_title": "パケットをクリア",
+    "clear_telemetry_confirm": "このピアのコマンドとテレメトリーのログを完全に削除しますか？",
+    "clear_packets_confirm": "このピアのパケットを完全に削除しますか？"
   },
   "ar": {
     "app_title": "RNS Messenger",
@@ -3307,7 +3325,9 @@
     "telemetry_log_title": "📜 الأوامر والقياس عن بعد",
     "clear_telemetry_title": "مسح القياس عن بعد",
     "clear_map_title": "مسح الخريطة",
-    "clear_packets_title": "مسح الحزم"
+    "clear_packets_title": "مسح الحزم",
+    "clear_telemetry_confirm": "حذف سجل الأوامر والقياس عن بعد لهذا القرين نهائيًا؟",
+    "clear_packets_confirm": "حذف حزم هذا القرين نهائيًا؟"
   },
   "hi": {
     "app_title": "RNS Messenger",
@@ -3638,7 +3658,9 @@
     "telemetry_log_title": "📜 कमांड और टेलीमेट्री",
     "clear_telemetry_title": "टेलीमेट्री साफ़ करें",
     "clear_map_title": "नक्शा साफ़ करें",
-    "clear_packets_title": "पैकेट साफ़ करें"
+    "clear_packets_title": "पैकेट साफ़ करें",
+    "clear_telemetry_confirm": "इस पीयर का कमांड और टेलीमेट्री लॉग स्थायी रूप से हटाएँ?",
+    "clear_packets_confirm": "इस पीयर के पैकेट स्थायी रूप से हटाएँ?"
   },
   "bn": {
     "app_title": "RNS Messenger",
@@ -3969,7 +3991,9 @@
     "telemetry_log_title": "📜 কমান্ড ও টেলিমেট্রি",
     "clear_telemetry_title": "টেলিমেট্রি পরিষ্কার করুন",
     "clear_map_title": "মানচিত্র পরিষ্কার করুন",
-    "clear_packets_title": "প্যাকেট পরিষ্কার করুন"
+    "clear_packets_title": "প্যাকেট পরিষ্কার করুন",
+    "clear_telemetry_confirm": "এই পিয়ারের কমান্ড ও টেলিমেট্রি লগ স্থায়ীভাবে মুছবেন?",
+    "clear_packets_confirm": "এই পিয়ারের প্যাকেট স্থায়ীভাবে মুছবেন?"
   },
   "ur": {
     "app_title": "RNS Messenger",
@@ -4300,7 +4324,9 @@
     "telemetry_log_title": "📜 کمانڈز اور ٹیلی میٹری",
     "clear_telemetry_title": "ٹیلی میٹری صاف کریں",
     "clear_map_title": "نقشہ صاف کریں",
-    "clear_packets_title": "پیکٹ صاف کریں"
+    "clear_packets_title": "پیکٹ صاف کریں",
+    "clear_telemetry_confirm": "اس پیئر کا کمانڈ اور ٹیلی میٹری لاگ مستقل طور پر حذف کریں؟",
+    "clear_packets_confirm": "اس پیئر کے پیکٹ مستقل طور پر حذف کریں؟"
   },
   "tr": {
     "app_title": "RNS Messenger",
@@ -4631,7 +4657,9 @@
     "telemetry_log_title": "📜 Komutlar ve Telemetri",
     "clear_telemetry_title": "Telemetriyi temizle",
     "clear_map_title": "Haritayı temizle",
-    "clear_packets_title": "Paketleri temizle"
+    "clear_packets_title": "Paketleri temizle",
+    "clear_telemetry_confirm": "Bu eşin komut ve telemetri günlüğü kalıcı olarak silinsin mi?",
+    "clear_packets_confirm": "Bu eşin paketleri kalıcı olarak silinsin mi?"
   },
   "pl": {
     "app_title": "RNS Messenger",
@@ -4962,6 +4990,8 @@
     "telemetry_log_title": "📜 Komendy i telemetria",
     "clear_telemetry_title": "Wyczyść telemetrię",
     "clear_map_title": "Wyczyść mapę",
-    "clear_packets_title": "Wyczyść pakiety"
+    "clear_packets_title": "Wyczyść pakiety",
+    "clear_telemetry_confirm": "Trwale usunąć dziennik komend i telemetrii tego peera?",
+    "clear_packets_confirm": "Trwale usunąć pakiety tego peera?"
   }
 }

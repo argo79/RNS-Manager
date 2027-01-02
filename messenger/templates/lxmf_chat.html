@@ -140,7 +140,7 @@
             </div>
             <div class="identity-info">
                 <div class="identity-badge" id="identityDisplay">
-                    <span id="identityStatus">⚪</span>
+                    <span id="identityStatus"></span>
                     <span id="identityName" data-i18n="header_identity_none">Nessuna identità</span>
                 </div>
                 <div id="identityHash" class="identity-hash"></div>
@@ -1522,6 +1522,7 @@
             await loadTranslations(initialLanguage());
             initMonitorPanels();
             initColorPickers();
+            updateOwnIdentityIcon();
             loadNotificationSettings();
             bindNotificationSettings();
             syncNotificationSettingsUI();
@@ -6643,7 +6644,24 @@
             }
         }
 
-        function clearMonitorLog() {
+        async function clearMonitorLog() {
+            if (!window.confirm(t('clear_packets_confirm'))) return;
+            const dest = currentPeer ? (currentPeer.dest_hash || currentPeer.hash) : null;
+            if (dest) {
+                try {
+                    const resp = await fetch(`/api/raw/history/${dest}/clear`, { method: 'POST' });
+                    const data = await resp.json();
+                    if (!data || !data.success) {
+                        showTransferStats('❌ ' + ((data && data.error) || 'Errore'));
+                        return;
+                    }
+                } catch (error) {
+                    console.error('Errore pulizia pacchetti:', error);
+                    showTransferStats('❌ ' + error.message);
+                    return;
+                }
+            }
+            pendingRawEntries = [];
             document.getElementById('rawContent').innerHTML = `<div class="telemetry-empty">${t('raw_empty')}</div>`;
         }
 
@@ -6749,6 +6767,7 @@
                 if (data.success) {
                     document.getElementById('configStatus').textContent = '✅ Config telemetria salvata';
                     showTransferStats('📍 Posizione configurata');
+                    updateOwnIdentityIcon();
                 } else {
                     document.getElementById('configStatus').textContent = `❌ Errore: ${data.error}`;
                 }
@@ -6811,6 +6830,7 @@
 
                 if (data.success) {
                     document.getElementById('configStatus').textContent = '✅ Config salvata';
+                    updateOwnIdentityIcon();
                     await loadPeerAspects();
                     loadPeers();
                     loadTelemetryDiagnostics();
@@ -6944,7 +6964,9 @@
         }
 
         function telemetryLogEntryHtml(msg) {
-            const time = msg.time ? new Date(msg.time).toLocaleTimeString() : '?';
+            const when = msg.time
+                ? `${new Date(msg.time).toLocaleDateString()} ${new Date(msg.time).toLocaleTimeString()}`
+                : '?';
             let isIncoming = false;
             if (msg.incoming !== undefined) isIncoming = !!msg.incoming;
             else if (currentIdentity && msg.from) isIncoming = msg.from !== currentIdentity.identity;
@@ -6957,7 +6979,7 @@
                 inner = `<div class="command-content">${label}</div>`;
             }
             return `<div class="telemetry-log-entry">`
-                + `<div class="telemetry-log-head"><span>${dir}</span><span>${escapeHtml(time)}</span></div>`
+                + `<div class="telemetry-log-head"><span>${dir}</span><span>${escapeHtml(when)}</span></div>`
                 + inner + `</div>`;
         }
 
@@ -6969,7 +6991,8 @@
                 return;
             }
             let html = `<div class="telemetry-log-title">${escapeHtml(t('telemetry_log_title'))}</div>`;
-            telemetryLog.slice(-TELEMETRY_LOG_LIMIT).forEach(msg => {
+            // Piu' recenti in alto
+            telemetryLog.slice(-TELEMETRY_LOG_LIMIT).reverse().forEach(msg => {
                 html += telemetryLogEntryHtml(msg);
             });
             container.innerHTML = html;
@@ -6993,7 +7016,23 @@
             renderTelemetryLog();
         }
 
-        function clearTelemetryPanel() {
+        async function clearTelemetryPanel() {
+            if (!window.confirm(t('clear_telemetry_confirm'))) return;
+            const dest = currentPeer ? (currentPeer.dest_hash || currentPeer.hash) : null;
+            if (dest) {
+                try {
+                    const resp = await fetch(`/api/conversation/${dest}/clear-commands`, { method: 'POST' });
+                    const data = await resp.json();
+                    if (!data || !data.success) {
+                        showTransferStats('❌ ' + ((data && data.error) || 'Errore'));
+                        return;
+                    }
+                } catch (error) {
+                    console.error('Errore pulizia comandi:', error);
+                    showTransferStats('❌ ' + error.message);
+                    return;
+                }
+            }
             telemetryLog = [];
             const dash = document.getElementById('telemetryDashboard');
             if (dash) {
@@ -7004,6 +7043,26 @@
 
         function clearMapPanel() {
             if (typeof clearMeasurements === 'function') clearMeasurements();
+        }
+
+        function updateOwnIdentityIcon() {
+            const el = document.getElementById('identityStatus');
+            if (!el) return;
+            const render = (icon, color) => {
+                el.innerHTML = `<span class="mdi mdi-${icon}" style="color: ${color}; font-size: 18px; line-height: 1;"></span>`;
+            };
+            fetch('/api/telemetry/config')
+                .then(r => r.json())
+                .then(config => {
+                    let icon = 'account';
+                    let color = '#4c9aff';
+                    if (config && Array.isArray(config.appearance) && config.appearance.length >= 3) {
+                        icon = safeIconName(config.appearance[0]);
+                        color = '#' + safeHexColor(config.appearance[1], '4c9aff');
+                    }
+                    render(icon, color);
+                })
+                .catch(() => render('account', '#4c9aff'));
         }
 
         function toggleChatActionsMenu(event) {

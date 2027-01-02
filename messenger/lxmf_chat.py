@@ -1286,6 +1286,37 @@ def clear_conversation(dest_hash):
         return jsonify({'success': False, 'error': str(e)}), 500
 
 
+@app.route('/api/conversation/<dest_hash>/clear-commands', methods=['POST'])
+def clear_conversation_commands(dest_hash):
+    """Elimina definitivamente i messaggi comando/telemetria di una conversazione."""
+    if not _is_hex_hash(dest_hash, (32, 64)):
+        return jsonify({'success': False, 'error': 'Hash non valido'}), 400
+    if not messenger:
+        return jsonify({'success': False, 'error': 'Messenger non inizializzato'}), 404
+    try:
+        with messenger.db_lock:
+            conn = sqlite3.connect(messenger.peers_db, timeout=10)
+            c = conn.cursor()
+            c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='messages'")
+            if not c.fetchone():
+                conn.close()
+                return jsonify({'success': True, 'deleted': 0})
+            c.execute(
+                """DELETE FROM messages
+                   WHERE (source_hash = ? OR destination_hash = ?)
+                     AND title IN ('Command', 'Telemetry Request', 'Telemetry Reply')""",
+                (dest_hash, dest_hash),
+            )
+            deleted = c.rowcount
+            conn.commit()
+            conn.close()
+        return jsonify({'success': True, 'deleted': deleted})
+    except Exception as e:
+        print(f"❌ Errore pulizia comandi conversazione: {e}")
+        traceback.print_exc()
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
 @app.route('/api/conversation/<dest_hash>')
 def get_conversation(dest_hash):
     """Restituisce i messaggi con un peer (dal database)"""
@@ -1967,6 +1998,37 @@ def get_raw_history(dest_hash):
     except Exception as e:
         print(f"❌ Errore get_raw_history: {e}")
         return jsonify([])
+
+
+@app.route('/api/raw/history/<dest_hash>/clear', methods=['POST'])
+def clear_raw_history(dest_hash):
+    """Azzera definitivamente i raw (hex/ascii) dei messaggi di una conversazione."""
+    if not _is_hex_hash(dest_hash, (32, 64)):
+        return jsonify({'success': False, 'error': 'Hash non valido'}), 400
+    if not messenger:
+        return jsonify({'success': False, 'error': 'Messenger non inizializzato'}), 404
+    try:
+        with messenger.db_lock:
+            conn = sqlite3.connect(messenger.peers_db, timeout=10)
+            c = conn.cursor()
+            c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='messages'")
+            if not c.fetchone():
+                conn.close()
+                return jsonify({'success': True, 'cleared': 0})
+            c.execute(
+                """UPDATE messages SET raw_hex = NULL, raw_ascii = NULL
+                   WHERE (source_hash = ? OR destination_hash = ?)
+                     AND (raw_hex IS NOT NULL OR raw_ascii IS NOT NULL)""",
+                (dest_hash, dest_hash),
+            )
+            cleared = c.rowcount
+            conn.commit()
+            conn.close()
+        return jsonify({'success': True, 'cleared': cleared})
+    except Exception as e:
+        print(f"❌ Errore pulizia raw conversazione: {e}")
+        traceback.print_exc()
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 @app.route('/api/raw/<hash>')
 def get_raw(hash):
