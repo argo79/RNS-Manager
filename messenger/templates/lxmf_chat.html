@@ -5258,7 +5258,7 @@
                     }
 
                     const markerIcon = L.divIcon({
-                        html: `<div style="font-size: 32px; color: ${color}; text-shadow: 0 0 5px ${color};">
+                        html: `<div style="font-size: 32px; color: ${color}; text-shadow: 0 0 2px #fff, 0 0 4px #000;">
                                 <span class="mdi mdi-${icon}"></span>
                                </div>`,
                         className: 'custom-marker',
@@ -5311,7 +5311,7 @@
             iconColor = '#' + safeHexColor(iconColor, '4c9aff');
 
             const markerIcon = L.divIcon({
-                html: `<div style="font-size: 32px; color: ${iconColor}; text-shadow: 0 0 5px ${iconColor};">
+                html: `<div style="font-size: 32px; color: ${iconColor}; text-shadow: 0 0 2px #fff, 0 0 4px #000;">
                         <span class="mdi mdi-${mdiIcon}"></span>
                        </div>`,
                 className: 'custom-marker',
@@ -5727,21 +5727,6 @@
             return { icon: 'map-marker', color: `hsl(${hue}, 80%, 60%)` };
         }
 
-        function markerGlyphColor(color) {
-            // Colore leggibile per il glifo del marker in base alla luminanza dello sfondo.
-            const clean = String(color || '').trim();
-            let hex = clean.replace(/^#/, '');
-            if (/^[0-9a-f]{3}$/i.test(hex)) {
-                hex = hex.split('').map(ch => ch + ch).join('');
-            }
-            if (!/^[0-9a-f]{6}$/i.test(hex)) return '#081018';
-            const r = parseInt(hex.slice(0, 2), 16);
-            const g = parseInt(hex.slice(2, 4), 16);
-            const b = parseInt(hex.slice(4, 6), 16);
-            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-            return lum > 0.55 ? '#081018' : '#ffffff';
-        }
-
         function peerPopupHtml(peer, loc, hops) {
             const info = peer.announce_info;
             const isInterface = peer.source === 'interface' || !!info;
@@ -5835,7 +5820,7 @@
                 const displayName = peer.name || String(peer.hash || '').substring(0, 8);
                 const markerHtml = `<div class="${isInterface ? 'iface-map-marker' : 'contact-map-marker'}"
                     style="--iface-color:${markerColor};" title="${escapeHtml(displayName)}">
-                    <span class="iface-map-symbol"><span class="mdi mdi-${markerSymbol}" style="color:${markerGlyphColor(markerColor)}"></span></span>
+                    <span class="iface-map-symbol"><span class="mdi mdi-${markerSymbol}"></span></span>
                     <span class="iface-map-hops">H${escapeHtml(String(hops))}</span>
                 </div>`;
                 const markerIcon = L.divIcon({

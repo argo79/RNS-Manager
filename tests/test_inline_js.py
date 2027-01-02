@@ -580,10 +580,13 @@ console.log('OK');
         css_mdi = (ROOT / 'messenger/static/vendor/mdi/mdi-subset.css').read_text(encoding='utf-8')
         self.assertIn('mdi-subset.woff2?v=', css_mdi)
         self.assertIn('mdi-subset.ttf?v=', css_mdi)
-        # Glifo marker: colore adattivo al contrasto (non fisso scuro su sfondo scuro).
+        # Glifo marker: sempre bianco con contorno scuro (leggibile su ogni sfondo).
         source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
-        self.assertIn('function markerGlyphColor(', source)
-        self.assertIn('markerGlyphColor(markerColor)', source)
+        css = (ROOT / 'messenger/static/rns_lxmf.css').read_text(encoding='utf-8')
+        self.assertIn('color: #ffffff;', css)
+        self.assertIn('text-shadow: 0 0 2px rgba(0, 0, 0, 0.9)', css)
+        # Alone di contrasto per il proprio nodo e il marker del peer selezionato.
+        self.assertIn('text-shadow: 0 0 2px #fff, 0 0 4px #000;', source)
         # Icona utente nell'header aggiornata dopo il caricamento della config.
         idx = source.index('async function loadTelemetryConfig')
         end = source.index('async function loadConfig', idx)
