@@ -6207,7 +6207,7 @@
             if (telemetryData.battery) {
                 const bat = telemetryData.battery;
                 const charge = bat.charge_percent || 0;
-                const batteryLevel = Math.floor(charge / 10) * 10;
+                const batteryLevel = Math.min(90, Math.max(10, Math.floor(charge / 10) * 10));
                 const batteryIcon = bat.charging ? 'battery-charging' : `battery-${batteryLevel}`;
 
                 html += `

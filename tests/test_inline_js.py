@@ -563,5 +563,17 @@ console.log('OK');
         self.assertIn('right: -9px;', css)
 
 
+    def test_mdi_subset_has_interface_and_battery_icons(self):
+        # Il subset MDI locale deve contenere tutte le icone usate, in
+        # particolare quelle dei tipi di interfaccia (marker mappa) e della
+        # batteria, altrimenti i marker appaiono come quadrati vuoti.
+        css = (ROOT / 'messenger/static/vendor/mdi/mdi-subset.css').read_text(encoding='utf-8')
+        for name in ('server-network', 'lan-connect', 'sine-wave', 'web', 'help-network',
+                     'server', 'radio-tower', 'radio-handheld',
+                     'battery-10', 'battery-50', 'battery-90', 'battery-charging',
+                     'antenna', 'robot', 'map-marker', 'account-outline'):
+            self.assertIn('.mdi-' + name + '::before', css, name)
+
+
 if __name__ == '__main__':
     unittest.main()
