@@ -5819,17 +5819,16 @@
                 const markerSymbol = typeMeta ? typeMeta.icon : appearance.icon;
                 const displayName = peer.name || String(peer.hash || '').substring(0, 8);
                 const markerHtml = `<div class="${isInterface ? 'iface-map-marker' : 'contact-map-marker'}"
-                    style="--iface-color:${markerColor};">
+                    style="--iface-color:${markerColor};" title="${escapeHtml(displayName)}">
                     <span class="iface-map-symbol"><span class="mdi mdi-${markerSymbol}"></span></span>
-                    <span class="iface-map-name">${escapeHtml(displayName)}</span>
                     <span class="iface-map-hops">H${escapeHtml(String(hops))}</span>
                 </div>`;
                 const markerIcon = L.divIcon({
                     html: markerHtml,
                     className: 'custom-marker aspect-marker',
-                    iconSize: [210, 28],
-                    iconAnchor: [105, 14],
-                    popupAnchor: [0, -14]
+                    iconSize: [28, 28],
+                    iconAnchor: [14, 28],
+                    popupAnchor: [0, -28]
                 });
                 const marker = L.marker([loc.latitude, loc.longitude], { icon: markerIcon });
                 marker.bindPopup(peerPopupHtml(peer, loc, hops), { autoPan: false });

@@ -2160,49 +2160,41 @@ body {
 /* Marker: nome + hops; il tipo è indicato da colore/icona */
 .iface-map-marker,
 .contact-map-marker {
-    display: inline-flex;
-    align-items: stretch;
-    height: 26px;
-    max-width: 210px;
-    border: 1px solid var(--iface-color);
-    border-radius: 5px;
-    overflow: hidden;
-    background: rgba(10, 13, 20, 0.92);
-    box-shadow: 0 0 8px var(--iface-color);
+    position: relative;
+    width: 28px;
+    height: 28px;
     font-family: monospace;
     font-size: 10px;
-    white-space: nowrap;
 }
 
 .iface-map-symbol {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    flex: 0 0 24px;
+    width: 28px;
+    height: 28px;
     color: #081018;
     background: var(--iface-color);
-    font-size: 14px;
-}
-
-.iface-map-name {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    max-width: 145px;
-    padding: 0 6px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: #e6edf7;
+    border: 1px solid var(--iface-color);
+    border-radius: 5px;
+    box-shadow: 0 0 8px var(--iface-color);
+    font-size: 16px;
 }
 
 .iface-map-hops {
+    position: absolute;
+    top: -9px;
+    right: -9px;
     display: flex;
     align-items: center;
-    padding: 0 5px;
+    padding: 1px 4px;
+    border-radius: 8px;
     color: #fff;
     background: color-mix(in srgb, var(--iface-color) 35%, #10151f);
-    flex: 0 0 auto;
+    border: 1px solid var(--iface-color);
+    font-size: 9px;
+    line-height: 1.1;
+    white-space: nowrap;
 }
 
 /* Popup marker RNode */

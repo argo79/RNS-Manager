@@ -112,7 +112,7 @@ class InlineJavascriptTests(unittest.TestCase):
         self.assertIn('aspectMarkersByHash', source)
         self.assertIn('announce_info', source)
         self.assertIn('/api/map/peers', source)
-        self.assertIn('iface-map-name', source)
+        self.assertNotIn('iface-map-name', source)
         self.assertIn('showContactMarkers', source)
         self.assertIn('peerAspectSelect', source)
         self.assertNotIn('announceAspects', source)
@@ -544,6 +544,23 @@ console.log('OK');
         self.assertNotIn('id="identityStatus">⚪</span>', source)
         self.assertIn('function updateOwnIdentityIcon(', source)
         self.assertIn('updateOwnIdentityIcon();', source)
+
+
+    def test_map_markers_compact_precise(self):
+        # I marker mappa mostrano solo simbolo + badge hops (in alto a destra),
+        # ancorati esattamente sul punto; il nome resta nel popup.
+        source = (ROOT / 'messenger/templates/lxmf_chat.html').read_text(encoding='utf-8')
+        self.assertNotIn('iface-map-name', source)
+        self.assertIn('class="iface-map-hops">H${escapeHtml(String(hops))}', source)
+        self.assertIn('iconSize: [28, 28]', source)
+        self.assertIn('iconAnchor: [14, 28]', source)
+        # il popup contiene ancora il nome completo
+        self.assertIn('escapeHtml(displayName)', source)
+        css = (ROOT / 'messenger/static/rns_lxmf.css').read_text(encoding='utf-8')
+        self.assertNotIn('.iface-map-name', css)
+        self.assertIn('.iface-map-hops', css)
+        self.assertIn('top: -9px;', css)
+        self.assertIn('right: -9px;', css)
 
 
 if __name__ == '__main__':
